@@ -1,0 +1,618 @@
+<?xml version="1.0"?>
+<!--
+
+    Copyright (c) 2015 Neeve Research, LLC. All Rights Reserved.
+    Confidential and proprietary information of Neeve Research, LLC.
+    Copyright Version 1.0
+
+-->
+<model xmlns="http://www.neeveresearch.com/schema/x-adml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" namespace="com.neeve.perf.messages.proto">
+    <factories>
+        <factory name="MessageFactory" id="3"/>
+    </factories>
+
+    <enumerations>
+        <enum name="IntEnum" type="int">
+            <const name="Value1" value="1"/>
+            <const name="Value2" value="2"/>
+        </enum>
+        <enum name="CharEnum" type="char">
+            <const name="Value1" value="0"/>
+            <const name="Value2" value="1"/>
+        </enum>
+        <enum name="StringEnum" type="string">
+            <const name="Value1" value="zero"/>
+            <const name="Value2" value="one"/>
+        </enum>
+    </enumerations>
+
+    <messages>
+        <message name="Message" factoryid="3" id="1">
+            <field name="symbol" type="String"/>
+            <field name="sno" type="Long"/>
+        </message>
+        <message name="Fixlen1FieldMessage" factoryid="3" id="2">
+            <field name="field1" type="Integer"/>
+        </message>
+        <message name="Fixlen2FieldMessage" factoryid="3" id="3">
+            <field name="field1" type="Integer"/>
+            <field name="field2" type="Integer"/>
+        </message>
+        <message name="Fixlen4FieldMessage" factoryid="3" id="4">
+            <field name="field1" type="Integer"/>
+            <field name="field2" type="Integer"/>
+            <field name="field3" type="Integer"/>
+            <field name="field4" type="Integer"/>
+        </message>
+        <message name="Fixlen8FieldMessage" factoryid="3" id="5">
+            <field name="field1" type="Integer"/>
+            <field name="field2" type="Integer"/>
+            <field name="field3" type="Integer"/>
+            <field name="field4" type="Integer"/>
+            <field name="field5" type="Integer"/>
+            <field name="field6" type="Integer"/>
+            <field name="field7" type="Integer"/>
+            <field name="field8" type="Integer"/>
+        </message>
+        <message name="Fixlen16FieldMessage" factoryid="3" id="6">
+            <field name="field1" type="Integer"/>
+            <field name="field2" type="Integer"/>
+            <field name="field3" type="Integer"/>
+            <field name="field4" type="Integer"/>
+            <field name="field5" type="Integer"/>
+            <field name="field6" type="Integer"/>
+            <field name="field7" type="Integer"/>
+            <field name="field8" type="Integer"/>
+            <field name="field9" type="Integer"/>
+            <field name="field10" type="Integer"/>
+            <field name="field11" type="Integer"/>
+            <field name="field12" type="Integer"/>
+            <field name="field13" type="Integer"/>
+            <field name="field14" type="Integer"/>
+            <field name="field15" type="Integer"/>
+            <field name="field16" type="Integer"/>
+        </message>
+        <message name="Fixlen32FieldMessage" factoryid="3" id="7">
+            <field name="field1" type="Integer"/>
+            <field name="field2" type="Integer"/>
+            <field name="field3" type="Integer"/>
+            <field name="field4" type="Integer"/>
+            <field name="field5" type="Integer"/>
+            <field name="field6" type="Integer"/>
+            <field name="field7" type="Integer"/>
+            <field name="field8" type="Integer"/>
+            <field name="field9" type="Integer"/>
+            <field name="field10" type="Integer"/>
+            <field name="field11" type="Integer"/>
+            <field name="field12" type="Integer"/>
+            <field name="field13" type="Integer"/>
+            <field name="field14" type="Integer"/>
+            <field name="field15" type="Integer"/>
+            <field name="field16" type="Integer"/>
+            <field name="field17" type="Integer"/>
+            <field name="field18" type="Integer"/>
+            <field name="field19" type="Integer"/>
+            <field name="field20" type="Integer"/>
+            <field name="field21" type="Integer"/>
+            <field name="field22" type="Integer"/>
+            <field name="field23" type="Integer"/>
+            <field name="field24" type="Integer"/>
+            <field name="field25" type="Integer"/>
+            <field name="field26" type="Integer"/>
+            <field name="field27" type="Integer"/>
+            <field name="field28" type="Integer"/>
+            <field name="field29" type="Integer"/>
+            <field name="field30" type="Integer"/>
+            <field name="field31" type="Integer"/>
+            <field name="field32" type="Integer"/>
+        </message>
+        <message name="Fixlen64FieldMessage" factoryid="3" id="8">
+            <field name="field1" type="Integer"/>
+            <field name="field2" type="Integer"/>
+            <field name="field3" type="Integer"/>
+            <field name="field4" type="Integer"/>
+            <field name="field5" type="Integer"/>
+            <field name="field6" type="Integer"/>
+            <field name="field7" type="Integer"/>
+            <field name="field8" type="Integer"/>
+            <field name="field9" type="Integer"/>
+            <field name="field10" type="Integer"/>
+            <field name="field11" type="Integer"/>
+            <field name="field12" type="Integer"/>
+            <field name="field13" type="Integer"/>
+            <field name="field14" type="Integer"/>
+            <field name="field15" type="Integer"/>
+            <field name="field16" type="Integer"/>
+            <field name="field17" type="Integer"/>
+            <field name="field18" type="Integer"/>
+            <field name="field19" type="Integer"/>
+            <field name="field20" type="Integer"/>
+            <field name="field21" type="Integer"/>
+            <field name="field22" type="Integer"/>
+            <field name="field23" type="Integer"/>
+            <field name="field24" type="Integer"/>
+            <field name="field25" type="Integer"/>
+            <field name="field26" type="Integer"/>
+            <field name="field27" type="Integer"/>
+            <field name="field28" type="Integer"/>
+            <field name="field29" type="Integer"/>
+            <field name="field30" type="Integer"/>
+            <field name="field31" type="Integer"/>
+            <field name="field32" type="Integer"/>
+            <field name="field33" type="Integer"/>
+            <field name="field34" type="Integer"/>
+            <field name="field35" type="Integer"/>
+            <field name="field36" type="Integer"/>
+            <field name="field37" type="Integer"/>
+            <field name="field38" type="Integer"/>
+            <field name="field39" type="Integer"/>
+            <field name="field40" type="Integer"/>
+            <field name="field41" type="Integer"/>
+            <field name="field42" type="Integer"/>
+            <field name="field43" type="Integer"/>
+            <field name="field44" type="Integer"/>
+            <field name="field45" type="Integer"/>
+            <field name="field46" type="Integer"/>
+            <field name="field47" type="Integer"/>
+            <field name="field48" type="Integer"/>
+            <field name="field49" type="Integer"/>
+            <field name="field50" type="Integer"/>
+            <field name="field51" type="Integer"/>
+            <field name="field52" type="Integer"/>
+            <field name="field53" type="Integer"/>
+            <field name="field54" type="Integer"/>
+            <field name="field55" type="Integer"/>
+            <field name="field56" type="Integer"/>
+            <field name="field57" type="Integer"/>
+            <field name="field58" type="Integer"/>
+            <field name="field59" type="Integer"/>
+            <field name="field60" type="Integer"/>
+            <field name="field61" type="Integer"/>
+            <field name="field62" type="Integer"/>
+            <field name="field63" type="Integer"/>
+            <field name="field64" type="Integer"/>
+        </message>
+        <message name="Fixlen128FieldMessage" factoryid="3" id="9">
+            <field name="field1" type="Integer"/>
+            <field name="field2" type="Integer"/>
+            <field name="field3" type="Integer"/>
+            <field name="field4" type="Integer"/>
+            <field name="field5" type="Integer"/>
+            <field name="field6" type="Integer"/>
+            <field name="field7" type="Integer"/>
+            <field name="field8" type="Integer"/>
+            <field name="field9" type="Integer"/>
+            <field name="field10" type="Integer"/>
+            <field name="field11" type="Integer"/>
+            <field name="field12" type="Integer"/>
+            <field name="field13" type="Integer"/>
+            <field name="field14" type="Integer"/>
+            <field name="field15" type="Integer"/>
+            <field name="field16" type="Integer"/>
+            <field name="field17" type="Integer"/>
+            <field name="field18" type="Integer"/>
+            <field name="field19" type="Integer"/>
+            <field name="field20" type="Integer"/>
+            <field name="field21" type="Integer"/>
+            <field name="field22" type="Integer"/>
+            <field name="field23" type="Integer"/>
+            <field name="field24" type="Integer"/>
+            <field name="field25" type="Integer"/>
+            <field name="field26" type="Integer"/>
+            <field name="field27" type="Integer"/>
+            <field name="field28" type="Integer"/>
+            <field name="field29" type="Integer"/>
+            <field name="field30" type="Integer"/>
+            <field name="field31" type="Integer"/>
+            <field name="field32" type="Integer"/>
+            <field name="field33" type="Integer"/>
+            <field name="field34" type="Integer"/>
+            <field name="field35" type="Integer"/>
+            <field name="field36" type="Integer"/>
+            <field name="field37" type="Integer"/>
+            <field name="field38" type="Integer"/>
+            <field name="field39" type="Integer"/>
+            <field name="field40" type="Integer"/>
+            <field name="field41" type="Integer"/>
+            <field name="field42" type="Integer"/>
+            <field name="field43" type="Integer"/>
+            <field name="field44" type="Integer"/>
+            <field name="field45" type="Integer"/>
+            <field name="field46" type="Integer"/>
+            <field name="field47" type="Integer"/>
+            <field name="field48" type="Integer"/>
+            <field name="field49" type="Integer"/>
+            <field name="field50" type="Integer"/>
+            <field name="field51" type="Integer"/>
+            <field name="field52" type="Integer"/>
+            <field name="field53" type="Integer"/>
+            <field name="field54" type="Integer"/>
+            <field name="field55" type="Integer"/>
+            <field name="field56" type="Integer"/>
+            <field name="field57" type="Integer"/>
+            <field name="field58" type="Integer"/>
+            <field name="field59" type="Integer"/>
+            <field name="field60" type="Integer"/>
+            <field name="field61" type="Integer"/>
+            <field name="field62" type="Integer"/>
+            <field name="field63" type="Integer"/>
+            <field name="field64" type="Integer"/>
+            <field name="field65" type="Integer"/>
+            <field name="field66" type="Integer"/>
+            <field name="field67" type="Integer"/>
+            <field name="field68" type="Integer"/>
+            <field name="field69" type="Integer"/>
+            <field name="field70" type="Integer"/>
+            <field name="field71" type="Integer"/>
+            <field name="field72" type="Integer"/>
+            <field name="field73" type="Integer"/>
+            <field name="field74" type="Integer"/>
+            <field name="field75" type="Integer"/>
+            <field name="field76" type="Integer"/>
+            <field name="field77" type="Integer"/>
+            <field name="field78" type="Integer"/>
+            <field name="field79" type="Integer"/>
+            <field name="field80" type="Integer"/>
+            <field name="field81" type="Integer"/>
+            <field name="field82" type="Integer"/>
+            <field name="field83" type="Integer"/>
+            <field name="field84" type="Integer"/>
+            <field name="field85" type="Integer"/>
+            <field name="field86" type="Integer"/>
+            <field name="field87" type="Integer"/>
+            <field name="field88" type="Integer"/>
+            <field name="field89" type="Integer"/>
+            <field name="field90" type="Integer"/>
+            <field name="field91" type="Integer"/>
+            <field name="field92" type="Integer"/>
+            <field name="field93" type="Integer"/>
+            <field name="field94" type="Integer"/>
+            <field name="field95" type="Integer"/>
+            <field name="field96" type="Integer"/>
+            <field name="field97" type="Integer"/>
+            <field name="field98" type="Integer"/>
+            <field name="field99" type="Integer"/>
+            <field name="field100" type="Integer"/>
+            <field name="field101" type="Integer"/>
+            <field name="field102" type="Integer"/>
+            <field name="field103" type="Integer"/>
+            <field name="field104" type="Integer"/>
+            <field name="field105" type="Integer"/>
+            <field name="field106" type="Integer"/>
+            <field name="field107" type="Integer"/>
+            <field name="field108" type="Integer"/>
+            <field name="field109" type="Integer"/>
+            <field name="field110" type="Integer"/>
+            <field name="field111" type="Integer"/>
+            <field name="field112" type="Integer"/>
+            <field name="field113" type="Integer"/>
+            <field name="field114" type="Integer"/>
+            <field name="field115" type="Integer"/>
+            <field name="field116" type="Integer"/>
+            <field name="field117" type="Integer"/>
+            <field name="field118" type="Integer"/>
+            <field name="field119" type="Integer"/>
+            <field name="field120" type="Integer"/>
+            <field name="field121" type="Integer"/>
+            <field name="field122" type="Integer"/>
+            <field name="field123" type="Integer"/>
+            <field name="field124" type="Integer"/>
+            <field name="field125" type="Integer"/>
+            <field name="field126" type="Integer"/>
+            <field name="field127" type="Integer"/>
+            <field name="field128" type="Integer"/>
+        </message>
+
+        <message name="OrderEvent" factoryid="3" id="99">
+            <field name="BarcapFlowType" type="StringEnum" id="10206"/>
+            <field name="BusinessArea" type="CharEnum" id="10033"/>
+            <field name="CancelledBy" type="CharEnum" id="10043"/>
+            <field name="ClientFlowType" type="CharEnum" id="10065"/>
+            <field name="CrossID" type="String" id="548"/>
+            <field name="CrossType" type="IntEnum" id="549"/>
+            <field name="DeskID" type="String" id="284"/>
+            <field name="DirectedOrderFlags" type="CharEnum" id="10208"/>
+            <field name="ExchClOrdID" type="String" id="10102"/>
+            <field name="ExchOrderID" type="String" id="10167"/>
+            <field name="ExchOrigClOrdID" type="String" id="10183"/>
+            <field name="ExchOrigOrdID" type="String" id="10185"/>
+            <field name="ExchParticipantID" type="String" id="10267"/>
+            <field name="ExchSenderCompID" type="String" id="10266"/>
+            <field name="ExecType" type="CharEnum" id="150"/>
+            <field name="FirmLocateReqd" type="Boolean" id="10191"/>
+            <field name="InitiatingTrader" type="String" id="20024"/>
+            <field name="LocateBroker" type="String" id="5700"/>
+            <field name="LocateID" type="String" id="20003"/>
+            <field name="LocateMethod" type="CharEnum" id="10093"/>
+            <field name="LocateSystem" type="String" id="11027"/>
+            <field name="LocateTime" type="Date" id="10089"/>
+            <field name="ManualOrderReceivedTime" type="Date" id="10066"/>
+            <field name="MarketDataSnapshotID" type="String" id="10253"/>
+            <field name="MsgType" type="StringEnum" id="35"/>
+            <field name="NbboAskPx" type="Double" id="11034"/>
+            <field name="NbboAskSz" type="Double" id="11035"/>
+            <field name="NbboBidPx" type="Double" id="11032"/>
+            <field name="NbboBidSz" type="Double" id="11033"/>
+            <!-- field name="OrderOriginationSystem" type="StringEnum[]" id="529"/ -->
+            <field name="OrderVersion" type="Long" id="10047"/>
+            <field name="OriginationType" type="CharEnum" id="10031"/>
+            <field name="ParentChildType" type="CharEnum" id="10062"/>
+            <field name="PosDupFlag" type="Boolean" id="43"/>
+            <field name="PTEventType" type="StringEnum" id="20001"/>
+            <field name="PublishingSystem" type="String" id="20015"/>
+            <field name="PublishingSystemInstanceID" type="String" id="20016"/>
+            <field name="PublishingTime" type="Date" id="20027"/>
+            <field name="RoutingMethodCode" type="CharEnum" id="10084"/>
+            <field name="RSOApprover" type="String" id="10116"/>
+            <field name="RSOReason" type="String" id="10115"/>
+            <field name="RSORestrictionType" type="IntEnum" id="10114"/>
+            <field name="RSOTraderID" type="String" id="10113"/>
+            <field name="SecurityIDSource" type="StringEnum" id="22"/>
+            <field name="SolicitedFlag" type="Boolean" id="377"/>
+            <field name="ClientMasterAccountID" type="String" id="10001"/>
+            <field name="SSEReason" type="IntEnum" id="10222"/>
+            <field name="Symbol" type="String" id="55"/>
+            <field name="TargetQuoteSize" type="Long" id="10104"/>
+            <field name="TradeAheadOverrideManager" type="String" id="20004"/>
+            <field name="TradeAheadOverrideRule" type="String" id="20005"/>
+            <field name="InboundSystem" type="String" id="20028"/>
+            <field name="OutboundSystem" type="String" id="20029"/>
+            <field name="TradeDate" type="Date" id="75"/>
+            <field name="CustomerAccount" type="String" id="10175"/>
+            <field name="SSOverrideManager" type="String" id="20058"/>
+            <field name="SSOverrideReason" type="String" id="20059"/>
+            <field name="SSOverrideTime" type="Date" id="20060"/>
+            <field name="SystemRoles" type="IntEnum[]" id="20002"/>
+            <field name="MarkingPositionQty" type="Double" id="20120"/>
+            <field name="MarkingPositionTime" type="Date" id="20121"/>
+            <field name="ListID" type="String" id="66"/>
+
+            <field name="OrderText" type="String" id="20032"/>
+            <field name="LastText" type="String" id="20031"/>
+            <field name="HandlInst" type="CharEnum" id="21"/>
+            <field name="AvgPx" type="Double" id="6"/>
+            <field name="ComplianceID" type="String" id="376"/>
+            <field name="CumQty" type="Double" id="14"/>
+            <field name="CxlRejReason" type="IntEnum" id="102"/>
+            <field name="EnteringTrader" type="String" id="20025"/>
+            <field name="ExecutingTrader" type="String" id="10274"/>
+            <field name="OwningTrader" type="String" id="20100"/>
+            <field name="ExpireTime" type="Date" id="126"/>
+            <field name="InClOrdID" type="String" id="10178"/>
+            <field name="LeavesQty" type="Double" id="151"/>
+            <field name="LegalEntity" type="StringEnum" id="10190"/>
+            <field name="OrderCapacity" type="CharEnum" id="528"/>
+            <field name="OrderID" type="String" id="37"/>
+            <field name="OrderQty" type="Double" id="38"/>
+            <field name="OrdRejReason" type="IntEnum" id="103"/>
+            <field name="OrdStatus" type="CharEnum" id="39"/>
+            <field name="OrdType" type="CharEnum" id="40"/>
+            <field name="OrigInClOrdID" type="String" id="10179"/>
+            <field name="OrigOutClOrdID" type="String" id="10181"/>
+            <field name="OutClOrdID" type="String" id="10180"/>
+            <field name="ParentOrderID" type="String" id="10048"/>
+            <field name="PortfolioType" type="IntEnum" id="10214"/>
+            <field name="PositionAccount" type="String" id="10176"/>
+            <field name="Price" type="Double" id="44"/>
+            <field name="RootOrderID" type="String" id="10049"/>
+            <field name="SDSCustEntity" type="String" id="10174"/>
+            <field name="SecurityID" type="String" id="48"/>
+            <field name="SenderCompID" type="String" id="49"/>
+            <field name="SendingTime" type="Date" id="50"/>
+            <field name="SettlCurrency" type="String" id="120"/>
+            <field name="SettlDate" type="Date" id="64"/>
+            <field name="SettlType" type="CharEnum" id="63"/>
+            <field name="Side" type="CharEnum" id="54"/>
+            <field name="StopPx" type="Double" id="99"/>
+            <field name="TargetCompID" type="String" id="56"/>
+            <field name="TargetStrategy" type="String" id="847"/>
+            <field name="TargetStrategyParameters" type="String" id="848"/>
+            <field name="Text" type="String" id="58"/>
+            <field name="TimeInForce" type="CharEnum" id="59"/>
+            <field name="TransactTime" type="Date" id="60"/>
+            <field name="RouteID" type="String" id="10279"/>
+            <field name="ExecutingFirm" type="String" id="10280"/>
+            <field name="ExDestination" type="String" id="100"/>
+            <field name="LocateQty" type="Double" id="10125"/>
+            <field name="EffectiveTime" type="Date" id="168"/>
+
+            <field name="AcceptedQty" type="Double" id="20043"/>
+            <field name="CmtdCrossQty" type="Double" id="20045"/>
+            <field name="CreateTime" type="Date" id="20083"/>
+            <field name="DefaultChildOrderID" type="String" id="20046"/>
+            <field name="ExchangeParameters" type="String" id="10275"/>
+            <field name="ExecID" type="String" id="17"/>
+            <field name="OrigExecID" type="String" id="10281"/>
+            <field name="ExecutePricedSum" type="Double" id="20047"/>
+            <field name="LastExecTime" type="Date" id="20042"/>
+            <field name="LastPx" type="Double" id="31"/>
+            <field name="LehTradingSession" type="String" id="10080"/>
+            <field name="MarkEndTime" type="Date" id="11014"/>
+            <field name="MarkStartTime" type="Date" id="11013"/>
+            <field name="MaxFloor" type="Double" id="111"/>
+            <field name="MinQty" type="Double" id="110"/>
+            <field name="OpenQty" type="Double" id="20056"/>
+            <!-- field name="PendingAmendRootOrderRequests" type="" id=""/-->
+            <!-- field name="PendingAmendSliceOrderRequests" type="" id=""/-->
+            <!-- field name="PendingCancelRequests" type="" id=""/ -->
+            <!-- field name="RejectedAmendRootOrderRequests" type="" id=""/-->
+            <!-- field name="RejectedAmendSliceOrderRequests" type="" id=""/-->
+            <!-- field name="RejectedCancelRequests" type="" id=""/-->
+            <field name="SentQty" type="Double" id="20057"/>
+            <field name="StrikeCriteria" type="String" id="20041"/>
+            <field name="StrikePrice" type="Double" id="202"/>
+            <!-- field name="Violation" type="" id="20084"/-->
+            <field name="DestinationDescription" type="String" id="20075"/>
+            <field name="SubDestinationDescription" type="String" id="20076"/>
+            <field name="OrderEventReason" type="IntEnum" id="20013"/>
+            <field name="ParticipationRate" type="Double" id="849"/>
+            <field name="ExecInst" type="String" id="18"/>
+            <field name="Currency" type="String" id="15"/>
+            <field name="ClientID" type="String" id="109"/>
+            <field name="LastQty" type="Double" id="32"/>
+            <field name="MalformedOrder" type="Boolean" id="20125"/>
+            <field name="OnHold" type="Boolean" id="20126"/>
+            <field name="SecurityAltID" type="String" id="455"/>
+            <field name="SecurityAltIDSource" type="StringEnum" id="456"/>
+            <field name="TraderListID" type="String" id="20134"/>
+            <field name="BloombergSymbol" type="String" id="20109"/>
+        </message>
+
+        <message name="OrderEventStringsAsEnum" factoryid="3" id="102">
+            <field name="BarcapFlowType" type="StringEnum" id="10206"/>
+            <field name="BusinessArea" type="CharEnum" id="10033"/>
+            <field name="CancelledBy" type="CharEnum" id="10043"/>
+            <field name="ClientFlowType" type="CharEnum" id="10065"/>
+            <field name="CrossID" type="String" id="548"/>
+            <field name="CrossType" type="IntEnum" id="549"/>
+            <field name="DeskID" type="String" id="284"/>
+            <field name="DirectedOrderFlags" type="CharEnum" id="10208"/>
+            <field name="ExchClOrdID" type="String" id="10102"/>
+            <field name="ExchOrderID" type="String" id="10167"/>
+            <field name="ExchOrigClOrdID" type="String" id="10183"/>
+            <field name="ExchOrigOrdID" type="String" id="10185"/>
+            <field name="ExchParticipantID" type="String" id="10267"/>
+            <field name="ExchSenderCompID" type="String" id="10266"/>
+            <field name="ExecType" type="CharEnum" id="150"/>
+            <field name="FirmLocateReqd" type="Boolean" id="10191"/>
+            <field name="InitiatingTrader" type="String" id="20024"/>
+            <field name="LocateBroker" type="String" id="5700"/>
+            <field name="LocateID" type="String" id="20003"/>
+            <field name="LocateMethod" type="CharEnum" id="10093"/>
+            <field name="LocateSystem" type="String" id="11027"/>
+            <field name="LocateTime" type="Date" id="10089"/>
+            <field name="ManualOrderReceivedTime" type="Date" id="10066"/>
+            <field name="MarketDataSnapshotID" type="String" id="10253"/>
+            <field name="MsgType" type="StringEnum" id="35"/>
+            <field name="NbboAskPx" type="Double" id="11034"/>
+            <field name="NbboAskSz" type="Double" id="11035"/>
+            <field name="NbboBidPx" type="Double" id="11032"/>
+            <field name="NbboBidSz" type="Double" id="11033"/>
+            <!-- field name="OrderOriginationSystem" type="StringEnum[]" id="529" optional="true"/ -->
+            <field name="OrderVersion" type="Long" id="10047"/>
+            <field name="OriginationType" type="CharEnum" id="10031"/>
+            <field name="ParentChildType" type="CharEnum" id="10062"/>
+            <field name="PosDupFlag" type="Boolean" id="43"/>
+            <field name="PTEventType" type="StringEnum" id="20001"/>
+            <field name="PublishingSystem" type="String" id="20015"/>
+            <field name="PublishingSystemInstanceID" type="String" id="20016"/>
+            <field name="PublishingTime" type="Date" id="20027"/>
+            <field name="RoutingMethodCode" type="CharEnum" id="10084"/>
+            <field name="RSOApprover" type="String" id="10116"/>
+            <field name="RSOReason" type="String" id="10115"/>
+            <field name="RSORestrictionType" type="IntEnum" id="10114"/>
+            <field name="RSOTraderID" type="String" id="10113"/>
+            <field name="SecurityIDSource" type="StringEnum" id="22"/>
+            <field name="SolicitedFlag" type="Boolean" id="377"/>
+            <field name="ClientMasterAccountID" type="String" id="10001"/>
+            <field name="SSEReason" type="IntEnum" id="10222"/>
+            <field name="Symbol" type="String" id="55"/>
+            <field name="TargetQuoteSize" type="Long" id="10104"/>
+            <field name="TradeAheadOverrideManager" type="String" id="20004"/>
+            <field name="TradeAheadOverrideRule" type="String" id="20005"/>
+            <field name="InboundSystem" type="String" id="20028"/>
+            <field name="OutboundSystem" type="String" id="20029"/>
+            <field name="TradeDate" type="Date" id="75"/>
+            <field name="CustomerAccount" type="String" id="10175"/>
+            <field name="SSOverrideManager" type="String" id="20058"/>
+            <field name="SSOverrideReason" type="String" id="20059"/>
+            <field name="SSOverrideTime" type="Date" id="20060"/>
+            <field name="SystemRoles" type="IntEnum[]" id="20002"/>
+            <field name="MarkingPositionQty" type="Double" id="20120"/>
+            <field name="MarkingPositionTime" type="Date" id="20121"/>
+            <field name="ListID" type="StringEnum" id="66"/>
+
+            <field name="OrderText" type="String" id="20032"/>
+            <field name="LastText" type="String" id="20031"/>
+            <field name="HandlInst" type="CharEnum" id="21"/>
+            <field name="AvgPx" type="Double" id="6"/>
+            <field name="ComplianceID" type="StringEnum" id="376"/>
+            <field name="CumQty" type="Double" id="14"/>
+            <field name="CxlRejReason" type="IntEnum" id="102"/>
+            <field name="EnteringTrader" type="String" id="20025"/>
+            <field name="ExecutingTrader" type="String" id="10274"/>
+            <field name="OwningTrader" type="String" id="20100"/>
+            <field name="ExpireTime" type="Date" id="126"/>
+            <field name="InClOrdID" type="StringEnum" id="10178"/>
+            <field name="LeavesQty" type="Double" id="151"/>
+            <field name="LegalEntity" type="StringEnum" id="10190"/>
+            <field name="OrderCapacity" type="CharEnum" id="528"/>
+            <field name="OrderID" type="StringEnum" id="37"/>
+            <field name="OrderQty" type="Double" id="38"/>
+            <field name="OrdRejReason" type="IntEnum" id="103"/>
+            <field name="OrdStatus" type="CharEnum" id="39"/>
+            <field name="OrdType" type="CharEnum" id="40"/>
+            <field name="OrigInClOrdID" type="String" id="10179"/>
+            <field name="OrigOutClOrdID" type="String" id="10181"/>
+            <field name="OutClOrdID" type="String" id="10180"/>
+            <field name="ParentOrderID" type="String" id="10048"/>
+            <field name="PortfolioType" type="IntEnum" id="10214"/>
+            <field name="PositionAccount" type="StringEnum" id="10176"/>
+            <field name="Price" type="Double" id="44"/>
+            <field name="RootOrderID" type="String" id="10049"/>
+            <field name="SDSCustEntity" type="String" id="10174"/>
+            <field name="SecurityID" type="StringEnum" id="48"/>
+            <field name="SenderCompID" type="String" id="49"/>
+            <field name="SendingTime" type="Date" id="50"/>
+            <field name="SettlCurrency" type="String" id="120"/>
+            <field name="SettlDate" type="Date" id="64"/>
+            <field name="SettlType" type="CharEnum" id="63"/>
+            <field name="Side" type="CharEnum" id="54"/>
+            <field name="StopPx" type="Double" id="99"/>
+            <field name="TargetCompID" type="String" id="56"/>
+            <field name="TargetStrategy" type="String" id="847"/>
+            <field name="TargetStrategyParameters" type="String" id="848"/>
+            <field name="Text" type="String" id="58"/>
+            <field name="TimeInForce" type="CharEnum" id="59"/>
+            <field name="TransactTime" type="Date" id="60"/>
+            <field name="RouteID" type="String" id="10279"/>
+            <field name="ExecutingFirm" type="String" id="10280"/>
+            <field name="ExDestination" type="StringEnum" id="100"/>
+            <field name="LocateQty" type="Double" id="10125"/>
+            <field name="EffectiveTime" type="Date" id="168"/>
+
+            <field name="AcceptedQty" type="Double" id="20043"/>
+            <field name="CmtdCrossQty" type="Double" id="20045"/>
+            <field name="CreateTime" type="Date" id="20083"/>
+            <field name="DefaultChildOrderID" type="String" id="20046"/>
+            <field name="ExchangeParameters" type="String" id="10275"/>
+            <field name="ExecID" type="String" id="17"/>
+            <field name="OrigExecID" type="String" id="10281"/>
+            <field name="ExecutePricedSum" type="Double" id="20047"/>
+            <field name="LastExecTime" type="Date" id="20042"/>
+            <field name="LastPx" type="Double" id="31"/>
+            <field name="LehTradingSession" type="String" id="10080"/>
+            <field name="MarkEndTime" type="Date" id="11014"/>
+            <field name="MarkStartTime" type="Date" id="11013"/>
+            <field name="MaxFloor" type="Double" id="111"/>
+            <field name="MinQty" type="Double" id="110"/>
+            <field name="OpenQty" type="Double" id="20056"/>
+            <!-- field name="PendingAmendRootOrderRequests" type="" id=""/-->
+            <!-- field name="PendingAmendSliceOrderRequests" type="" id=""/-->
+            <!-- field name="PendingCancelRequests" type="" id=""/ -->
+            <!-- field name="RejectedAmendRootOrderRequests" type="" id=""/-->
+            <!-- field name="RejectedAmendSliceOrderRequests" type="" id=""/-->
+            <!-- field name="RejectedCancelRequests" type="" id=""/-->
+            <field name="SentQty" type="Double" id="20057"/>
+            <field name="StrikeCriteria" type="String" id="20041"/>
+            <field name="StrikePrice" type="Double" id="202"/>
+            <!-- field name="Violation" type="" id="20084"/-->
+            <field name="DestinationDescription" type="String" id="20075"/>
+            <field name="SubDestinationDescription" type="String" id="20076"/>
+            <field name="OrderEventReason" type="IntEnum" id="20013"/>
+            <field name="ParticipationRate" type="Double" id="849"/>
+            <field name="ExecInst" type="String" id="18"/>
+            <field name="Currency" type="StringEnum" id="15"/>
+            <field name="ClientID" type="StringEnum" id="109"/>
+            <field name="LastQty" type="Double" id="32"/>
+            <field name="MalformedOrder" type="Boolean" id="20125"/>
+            <field name="OnHold" type="Boolean" id="20126"/>
+            <field name="SecurityAltID" type="StringEnum" id="455"/>
+            <field name="SecurityAltIDSource" type="StringEnum" id="456"/>
+            <field name="TraderListID" type="String" id="20134"/>
+            <field name="BloombergSymbol" type="String" id="20109"/>
+        </message>
+    </messages>
+</model>
+
+
