@@ -1,0 +1,120 @@
+/**
+ * Copyright (c) 2015 Neeve Research, LLC. All Rights Reserved.
+ * Confidential and proprietary information of Neeve Research, LLC.
+ * Copyright Version 1.0
+ */
+package com.neeve.perf.sma;
+
+import com.neeve.adm.AdmEncodingType;
+import com.neeve.ci.XRuntime;
+import com.neeve.event.Event;
+import com.neeve.event.IEventHandler;
+import com.neeve.perf.messages.MessageCreator;
+import com.neeve.sma.MessageView;
+import com.neeve.sma.SmaException;
+import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlGovernor;
+import com.neeve.util.UtlThread;
+import com.neeve.util.UtlTime;
+
+/**
+ * Sender to benchmark SMA performance
+ */
+@AnnotatedCommand.Command(keywords = "Sender", description = "A sender to benchmark SMA Performance")
+final public class Sender extends Common implements IEventHandler {
+    /*
+     * Configuration options
+     */
+    @Option(shortForm = 'r', longForm = "rate", required = true, defaultValue = "-1", description = "The send rate. If less than 1 then unlimited")
+    private int rate;
+    @Option(shortForm = 'm', longForm = "message", required = false, defaultValue = "32", description = "the message, identified by field count, to use.")
+    private int message;
+    @Option(shortForm = 'e', longForm = "encoding", required = false, defaultValue = "Xbuf", description = "the message, identified by field count, to use.")
+    private AdmEncodingType encoding;
+    @Option(shortForm = 'p', longForm = "pctpop", required = false, defaultValue = "70", description = "the pecentage of the message to populate.")
+    private int pctpop;
+    @Option(shortForm = 'a', longForm = "affmask", required = false, description = "The affinity mask to set")
+    private String senderAffinity;
+
+    /*
+     * Private scope members
+     */
+    private boolean done = false;
+
+    public Sender() {}
+
+    /*
+     * Event handler
+     */
+    final public void onEvent(final Event event) {}
+
+    public void interrupt(Thread commandThread) {
+        done = true;
+    }
+
+    @Override
+    final protected void doRun() throws Exception {
+        done = false;
+        System.out.println("Streaming Sender");
+        System.out.println("  Bus.............." + busDescriptorString);
+        System.out.println("  Send Count......." + (count >= 1 ? count : "Unlimited"));
+        System.out.println("  Send Rate........" + (rate >= 1 ? "" + rate : "Unlimited"));
+        System.out.println("  Key.............." + channelKey);
+        System.out.println("  Qos.............." + qos);
+        System.out.println("  nv.optimizefor..." + (XRuntime.optimizeForThroughput() ? "Throughput" : (XRuntime.optimizeForLatency() ? "Latency" : "None")));
+        connect(false);
+
+        if (senderAffinity == null) {
+            UtlThread.setDefaultCPUAffinityMask();
+        }
+        else {
+            UtlThread.setCPUAffinityMask(senderAffinity);
+        }
+
+        System.out.println("Sending...");
+        int i = 0;
+        final long start = System.nanoTime();
+        final long statInterval = 1000;
+        long istart = System.currentTimeMillis();
+        int di = 0;
+        UtlGovernor throttler = new UtlGovernor(rate);
+        count = count < 1 ? Integer.MAX_VALUE : count;
+        while (i < count && !done) {
+            throttler.blockToNext();
+            final long current = System.currentTimeMillis();
+            final MessageView msg = MessageCreator.createMessage(message, pctpop, encoding, false);
+            msg.setOriginTs(UtlTime.now());
+            channel.sendMessage(msg, null, 0);
+            msg.dispose();
+            di++;
+            i++;
+            if (current - istart > 1000) { // every 1 second
+                int deltaRate = (int)((di * statInterval) / (current - istart));
+                int overallRate = (int)((i * statInterval) / (current - start));
+                System.out.println("Sent=" + i + " DRate=" + deltaRate + " Rate=" + overallRate);
+                istart = current;
+                di = 0;
+            }
+        }
+        try {
+            binding.flush(null);
+            binding.close();
+        }
+        catch (SmaException e) {
+            throw new RuntimeException(e);
+        }
+        final long current = System.nanoTime();
+        final int overallRate = (int)((i * statInterval) / (current - start));
+        System.out.println("Done (Sent=" + i + ", Rate=" + overallRate + ")");
+        try {
+            binding.close();
+        }
+        catch (SmaException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        new Sender().run(args);
+    }
+}

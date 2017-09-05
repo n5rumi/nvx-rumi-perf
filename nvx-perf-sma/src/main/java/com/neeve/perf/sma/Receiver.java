@@ -1,0 +1,183 @@
+/**
+ * Copyright (c) 2015 Neeve Research, LLC. All Rights Reserved.
+ * Confidential and proprietary information of Neeve Research, LLC.
+ * Copyright Version 1.0
+ */
+package com.neeve.perf.sma;
+
+import java.text.NumberFormat;
+
+import com.neeve.ci.XRuntime;
+import com.neeve.event.Event;
+import com.neeve.sma.MessageView;
+import com.neeve.sma.event.MessageBusBindingFailedEvent;
+import com.neeve.sma.event.MessageEvent;
+import com.neeve.sma.event.UnhandledMessageEvent;
+import com.neeve.stats.StatsFactory;
+import com.neeve.stats.IStats.Latencies;
+import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlTime;
+
+/**
+ * Receiver to benchmark SMA performance
+ */
+@AnnotatedCommand.Command(keywords = "Receiver", description = "A receiver to benchmark SMA Performance")
+final public class Receiver extends Common {
+    final private class Stats {
+        final NumberFormat format;
+        final StringBuilder sb = new StringBuilder(2048);
+        Latencies latencies = null;
+        long startTime = -1;
+        long postWarmUpStartTime = 0;
+        long endTime = -1;
+        long numTotalMsgs = 0;
+        long numTotalMsgsLost = 0;
+        long postWarmUpCount = 0;
+        long deltaStartTime;
+        long numDeltaMsgs = 0;
+        long numDeltaMsgsLost = 0;
+        long lastSno = -1;
+        boolean warmUpCompleted = false;
+
+        Stats() {
+            format = NumberFormat.getInstance();
+            format.setMaximumFractionDigits(2);
+        }
+    }
+
+    /*
+     * Private scope members
+     */
+    final private Stats stats = new Stats();
+    private boolean done = false;
+
+    /*
+     * Constructor
+     */
+    public Receiver() {}
+
+    @Override
+    final protected void doRun() throws Exception {
+        done = false;
+        System.out.println("SMA Streaming Receiver");
+        System.out.println("  Bus............." + busDescriptorString);
+        System.out.println("  Receive Count..." + count);
+        System.out.println("  Key............." + channelKey);
+        System.out.println("  Filter.........." + channelFilter);
+        System.out.println("  Qos............." + qos);
+        System.out.println("  nv.optimizefor..." + (XRuntime.optimizeForThroughput() ? "Throughput" : (XRuntime.optimizeForLatency() ? "Latency" : "None")));
+        connect(true);
+        stats.latencies = StatsFactory.createLatencyStat("Received", Math.max(1000000, count));
+        try {
+            while (!done) {
+                Thread.sleep(100);
+            }
+            channel.leave(0);
+            binding.close();
+        }
+        catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void interrupt(Thread commandThread) {
+        done = true;
+    }
+
+    final private void processMessage(final long sequenceNumber, final long sendTimestamp, final long receiveTimestamp) {
+        long currentTime = System.currentTimeMillis();
+        if (stats.startTime == -1) {
+            stats.startTime = stats.deltaStartTime = currentTime;
+            stats.numTotalMsgs = stats.numDeltaMsgs = 1;
+            stats.lastSno = sequenceNumber;
+        }
+        else {
+            if (stats.warmUpCompleted) {
+                stats.postWarmUpCount++;
+            }
+            else if (currentTime - stats.startTime > 15000) { // 15 second warmup
+                System.out.println("Warm up complete.");
+                stats.postWarmUpStartTime = currentTime;
+                stats.warmUpCompleted = true;
+                stats.latencies.reset();
+            }
+
+            if (stats.latencies != null && sendTimestamp > 0) {
+                int latency = (int)(receiveTimestamp - sendTimestamp);
+                stats.latencies.add(latency);
+            }
+
+            final double deltaTime = currentTime - stats.deltaStartTime;
+            final double elapsedTime = currentTime - stats.startTime;
+            final int numMsgsLost = (int)(sequenceNumber - stats.lastSno - 1);
+            stats.numTotalMsgs++;
+            stats.numDeltaMsgs++;
+            stats.numTotalMsgsLost += numMsgsLost;
+            stats.numDeltaMsgsLost += numMsgsLost;
+            stats.lastSno = sequenceNumber;
+            if (currentTime - stats.deltaStartTime > 1000) {
+                final int totalLossPct = stats.numTotalMsgsLost > 0 ? (int)((((double)stats.numTotalMsgsLost) / stats.numTotalMsgs) * 100) : 0;
+                final int deltaLossPct = stats.numDeltaMsgsLost > 0 ? (int)((((double)stats.numDeltaMsgsLost) / stats.numDeltaMsgs) * 100) : 0;
+                final int totalRate = stats.numTotalMsgs > 0 ? (int)(((stats.numTotalMsgs) / elapsedTime) * 1000) : 0;
+                final int deltaRate = stats.numDeltaMsgs > 0 ? (int)(((stats.numDeltaMsgs) / deltaTime) * 1000) : 0;
+                stats.sb.setLength(0);
+                stats.sb.append("[COUNTS (").append(currentTime).append(")]");
+                stats.sb.append(" NumRcvd=").append(stats.numTotalMsgs).append("(" + stats.numDeltaMsgs + ")");
+                stats.sb.append(" Rate=").append(totalRate).append("(" + deltaRate + ")");
+                stats.sb.append(" Loss=").append(totalLossPct).append("%").append("(" + deltaLossPct + "%)\n");
+                stats.sb.append("[LATENCIES (").append(currentTime).append(")]");
+                stats.latencies.compute();
+                stats.latencies.get(stats.sb, stats.format);
+                stats.sb.append("\n");
+                System.out.println(stats.sb.toString());
+                stats.deltaStartTime = currentTime;
+                stats.numDeltaMsgs = 0;
+                stats.numDeltaMsgsLost = 0;
+            }
+            if (stats.numTotalMsgs == count) {
+                done = true;
+                stats.endTime = System.currentTimeMillis();
+                final double postWarmupElapsedTime = stats.endTime - stats.postWarmUpStartTime;
+                final int totalLossPct = stats.numTotalMsgsLost > 0 ? (int)(((stats.numTotalMsgsLost) / stats.numTotalMsgs) * 100) : 0;
+                final int totalRate = stats.postWarmUpCount > 0 ? (int)(((stats.postWarmUpCount) / postWarmupElapsedTime) * 1000) : 0;
+                stats.sb.setLength(0);
+                stats.sb.append("[COUNTS (").append(stats.endTime).append(")]");
+                stats.sb.append(" NumRcvd=").append(stats.numTotalMsgs);
+                stats.sb.append(" Rate=").append(totalRate);
+                stats.sb.append(" Loss=").append(totalLossPct).append("%\n");
+                stats.sb.append("[LATENCIES (").append(stats.endTime).append(")]");
+                stats.latencies.compute();
+                stats.latencies.get(stats.sb, stats.format);
+                System.out.println(stats.sb.toString());
+            }
+        }
+        // allow auto-ack to take care of it.
+    }
+
+    @Override
+    final public void onEvent(final Event event) {
+        if (event instanceof MessageEvent) {
+            final MessageEvent messageEvent = (MessageEvent)event;
+            final MessageView messageView = messageEvent.getMessageView();
+            processMessage(messageView.getMessageSequenceNumber(),
+                           messageView.getOriginTs(),
+                           UtlTime.now());
+        }
+        else if (event instanceof MessageBusBindingFailedEvent) {
+            System.out.println("Binding failure [" + ((MessageBusBindingFailedEvent)event).getCause() + "]");
+            System.exit(0);
+        }
+
+        else if (event instanceof UnhandledMessageEvent) {
+
+            System.out.println("Received unprocessed event [" + event + "]");
+        }
+        else {
+            System.out.println("Received unprocessed event [" + event + "]");
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
+        new Receiver().run(args);
+    }
+}
