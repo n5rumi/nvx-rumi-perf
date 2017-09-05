@@ -14,14 +14,14 @@
         <plugins>
             <plugin>
                 <groupId>com.neeve</groupId>
-                <artifactId>nvx-adm-maven-plugin</artifactId>
-                <version>${nvx.talon.version}</version>
+                <artifactId>nvx-platform-maven-plugin</artifactId>
+                <version>${nvx.platform.version}</version>
                 <executions>
                     <execution>
                         <id>Xbuf</id>
                         <phase>generate-sources</phase>
                         <goals>
-                            <goal>generate</goal>
+                            <goal>adm-generate</goal>
                         </goals>
                         <configuration>
                             <modelFile>${basedir}/src/main/models/com/neeve/perf/messages/messages_xbuf.xml</modelFile>
@@ -33,7 +33,7 @@
                         <id>Protobuf</id>
                         <phase>generate-sources</phase>
                         <goals>
-                            <goal>generate</goal>
+                            <goal>adm-generate</goal>
                         </goals>
                         <configuration>
                             <modelFile>${basedir}/src/main/models/com/neeve/perf/messages/messages_proto.xml</modelFile>
@@ -45,7 +45,7 @@
                         <id>Json</id>
                         <phase>generate-sources</phase>
                         <goals>
-                            <goal>generate</goal>
+                            <goal>adm-generate</goal>
                         </goals>
                         <configuration>
                             <modelFile>${basedir}/src/main/models/com/neeve/perf/messages/messages_json.xml</modelFile>
