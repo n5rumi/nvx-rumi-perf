@@ -3,7 +3,7 @@
  * Confidential and proprietary information of Neeve Research, LLC.
  * Copyright Version 1.0
  */
-package com.neeve.perf.emx;
+package com.neeve.perf.link.emx;
 
 import java.nio.ByteBuffer;
 

@@ -3,35 +3,27 @@
  * Confidential and proprietary information of Neeve Research, LLC.
  * Copyright Version 1.0
  */
-package com.neeve.perf.emx;
+package com.neeve.perf.link.emx;
 
 import java.nio.ByteBuffer;
 
 import com.neeve.emx.EmxNwLnkAcceptor;
 import com.neeve.emx.EmxNwLnkReader;
-import com.neeve.emx.EmxNwLnkNonBlockingReader;
+import com.neeve.emx.EmxNwLnkBlockingReader;
 import com.neeve.emx.EmxNwLnk;
 import com.neeve.io.IOBuffer;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.perf.common.SystemProperties;
 
-@AnnotatedCommand.Command(keywords = "NonBlockingStreamingReceiver", description = "A non-blocking receiver to test streaming performance using EMX links")
-public class NonBlockingStreamingReceiver extends AnnotatedCommand {
+@AnnotatedCommand.Command(keywords = "BlockingStreamingReceiver", description = "A blocking receiver to test streaming performance using EMX links")
+public class BlockingStreamingReceiver extends AnnotatedCommand {
     final private class AcceptCallback implements EmxNwLnkAcceptor.Callback {
         @Override
         final public void handleAcceptedLink(final EmxNwLnk link) {
-            try {
-                System.out.println("Accepted a new connection");
-                reader.addLink(link); 
-            }
-            catch (Throwable e) {
-                e.printStackTrace();
-            }
         }
 
         @Override
         final public void handleAcceptorFailure(final Throwable cause) {
-            cause.printStackTrace();
         }
     }
 
@@ -77,18 +69,16 @@ public class NonBlockingStreamingReceiver extends AnnotatedCommand {
     @Option(shortForm = 's', longForm = "serializedMessageSize", defaultValue = "256", required = true, description = "The size of the packet to send")
     int serializedMessageSize;
 
-    private EmxNwLnkNonBlockingReader reader;
-
     public void execute() throws Exception {
         SystemProperties.dump();
         final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(descriptor, new AcceptCallback());
-        new Thread(reader = EmxNwLnkNonBlockingReader.create(new ReadCallback())).start();
-        new Thread(acceptor).run();
+        final EmxNwLnk link = acceptor.accept();
+        new Thread(EmxNwLnkBlockingReader.create(link, new ReadCallback())).start();
     }
 
     public static void main(String args[]) throws Exception {
         try {
-            NonBlockingStreamingReceiver sender = new NonBlockingStreamingReceiver();
+            BlockingStreamingReceiver sender = new BlockingStreamingReceiver();
             sender.run(args);
         }
         catch (Exception e) {

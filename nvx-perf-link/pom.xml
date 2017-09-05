@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-perf-emx</artifactId>
     <packaging>jar</packaging>
-    <name>EMX Performance Tests</name>
+    <name>Link Performance Tests</name>
 
     <parent>
         <groupId>com.neeve</groupId>

@@ -3,50 +3,65 @@
  * Confidential and proprietary information of Neeve Research, LLC.
  * Copyright Version 1.0
  */
-package com.neeve.perf.emx;
+package com.neeve.perf.link.emx;
 
 import java.nio.ByteBuffer;
 
+import com.neeve.io.IOBuffer;
 import com.neeve.emx.EmxNwLnkConnector;
 import com.neeve.emx.EmxNwLnk;
+import com.neeve.stats.Stats.LatencyManager;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.perf.common.SystemProperties;
 
-@AnnotatedCommand.Command(keywords = "BlockingStreamingSender", description = "A blocking sender to test streaming performance using EMX links")
-public class BlockingStreamingSender extends AnnotatedCommand {
+@AnnotatedCommand.Command(keywords = "BlockingPingPongSender", description = "A blocking sender to test ping pong performance using EMX links")
+public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&localifaddr=192.168.1.8&localport=12000&tcpnodelay=true")
     String descriptor;
 
     @Option(shortForm = 's', longForm = "serializedMessageSize", defaultValue = "256", required = true, description = "The size of serialized message")
     int serializedMessageSize;
 
-    @Option(shortForm = 'b', longForm = "writeBufferSize", defaultValue = "8192", required = true, description = "The size of the write buffer size")
-    int bufferSize;
-
-    @Option(shortForm = 'c', longForm = "count", defaultValue = "10000000", description = "The number of packets to send")
+    @Option(shortForm = 'c', longForm = "count", defaultValue = "10000000", description = "The number of messages to send")
     long count;
 
     public void execute() throws Exception {
+        final LatencyManager latencyManager = new LatencyManager("pp", 1000000);
+        final StringBuilder sb = new StringBuilder();
         SystemProperties.dump();
-        final int messagesPerBuffer = (bufferSize / serializedMessageSize) + 1;
-        final ByteBuffer[] buffers = new ByteBuffer[] {ByteBuffer.allocateDirect(serializedMessageSize * messagesPerBuffer)};
+        final ByteBuffer[] writeBuffers = new ByteBuffer[] {ByteBuffer.allocateDirect(serializedMessageSize)};
+        final ByteBuffer readBuffer = ByteBuffer.allocateDirect(serializedMessageSize);
         final EmxNwLnkConnector connector = EmxNwLnkConnector.create(descriptor);
         final EmxNwLnk link = connector.connect();
+        link.setReadBuffer(IOBuffer.wrap(readBuffer));
+        link.configureBlockingRead(true);
         link.configureBlockingWrite(true);
         final long start = System.currentTimeMillis();
         int numSent = 0;
         int deltaNumSent = 0;
         long deltaStart = start;
         while (numSent < count) {
-            buffers[0].clear();
-            link.write(buffers, 1);
-            numSent += messagesPerBuffer;
-            deltaNumSent += messagesPerBuffer; 
+            final long ts = System.nanoTime();
+            writeBuffers[0].clear(); 
+            link.write(writeBuffers, 1);
+            readBuffer.clear();
+            do {
+                link.read();
+            }
+            while (readBuffer.position() < serializedMessageSize);
+            final long latency = System.nanoTime() - ts;
+            latencyManager.add(latency);
+            numSent++; 
+            deltaNumSent++;
             final long now = System.currentTimeMillis();
             if (now - deltaStart >= 1000l) {
                 final long deltaRate = (deltaNumSent * 1000l) / (now - deltaStart);
                 final long overallRate = (numSent * 1000l) / (now - start);
                 System.out.println("RATE [" + deltaRate + "," + overallRate + "]");
+                latencyManager.compute();
+                sb.setLength(0);
+                latencyManager.get(sb);
+                System.out.print(sb.toString());
                 deltaStart = now;
                 deltaNumSent = 0;
             }
@@ -56,7 +71,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
 
     public static void main(String args[]) throws Exception {
         try {
-            BlockingStreamingSender sender = new BlockingStreamingSender();
+            BlockingPingPongSender sender = new BlockingPingPongSender();
             sender.run(args);
         }
         catch (Exception e) {
