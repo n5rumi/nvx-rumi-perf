@@ -14,8 +14,8 @@
 
     <modules>
         <module>nvx-perf-common</module>
+        <module>nvx-perf-models</module>
         <module>nvx-perf-link</module>
-        <module>nvx-perf-messages</module>
     </modules>
 
     <dependencies>
@@ -116,6 +116,7 @@
 
             <plugin>
               <artifactId>maven-compiler-plugin</artifactId>
+              <version>3.7.0</version>
               <configuration>
                 <source>1.6</source>
                 <target>1.6</target>
