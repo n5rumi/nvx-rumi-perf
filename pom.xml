@@ -13,6 +13,8 @@
     </properties>
 
     <modules>
+        <module>nvx-perf-common</module>
+        <module>nvx-perf-emx</module>
         <module>nvx-perf-messages</module>
     </modules>
 
