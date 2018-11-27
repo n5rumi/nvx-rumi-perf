@@ -31,6 +31,9 @@ final public class MessageCreator {
             case Xbuf:
                 registerFactory(new com.neeve.perf.messages.xbuf.MessageFactory());
                 break;
+            case Quark:
+                registerFactory(new com.neeve.perf.messages.quark.MessageFactory());
+                break;
             default:
                 break;
         }
@@ -50,6 +53,19 @@ final public class MessageCreator {
 
     final private static IRogMessage create1FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen1FieldMessage message = com.neeve.perf.messages.quark.Fixlen1FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 1) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen1FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen1FieldMessage.create();
@@ -90,6 +106,22 @@ final public class MessageCreator {
 
     final private static IRogMessage create2FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen2FieldMessage message = com.neeve.perf.messages.quark.Fixlen2FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 2) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField2(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen2FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen2FieldMessage.create();
@@ -139,6 +171,28 @@ final public class MessageCreator {
 
     final private static IRogMessage create4FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen4FieldMessage message = com.neeve.perf.messages.quark.Fixlen4FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 4) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField2(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField3(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField4(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen4FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen4FieldMessage.create();
@@ -206,6 +260,40 @@ final public class MessageCreator {
 
     final private static IRogMessage create8FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen8FieldMessage message = com.neeve.perf.messages.quark.Fixlen8FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 8) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField2(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField3(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField4(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField5(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField6(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField7(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField8(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen8FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen8FieldMessage.create();
@@ -309,6 +397,64 @@ final public class MessageCreator {
 
     final private static IRogMessage create16FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen16FieldMessage message = com.neeve.perf.messages.quark.Fixlen16FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 16) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField2(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField3(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField4(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField5(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField6(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField7(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField8(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField9(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField10(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField11(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField12(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField13(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField14(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField15(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField16(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen16FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen16FieldMessage.create();
@@ -484,6 +630,112 @@ final public class MessageCreator {
 
     final private static IRogMessage create32FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen32FieldMessage message = com.neeve.perf.messages.quark.Fixlen32FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 32) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField2(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField3(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField4(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField5(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField6(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField7(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField8(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField9(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField10(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField11(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField12(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField13(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField14(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField15(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField16(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField17(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField18(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField19(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField20(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField21(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField22(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField23(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField24(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField25(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField26(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField27(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField28(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField29(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField30(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField31(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField32(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen32FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen32FieldMessage.create();
@@ -803,6 +1055,208 @@ final public class MessageCreator {
 
     final private static IRogMessage create64FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen64FieldMessage message = com.neeve.perf.messages.quark.Fixlen64FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 64) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField2(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField3(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField4(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField5(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField6(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField7(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField8(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField9(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField10(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField11(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField12(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField13(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField14(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField15(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField16(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField17(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField18(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField19(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField20(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField21(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField22(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField23(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField24(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField25(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField26(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField27(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField28(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField29(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField30(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField31(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField32(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField33(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField34(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField35(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField36(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField37(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField38(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField39(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField40(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField41(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField42(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField43(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField44(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField45(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField46(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField47(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField48(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField49(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField50(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField51(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField52(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField53(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField54(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField55(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField56(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField57(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField58(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField59(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField60(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField61(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField62(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField63(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField64(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen64FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen64FieldMessage.create();
@@ -1410,6 +1864,400 @@ final public class MessageCreator {
 
     final private static IRogMessage create128FieldMessage(final int pctPopulate, final AdmEncodingType encodingType, final boolean sparse) {
         switch (encodingType) {
+            case Quark:
+                {
+                    com.neeve.perf.messages.quark.Fixlen128FieldMessage message = com.neeve.perf.messages.quark.Fixlen128FieldMessage.create();
+                    if (sparse) {
+                        throw new UnsupportedOperationException("Sparse interest support is not currently supported");
+                    }
+                    int numFields = (pctPopulate * 128) / 100;
+                    if (numFields-- >= 0) {
+                        message.setField1(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField2(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField3(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField4(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField5(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField6(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField7(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField8(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField9(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField10(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField11(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField12(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField13(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField14(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField15(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField16(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField17(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField18(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField19(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField20(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField21(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField22(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField23(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField24(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField25(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField26(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField27(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField28(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField29(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField30(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField31(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField32(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField33(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField34(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField35(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField36(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField37(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField38(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField39(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField40(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField41(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField42(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField43(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField44(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField45(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField46(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField47(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField48(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField49(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField50(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField51(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField52(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField53(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField54(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField55(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField56(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField57(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField58(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField59(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField60(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField61(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField62(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField63(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField64(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField65(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField66(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField67(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField68(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField69(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField70(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField71(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField72(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField73(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField74(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField75(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField76(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField77(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField78(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField79(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField80(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField81(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField82(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField83(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField84(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField85(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField86(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField87(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField88(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField89(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField90(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField91(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField92(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField93(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField94(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField95(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField96(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField97(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField98(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField99(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField100(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField101(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField102(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField103(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField104(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField105(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField106(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField107(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField108(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField109(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField110(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField111(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField112(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField113(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField114(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField115(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField116(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField117(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField118(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField119(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField120(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField121(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField122(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField123(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField124(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField125(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField126(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField127(100);
+                    }
+                    if (numFields-- >= 0) {
+                        message.setField128(100);
+                    }
+                    return message;
+                }
+
             case Xbuf:
                 {
                     com.neeve.perf.messages.xbuf.Fixlen128FieldMessage message = com.neeve.perf.messages.xbuf.Fixlen128FieldMessage.create();
@@ -2980,5 +3828,13 @@ final public class MessageCreator {
             default:
                 throw new RuntimeException("invalid field count [" + fieldCount + "]");
         }
+    }
+
+    final public static IRogMessage createBlobMessage(final int size) {
+        com.neeve.perf.messages.quark.BlobMessage message = com.neeve.perf.messages.quark.BlobMessage.create();
+        for (int i = 0 ; i <  size ; i++) {
+            message.addBlob((byte)0);
+        }
+        return message;
     }
 }

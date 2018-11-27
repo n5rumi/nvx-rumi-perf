@@ -169,7 +169,6 @@ final public class Receiver extends Common {
         }
 
         else if (event instanceof UnhandledMessageEvent) {
-
             System.out.println("Received unprocessed event [" + event + "]");
         }
         else {
