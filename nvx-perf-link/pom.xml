@@ -7,7 +7,7 @@
     <parent>
         <groupId>com.neeve</groupId>
         <artifactId>nvx-perf-parent</artifactId>
-        <version>3.8-SNAPSHOT</version>
+        <version>4.0-SNAPSHOT</version>
     </parent>
 
     <dependencies>
@@ -26,6 +26,7 @@
                     <groupId>com.neeve</groupId>
                     <artifactId>nvx-native</artifactId>
                     <classifier>linux-x86-64</classifier>
+                    <version>${nvx.native.version}</version>
                 </dependency>
             </dependencies>
 

@@ -59,6 +59,7 @@ final public class Sender extends Common implements IEventHandler {
         System.out.println("  Bus.............." + busDescriptorString);
         System.out.println("  Send Count......." + (count >= 1 ? count : "Unlimited"));
         System.out.println("  Send Rate........" + (rate >= 1 ? "" + rate : "Unlimited"));
+        System.out.println("  Encoding........." + encoding);
         System.out.println("  Key.............." + channelKey);
         System.out.println("  Qos.............." + qos);
         System.out.println("  nv.optimizefor..." + (XRuntime.optimizeForThroughput() ? "Throughput" : (XRuntime.optimizeForLatency() ? "Latency" : "None")));
@@ -79,13 +80,14 @@ final public class Sender extends Common implements IEventHandler {
         int di = 0;
         UtlGovernor throttler = new UtlGovernor(rate);
         count = count < 1 ? Integer.MAX_VALUE : count;
+        MessageView msg = null;
         while (i < count && !done) {
             throttler.blockToNext();
             final long current = System.currentTimeMillis();
-            final MessageView msg = MessageCreator.createMessage(message, pctpop, encoding, false);
+            msg = msg == null ? (message > 128 ? MessageCreator.createBlobMessage(message) : MessageCreator.createMessage(message, pctpop, encoding, false)) : msg;
             msg.setOriginTs(UtlTime.now());
             channel.sendMessage(msg, null, 0);
-            msg.dispose();
+            // msg.dispose();
             di++;
             i++;
             if (current - istart > 1000) { // every 1 second

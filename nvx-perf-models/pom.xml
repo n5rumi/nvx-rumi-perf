@@ -7,16 +7,27 @@
     <parent>
         <groupId>com.neeve</groupId>
         <artifactId>nvx-perf-parent</artifactId>
-        <version>3.8-SNAPSHOT</version>
+        <version>4.0-SNAPSHOT</version>
     </parent>
 
     <build>
         <plugins>
             <plugin>
                 <groupId>com.neeve</groupId>
-                <artifactId>nvx-platform-maven-plugin</artifactId>
-                <version>${nvx.platform.version}</version>
+                <artifactId>nvx-adm-maven-plugin</artifactId>
+                <version>${nvx.talon.version}</version>
                 <executions>
+                    <execution>
+                        <id>Quark</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>adm-generate</goal>
+                        </goals>
+                        <configuration>
+                            <modelFile>${basedir}/src/main/models/com/neeve/perf/messages/messages_quark.xml</modelFile>
+                            <encodingType>Quark</encodingType>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>Xbuf</id>
                         <phase>generate-sources</phase>

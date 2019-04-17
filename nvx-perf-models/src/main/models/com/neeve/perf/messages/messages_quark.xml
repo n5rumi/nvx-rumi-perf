@@ -1,0 +1,311 @@
+<?xml version="1.0"?>
+<!--
+
+    Copyright (c) 2015 Neeve Research, LLC. All Rights Reserved.
+    Confidential and proprietary information of Neeve Research, LLC.
+    Copyright Version 1.0
+
+-->
+<model xmlns="http://www.neeveresearch.com/schema/x-adml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" namespace="com.neeve.perf.messages.quark">
+    <factories>
+        <factory name="MessageFactory" id="5"/>
+    </factories>
+
+    <enumerations>
+        <enum name="IntEnum" type="int">
+            <const name="Value1" value="0"/>
+            <const name="Value2" value="1"/>
+        </enum>
+        <enum name="CharEnum" type="char">
+            <const name="Value1" value="0"/>
+            <const name="Value2" value="1"/>
+        </enum>
+        <enum name="StringEnum" type="string">
+            <const name="Value1" value="zero"/>
+            <const name="Value2" value="one"/>
+        </enum>
+    </enumerations>
+
+    <messages>
+        <message name="Message" factoryid="5" id="1">
+            <field name="symbol" type="String" id="1"/>
+            <field name="sno" type="Long" id="2"/>
+        </message>
+        <message name="Fixlen1FieldMessage" factoryid="5" id="2">
+            <field name="field1" type="Integer" id="1"/>
+        </message>
+        <message name="Fixlen2FieldMessage" factoryid="5" id="3">
+            <field name="field1" type="Integer" id="2"/>
+            <field name="field2" type="Integer" id="1"/>
+        </message>
+        <message name="Fixlen4FieldMessage" factoryid="5" id="4">
+            <field name="field1" type="Integer" id="1"/>
+            <field name="field2" type="Integer" id="2"/>
+            <field name="field3" type="Integer" id="3"/>
+            <field name="field4" type="Integer" id="4"/>
+        </message>
+        <message name="Fixlen8FieldMessage" factoryid="5" id="5">
+            <field name="field1" type="Integer" id="1"/>
+            <field name="field2" type="Integer" id="2"/>
+            <field name="field3" type="Integer" id="3"/>
+            <field name="field4" type="Integer" id="4"/>
+            <field name="field5" type="Integer" id="5"/>
+            <field name="field6" type="Integer" id="6"/>
+            <field name="field7" type="Integer" id="7"/>
+            <field name="field8" type="Integer" id="8"/>
+        </message>
+        <message name="Fixlen16FieldMessage" factoryid="5" id="6">
+            <field name="field1" type="Integer" id="1"/>
+            <field name="field2" type="Integer" id="2"/>
+            <field name="field3" type="Integer" id="3"/>
+            <field name="field4" type="Integer" id="4"/>
+            <field name="field5" type="Integer" id="5"/>
+            <field name="field6" type="Integer" id="6"/>
+            <field name="field7" type="Integer" id="7"/>
+            <field name="field8" type="Integer" id="8"/>
+            <field name="field9" type="Integer" id="9"/>
+            <field name="field10" type="Integer" id="10"/>
+            <field name="field11" type="Integer" id="11"/>
+            <field name="field12" type="Integer" id="12"/>
+            <field name="field13" type="Integer" id="13"/>
+            <field name="field14" type="Integer" id="14"/>
+            <field name="field15" type="Integer" id="15"/>
+            <field name="field16" type="Integer" id="16"/>
+        </message>
+        <message name="Fixlen32FieldMessage" factoryid="5" id="7">
+            <field name="field1" type="Integer" id="1"/>
+            <field name="field2" type="Integer" id="2"/>
+            <field name="field3" type="Integer" id="3"/>
+            <field name="field4" type="Integer" id="4"/>
+            <field name="field5" type="Integer" id="5"/>
+            <field name="field6" type="Integer" id="6"/>
+            <field name="field7" type="Integer" id="7"/>
+            <field name="field8" type="Integer" id="8"/>
+            <field name="field9" type="Integer" id="9"/>
+            <field name="field10" type="Integer" id="10"/>
+            <field name="field11" type="Integer" id="11"/>
+            <field name="field12" type="Integer" id="12"/>
+            <field name="field13" type="Integer" id="13"/>
+            <field name="field14" type="Integer" id="14"/>
+            <field name="field15" type="Integer" id="15"/>
+            <field name="field16" type="Integer" id="16"/>
+            <field name="field17" type="Integer" id="17"/>
+            <field name="field18" type="Integer" id="18"/>
+            <field name="field19" type="Integer" id="19"/>
+            <field name="field20" type="Integer" id="20"/>
+            <field name="field21" type="Integer" id="21"/>
+            <field name="field22" type="Integer" id="22"/>
+            <field name="field23" type="Integer" id="23"/>
+            <field name="field24" type="Integer" id="24"/>
+            <field name="field25" type="Integer" id="25"/>
+            <field name="field26" type="Integer" id="26"/>
+            <field name="field27" type="Integer" id="27"/>
+            <field name="field28" type="Integer" id="28"/>
+            <field name="field29" type="Integer" id="29"/>
+            <field name="field30" type="Integer" id="30"/>
+            <field name="field31" type="Integer" id="31"/>
+            <field name="field32" type="Integer" id="32"/>
+        </message>
+        <message name="Fixlen64FieldMessage" factoryid="5" id="8">
+            <field name="field1" type="Integer" id="1"/>
+            <field name="field2" type="Integer" id="2"/>
+            <field name="field3" type="Integer" id="3"/>
+            <field name="field4" type="Integer" id="4"/>
+            <field name="field5" type="Integer" id="5"/>
+            <field name="field6" type="Integer" id="6"/>
+            <field name="field7" type="Integer" id="7"/>
+            <field name="field8" type="Integer" id="8"/>
+            <field name="field9" type="Integer" id="9"/>
+            <field name="field10" type="Integer" id="10"/>
+            <field name="field11" type="Integer" id="11"/>
+            <field name="field12" type="Integer" id="12"/>
+            <field name="field13" type="Integer" id="13"/>
+            <field name="field14" type="Integer" id="14"/>
+            <field name="field15" type="Integer" id="15"/>
+            <field name="field16" type="Integer" id="16"/>
+            <field name="field17" type="Integer" id="17"/>
+            <field name="field18" type="Integer" id="18"/>
+            <field name="field19" type="Integer" id="19"/>
+            <field name="field20" type="Integer" id="20"/>
+            <field name="field21" type="Integer" id="21"/>
+            <field name="field22" type="Integer" id="22"/>
+            <field name="field23" type="Integer" id="23"/>
+            <field name="field24" type="Integer" id="24"/>
+            <field name="field25" type="Integer" id="25"/>
+            <field name="field26" type="Integer" id="26"/>
+            <field name="field27" type="Integer" id="27"/>
+            <field name="field28" type="Integer" id="28"/>
+            <field name="field29" type="Integer" id="29"/>
+            <field name="field30" type="Integer" id="30"/>
+            <field name="field31" type="Integer" id="31"/>
+            <field name="field32" type="Integer" id="32"/>
+            <field name="field33" type="Integer" id="33"/>
+            <field name="field34" type="Integer" id="34"/>
+            <field name="field35" type="Integer" id="35"/>
+            <field name="field36" type="Integer" id="36"/>
+            <field name="field37" type="Integer" id="37"/>
+            <field name="field38" type="Integer" id="38"/>
+            <field name="field39" type="Integer" id="39"/>
+            <field name="field40" type="Integer" id="40"/>
+            <field name="field41" type="Integer" id="41"/>
+            <field name="field42" type="Integer" id="42"/>
+            <field name="field43" type="Integer" id="43"/>
+            <field name="field44" type="Integer" id="44"/>
+            <field name="field45" type="Integer" id="45"/>
+            <field name="field46" type="Integer" id="46"/>
+            <field name="field47" type="Integer" id="47"/>
+            <field name="field48" type="Integer" id="48"/>
+            <field name="field49" type="Integer" id="49"/>
+            <field name="field50" type="Integer" id="50"/>
+            <field name="field51" type="Integer" id="51"/>
+            <field name="field52" type="Integer" id="52"/>
+            <field name="field53" type="Integer" id="53"/>
+            <field name="field54" type="Integer" id="54"/>
+            <field name="field55" type="Integer" id="55"/>
+            <field name="field56" type="Integer" id="56"/>
+            <field name="field57" type="Integer" id="57"/>
+            <field name="field58" type="Integer" id="58"/>
+            <field name="field59" type="Integer" id="59"/>
+            <field name="field60" type="Integer" id="60"/>
+            <field name="field61" type="Integer" id="61"/>
+            <field name="field62" type="Integer" id="62"/>
+            <field name="field63" type="Integer" id="63"/>
+            <field name="field64" type="Integer" id="64"/>
+        </message>
+        <message name="Fixlen128FieldMessage" factoryid="5" id="9">
+            <field name="field1" type="Integer" id="1"/>
+            <field name="field2" type="Integer" id="2"/>
+            <field name="field3" type="Integer" id="3"/>
+            <field name="field4" type="Integer" id="4"/>
+            <field name="field5" type="Integer" id="5"/>
+            <field name="field6" type="Integer" id="6"/>
+            <field name="field7" type="Integer" id="7"/>
+            <field name="field8" type="Integer" id="8"/>
+            <field name="field9" type="Integer" id="9"/>
+            <field name="field10" type="Integer" id="10"/>
+            <field name="field11" type="Integer" id="11"/>
+            <field name="field12" type="Integer" id="12"/>
+            <field name="field13" type="Integer" id="13"/>
+            <field name="field14" type="Integer" id="14"/>
+            <field name="field15" type="Integer" id="15"/>
+            <field name="field16" type="Integer" id="16"/>
+            <field name="field17" type="Integer" id="17"/>
+            <field name="field18" type="Integer" id="18"/>
+            <field name="field19" type="Integer" id="19"/>
+            <field name="field20" type="Integer" id="20"/>
+            <field name="field21" type="Integer" id="21"/>
+            <field name="field22" type="Integer" id="22"/>
+            <field name="field23" type="Integer" id="23"/>
+            <field name="field24" type="Integer" id="24"/>
+            <field name="field25" type="Integer" id="25"/>
+            <field name="field26" type="Integer" id="26"/>
+            <field name="field27" type="Integer" id="27"/>
+            <field name="field28" type="Integer" id="28"/>
+            <field name="field29" type="Integer" id="29"/>
+            <field name="field30" type="Integer" id="30"/>
+            <field name="field31" type="Integer" id="31"/>
+            <field name="field32" type="Integer" id="32"/>
+            <field name="field33" type="Integer" id="33"/>
+            <field name="field34" type="Integer" id="34"/>
+            <field name="field35" type="Integer" id="35"/>
+            <field name="field36" type="Integer" id="36"/>
+            <field name="field37" type="Integer" id="37"/>
+            <field name="field38" type="Integer" id="38"/>
+            <field name="field39" type="Integer" id="39"/>
+            <field name="field40" type="Integer" id="40"/>
+            <field name="field41" type="Integer" id="41"/>
+            <field name="field42" type="Integer" id="42"/>
+            <field name="field43" type="Integer" id="43"/>
+            <field name="field44" type="Integer" id="44"/>
+            <field name="field45" type="Integer" id="45"/>
+            <field name="field46" type="Integer" id="46"/>
+            <field name="field47" type="Integer" id="47"/>
+            <field name="field48" type="Integer" id="48"/>
+            <field name="field49" type="Integer" id="49"/>
+            <field name="field50" type="Integer" id="50"/>
+            <field name="field51" type="Integer" id="51"/>
+            <field name="field52" type="Integer" id="52"/>
+            <field name="field53" type="Integer" id="53"/>
+            <field name="field54" type="Integer" id="54"/>
+            <field name="field55" type="Integer" id="55"/>
+            <field name="field56" type="Integer" id="56"/>
+            <field name="field57" type="Integer" id="57"/>
+            <field name="field58" type="Integer" id="58"/>
+            <field name="field59" type="Integer" id="59"/>
+            <field name="field60" type="Integer" id="60"/>
+            <field name="field61" type="Integer" id="61"/>
+            <field name="field62" type="Integer" id="62"/>
+            <field name="field63" type="Integer" id="63"/>
+            <field name="field64" type="Integer" id="64"/>
+            <field name="field65" type="Integer" id="65"/>
+            <field name="field66" type="Integer" id="66"/>
+            <field name="field67" type="Integer" id="67"/>
+            <field name="field68" type="Integer" id="68"/>
+            <field name="field69" type="Integer" id="69"/>
+            <field name="field70" type="Integer" id="70"/>
+            <field name="field71" type="Integer" id="71"/>
+            <field name="field72" type="Integer" id="72"/>
+            <field name="field73" type="Integer" id="73"/>
+            <field name="field74" type="Integer" id="74"/>
+            <field name="field75" type="Integer" id="75"/>
+            <field name="field76" type="Integer" id="76"/>
+            <field name="field77" type="Integer" id="77"/>
+            <field name="field78" type="Integer" id="78"/>
+            <field name="field79" type="Integer" id="79"/>
+            <field name="field80" type="Integer" id="80"/>
+            <field name="field81" type="Integer" id="81"/>
+            <field name="field82" type="Integer" id="82"/>
+            <field name="field83" type="Integer" id="83"/>
+            <field name="field84" type="Integer" id="84"/>
+            <field name="field85" type="Integer" id="85"/>
+            <field name="field86" type="Integer" id="86"/>
+            <field name="field87" type="Integer" id="87"/>
+            <field name="field88" type="Integer" id="88"/>
+            <field name="field89" type="Integer" id="89"/>
+            <field name="field90" type="Integer" id="90"/>
+            <field name="field91" type="Integer" id="91"/>
+            <field name="field92" type="Integer" id="92"/>
+            <field name="field93" type="Integer" id="93"/>
+            <field name="field94" type="Integer" id="94"/>
+            <field name="field95" type="Integer" id="95"/>
+            <field name="field96" type="Integer" id="96"/>
+            <field name="field97" type="Integer" id="97"/>
+            <field name="field98" type="Integer" id="98"/>
+            <field name="field99" type="Integer" id="99"/>
+            <field name="field100" type="Integer" id="100"/>
+            <field name="field101" type="Integer" id="111"/>
+            <field name="field102" type="Integer" id="122"/>
+            <field name="field103" type="Integer" id="133"/>
+            <field name="field104" type="Integer" id="144"/>
+            <field name="field105" type="Integer" id="155"/>
+            <field name="field106" type="Integer" id="166"/>
+            <field name="field107" type="Integer" id="177"/>
+            <field name="field108" type="Integer" id="188"/>
+            <field name="field109" type="Integer" id="199"/>
+            <field name="field110" type="Integer" id="200"/>
+            <field name="field111" type="Integer" id="211"/>
+            <field name="field112" type="Integer" id="222"/>
+            <field name="field113" type="Integer" id="233"/>
+            <field name="field114" type="Integer" id="244"/>
+            <field name="field115" type="Integer" id="255"/>
+            <field name="field116" type="Integer" id="266"/>
+            <field name="field117" type="Integer" id="277"/>
+            <field name="field118" type="Integer" id="288"/>
+            <field name="field119" type="Integer" id="299"/>
+            <field name="field120" type="Integer" id="300"/>
+            <field name="field121" type="Integer" id="311"/>
+            <field name="field122" type="Integer" id="322"/>
+            <field name="field123" type="Integer" id="333"/>
+            <field name="field124" type="Integer" id="344"/>
+            <field name="field125" type="Integer" id="355"/>
+            <field name="field126" type="Integer" id="366"/>
+            <field name="field127" type="Integer" id="377"/>
+            <field name="field128" type="Integer" id="388"/>
+        </message>
+        <message name="BlobMessage" factoryid="5" id="10">
+            <field name="blob" type="Byte[]" id="1"/>
+        </message>
+    </messages>
+</model>
+
+
