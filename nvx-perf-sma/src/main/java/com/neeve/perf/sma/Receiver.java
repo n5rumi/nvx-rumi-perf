@@ -9,9 +9,11 @@ import java.text.NumberFormat;
 
 import com.neeve.ci.XRuntime;
 import com.neeve.event.Event;
+import com.neeve.sma.MessageLatencyManager;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.event.MessageBusBindingFailedEvent;
 import com.neeve.sma.event.MessageEvent;
+import com.neeve.sma.event.NonXMessageEvent;
 import com.neeve.sma.event.UnhandledMessageEvent;
 import com.neeve.stats.StatsFactory;
 import com.neeve.stats.IStats.Latencies;
@@ -49,6 +51,7 @@ final public class Receiver extends Common {
      * Private scope members
      */
     final private Stats stats = new Stats();
+    private MessageLatencyManager latencyManager;
     private boolean done = false;
 
     /*
@@ -67,6 +70,7 @@ final public class Receiver extends Common {
         System.out.println("  Qos............." + qos);
         System.out.println("  nv.optimizefor..." + (XRuntime.optimizeForThroughput() ? "Throughput" : (XRuntime.optimizeForLatency() ? "Latency" : "None")));
         connect(true);
+        latencyManager = binding.getLatencyManager();
         stats.latencies = StatsFactory.createLatencyStat("Received", Math.max(1000000, count));
         try {
             while (!done) {
@@ -162,15 +166,18 @@ final public class Receiver extends Common {
             processMessage(messageView.getMessageSequenceNumber(),
                            messageView.getOriginTs(),
                            UtlTime.now());
+            if (MessageLatencyManager.captureMsgLatencyStats && latencyManager != null) latencyManager.update(messageView, MessageLatencyManager.MessagingDirection.Inbound);
         }
         else if (event instanceof MessageBusBindingFailedEvent) {
             System.out.println("Binding failure [" + ((MessageBusBindingFailedEvent)event).getCause() + "]");
             System.exit(0);
         }
 
+        else if (event instanceof NonXMessageEvent) {
+            System.out.println("Received non X message event [" + event + "]");
+        }
         else if (event instanceof UnhandledMessageEvent) {
-
-            System.out.println("Received unprocessed event [" + event + "]");
+            System.out.println("Received unhandled message event [" + event + "]");
         }
         else {
             System.out.println("Received unprocessed event [" + event + "]");
