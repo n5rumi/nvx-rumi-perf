@@ -21,11 +21,12 @@
     </licenses>
 
     <properties>
-        <nvx.talon.version>4.0-SNAPSHOT</nvx.talon.version>
-        <nvx.ether.version>1.0-SNAPSHOT</nvx.ether.version>
-        <nvx.solace.version>4.0-SNAPSHOT</nvx.solace.version>
+        <nvx.talon.version>4.0.94</nvx.talon.version>
+        <nvx.ether.version>1.0.1</nvx.ether.version>
+        <nvx.solace.version>4.0.6</nvx.solace.version>
         <nvx.native.version>3.10.47</nvx.native.version>
-        <nvx.jms.version>3.10.90</nvx.jms.version>
+        <nvx.jms.version>4.0.5</nvx.jms.version>
+        <nvx.kafka.version>2.0.3</nvx.kafka.version>
     </properties>
 
     <modules>
@@ -61,6 +62,13 @@
             <groupId>com.neeve</groupId>
             <artifactId>nvx-jms</artifactId>
             <version>${nvx.jms.version}</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-kafka</artifactId>
+            <version>${nvx.kafka.version}</version>
             <scope>compile</scope>
         </dependency>
 
