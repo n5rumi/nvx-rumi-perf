@@ -21,12 +21,12 @@
     </licenses>
 
     <properties>
-        <nvx.talon.version>4.0.94</nvx.talon.version>
-        <nvx.ether.version>1.0.1</nvx.ether.version>
-        <nvx.solace.version>4.0.6</nvx.solace.version>
-        <nvx.native.version>3.10.47</nvx.native.version>
-        <nvx.jms.version>4.0.5</nvx.jms.version>
-        <nvx.kafka.version>2.0.3</nvx.kafka.version>
+        <nvx.talon.version>4.0.137</nvx.talon.version>
+        <nvx.ether.version>1.0.7</nvx.ether.version>
+        <nvx.solace.version>4.0.13</nvx.solace.version>
+        <nvx.jms.version>4.0.11</nvx.jms.version>
+        <nvx.kafka.version>2.0.9</nvx.kafka.version>
+        <nvx.native.version>3.12.28</nvx.native.version>
     </properties>
 
     <modules>
@@ -139,7 +139,6 @@
                         <properties>
                             <property>
                                 <name>nvx.talon.version</name>
-                                <version>[${nvx.talon.version}]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -148,8 +147,16 @@
                                 </dependencies>
                             </property>
                             <property>
+                                <name>nvx.ether.version</name>
+                                <dependencies>
+                                    <dependency>
+                                        <groupId>com.neeve</groupId>
+                                        <artifactId>nvx-ether</artifactId>
+                                    </dependency>
+                                </dependencies>
+                            </property>
+                            <property>
                                 <name>nvx.solace.version</name>
-                                <version>[${nvx.solace.version}]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -157,17 +164,34 @@
                                     </dependency>
                                 </dependencies>
                             </property>
+                            <property>
+                                <name>nvx.jms.version</name>
+                                <dependencies>
+                                    <dependency>
+                                        <groupId>com.neeve</groupId>
+                                        <artifactId>nvx-jms</artifactId>
+                                    </dependency>
+                                </dependencies>
+                            </property>
+                            <property>
+                                <name>nvx.kafka.version</name>
+                                <dependencies>
+                                    <dependency>
+                                        <groupId>com.neeve</groupId>
+                                        <artifactId>nvx-kafka</artifactId>
+                                    </dependency>
+                                </dependencies>
+                            </property>
+                            <property>
+                                <name>nvx.native.version</name>
+                                <dependencies>
+                                    <dependency>
+                                        <groupId>com.neeve</groupId>
+                                        <artifactId>nvx-native</artifactId>
+                                    </dependency>
+                                </dependencies>
+                            </property>
                         </properties>
-                        <property>
-                            <name>nvx.jms.version</name>
-                            <version>[${nvx.jms.version}]</version>
-                            <dependencies>
-                                <dependency>
-                                    <groupId>com.neeve</groupId>
-                                    <artifactId>nvx-jms</artifactId>
-                                </dependency>
-                            </dependencies>
-                        </property>
                     </configuration>
                 </plugin>
             </plugins>
