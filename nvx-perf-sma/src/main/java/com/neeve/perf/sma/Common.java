@@ -24,19 +24,14 @@ package com.neeve.perf.sma;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.neeve.config.Config;
+import com.neeve.ci.XRuntime;
+import com.neeve.config.ConfigRepositoryFactory;
 import com.neeve.daemon.controller.DmnControllerEvents;
 import com.neeve.daemon.controller.IDmnControllerEventHandler;
 import com.neeve.event.*;
 import com.neeve.server.config.SrvConfigDescriptor;
 import com.neeve.server.controller.SrvController;
-import com.neeve.sma.MessageBusBinding;
-import com.neeve.sma.MessageBusBindingFactory;
-import com.neeve.sma.MessageBusDescriptor;
-import com.neeve.sma.MessageChannel;
-import com.neeve.sma.MessageChannelDescriptor;
-import com.neeve.sma.MessageViewFactoryRegistry;
-import com.neeve.sma.SmaException;
+import com.neeve.sma.*;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 
 abstract class Common extends AnnotatedCommand implements IEventHandler {
@@ -81,14 +76,18 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
         }
     }
 
-    @Option(shortForm = 'u', longForm = "username", required = true, description = "The bus binding username")
+    /*
+     * Configuration options
+     */
+
+    @Option(shortForm = 'c', longForm = "count", defaultValue = "-1", description = "number of messages to send if less than 1 then unlimited")
+    protected int count;
+
+    @Option(shortForm = 'u', longForm = "username", description = "The bus binding username")
     String username;
 
     @Option(shortForm = 'b', longForm = "busDescriptor", required = true, description = "the messaging bus connection descriptor")
     String busDescriptorString;
-
-    @Option(shortForm = 'c', longForm = "count", defaultValue = "-1", description = "number of messages to send if less than 1 then unlimited")
-    protected int count;
 
     @Option(shortForm = 'k', longForm = "channelKey", description = "the channel key")
     String channelKey;
@@ -99,8 +98,15 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
     @Option(shortForm = 'q', longForm = "qos", defaultValue = "BestEffort", description = "the delivery QOS")
     MessageChannel.Qos qos;
 
+    @Option(shortForm = 'o', longForm = "optimizations", description = "Xbuf optimizations to set a '|' separated list of (None,SparseContent,SparseInterest)")
+    String optimizations;
+
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", description = "whether or not to print server stats")
     boolean stats;
+
+    /*
+     * Protected members:
+     */
 
     protected MessageBusBinding binding;
     protected MessageChannel channel;
@@ -110,11 +116,12 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
         System.setProperty("msg.latency.stats", "true");
         System.setProperty("nv.link.network.stampiots", "true");
         System.setProperty("nv.discovery.descriptor", "local://discovery&initWaitTime=0&maxEntityAge=5000");
+
         try {
             final MessageBusDescriptor busDescriptor = MessageBusDescriptor.create("nvx-perf-sma");
             final MessageChannelDescriptor channelDescriptor = MessageChannelDescriptor.create("default", busDescriptor);
             busDescriptor.addChannel(channelDescriptor);
-            busDescriptor.save(Config.getRepository(), null);
+            busDescriptor.save(ConfigRepositoryFactory.getInstance().getDefaultRepository(), null);
             MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.messages.quark.MessageFactory());
             MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.messages.xbuf.MessageFactory());
             MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.messages.proto.MessageFactory());
@@ -127,6 +134,9 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
 
     public final void execute() throws Exception {
         try {
+            if (optimizations != null) {
+                XRuntime.getProps().setProperty("nv.xbuf.default.optimizationhints", optimizations);
+            }
             if (stats) {
                 // prepare descriptor
                 SrvConfigDescriptor descriptor = SrvConfigDescriptor.create(username);
@@ -161,14 +171,12 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
     protected abstract void doRun() throws Exception;
 
     /**
-     * Connects to the bus. 
-     *  
+     * Connects to the bus.
      * @param join True if the channel should be joined. 
-     *  
      * @throws Exception If there is an error connecting to the bus. 
      */
     protected void connect(final boolean join) throws Exception {
-        final MessageBusDescriptor busDescriptor = MessageBusDescriptor.load(Config.getRepository(), "nvx-perf-sma", null);
+        final MessageBusDescriptor busDescriptor = MessageBusDescriptor.load(ConfigRepositoryFactory.getInstance().getDefaultRepository(), "nvx-perf-sma", null);
         final MessageChannelDescriptor channelDescriptor = busDescriptor.getChannel("default");
         busDescriptor.setProviderConfig(busDescriptorString);
         channelDescriptor.setChannelId((short)1);
