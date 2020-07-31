@@ -25,6 +25,7 @@ import java.text.NumberFormat;
 
 import com.neeve.ci.XRuntime;
 import com.neeve.event.Event;
+import com.neeve.perf.sma.messages.Message;
 import com.neeve.sma.MessageLatencyManager;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.event.MessageBusBindingFailedEvent;
@@ -177,7 +178,7 @@ final public class Receiver extends Common {
     @Override
     final public void onEvent(final Event event) {
         if (event instanceof MessageEvent) {
-            final com.neeve.perf.messages.quark.BlobMessage message = (com.neeve.perf.messages.quark.BlobMessage)(((MessageEvent)event).getMessageView());
+            final Message message = (Message)(((MessageEvent)event).getMessageView());
             processMessage(message.getMessageSequenceNumber(),
                            message.getTs(),
                            UtlTime.now());
@@ -187,7 +188,6 @@ final public class Receiver extends Common {
             System.out.println("Binding failure [" + ((MessageBusBindingFailedEvent)event).getCause() + "]");
             System.exit(0);
         }
-
         else if (event instanceof NonXMessageEvent) {
             System.out.println("Received non X message event [" + event + "]");
         }

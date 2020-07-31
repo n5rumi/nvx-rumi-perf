@@ -37,7 +37,7 @@ import com.neeve.adm.AdmEncodingType;
 import com.neeve.ci.XRuntime;
 import com.neeve.event.Event;
 import com.neeve.event.IEventHandler;
-import com.neeve.perf.messages.MessageCreator;
+import com.neeve.perf.sma.messages.Message;
 import com.neeve.sma.MessageChannel;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.SmaException;
@@ -140,8 +140,8 @@ final public class Sender extends Common implements IEventHandler {
     private int rate;
     @Option(shortForm = 't', longForm = "senders", required = false, defaultValue = "1", description = "The number of sender threads to use")
     private int numSenders;
-    @Option(shortForm = 'm', longForm = "message", required = false, defaultValue = "32", description = "the message, identified by field count, to use.")
-    private int message;
+    @Option(shortForm = 'i', longForm = "size", required = false, defaultValue = "256", description = "the message data size.")
+    private int size;
     @Option(shortForm = 'e', longForm = "encoding", required = false, defaultValue = "Quark", description = "the message, identified by field count, to use.")
     private AdmEncodingType encoding;
     @Option(shortForm = 'p', longForm = "pctpop", required = false, defaultValue = "70", description = "the pecentage of the message to populate.")
@@ -156,12 +156,17 @@ final public class Sender extends Common implements IEventHandler {
 
     public Sender() {}
 
-    /*
-     * Event handler
-     */
+    final private Message createMessage(final int size) {
+        final Message message = Message.create();
+        for (int i = 0 ; i <  size ; i++) {
+            message.addData((byte)0);
+        }
+        return message;
+    }
+
     final public void onEvent(final Event event) {}
 
-    public void interrupt(Thread commandThread) {
+    final public void interrupt(Thread commandThread) {
         done = true;
     }
 
@@ -176,6 +181,7 @@ final public class Sender extends Common implements IEventHandler {
         System.out.println("  Bus.............." + busDescriptorString);
         System.out.println("  Send Count......." + (count >= 1 ? count : "Unlimited"));
         System.out.println("  Send Rate........" + (rate >= 1 ? "" + rate : "Unlimited"));
+        System.out.println("  Send Size........" + size);
         System.out.println("  Num Senders......" + numSenders);
         System.out.println("  Encoding........." + encoding);
         System.out.println("  Key.............." + channelKey);
@@ -204,7 +210,7 @@ final public class Sender extends Common implements IEventHandler {
         int di = 0;
         UtlGovernor throttler = new UtlGovernor(rate);
         count = count < 1 ? Integer.MAX_VALUE : count;
-        final com.neeve.perf.messages.quark.BlobMessage msg = (com.neeve.perf.messages.quark.BlobMessage)MessageCreator.createBlobMessage(message);
+        final Message msg = createMessage(size);
         while (i < count && !done) {
             throttler.blockToNext();
             final long current = System.currentTimeMillis();
