@@ -90,18 +90,17 @@ final public class Sender extends Common implements IEventHandler {
 
         System.out.println("Sending...");
         int i = 0;
-        final long start = System.nanoTime();
+        final long start = System.currentTimeMillis();
         final long statInterval = 1000;
         long istart = System.currentTimeMillis();
         int di = 0;
         UtlGovernor throttler = new UtlGovernor(rate);
         count = count < 1 ? Integer.MAX_VALUE : count;
-        MessageView msg = null;
+        final com.neeve.perf.messages.quark.BlobMessage msg = (com.neeve.perf.messages.quark.BlobMessage)MessageCreator.createBlobMessage(message);
         while (i < count && !done) {
             throttler.blockToNext();
             final long current = System.currentTimeMillis();
-            msg = msg == null ? (message > 128 ? MessageCreator.createBlobMessage(message) : MessageCreator.createMessage(message, pctpop, encoding, false)) : msg;
-            msg.setOriginTs(UtlTime.now());
+            msg.setTs(UtlTime.now());
             channel.sendMessage(msg, null, 0);
             // msg.dispose();
             di++;
@@ -121,7 +120,7 @@ final public class Sender extends Common implements IEventHandler {
         catch (SmaException e) {
             throw new RuntimeException(e);
         }
-        final long current = System.nanoTime();
+        final long current = System.currentTimeMillis();
         final int overallRate = (int)((i * statInterval) / (current - start));
         System.out.println("Done (Sent=" + i + ", Rate=" + overallRate + ")");
         try {
