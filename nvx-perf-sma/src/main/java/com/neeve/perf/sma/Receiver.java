@@ -177,12 +177,11 @@ final public class Receiver extends Common {
     @Override
     final public void onEvent(final Event event) {
         if (event instanceof MessageEvent) {
-            final MessageEvent messageEvent = (MessageEvent)event;
-            final MessageView messageView = messageEvent.getMessageView();
-            processMessage(messageView.getMessageSequenceNumber(),
-                           messageView.getOriginTs(),
+            final com.neeve.perf.messages.quark.BlobMessage message = (com.neeve.perf.messages.quark.BlobMessage)(((MessageEvent)event).getMessageView());
+            processMessage(message.getMessageSequenceNumber(),
+                           message.getTs(),
                            UtlTime.now());
-            if (MessageLatencyManager.captureMsgLatencyStats && latencyManager != null) latencyManager.update(messageView, MessageLatencyManager.MessagingDirection.Inbound);
+            if (MessageLatencyManager.captureMsgLatencyStats && latencyManager != null) latencyManager.update(message, MessageLatencyManager.MessagingDirection.Inbound);
         }
         else if (event instanceof MessageBusBindingFailedEvent) {
             System.out.println("Binding failure [" + ((MessageBusBindingFailedEvent)event).getCause() + "]");

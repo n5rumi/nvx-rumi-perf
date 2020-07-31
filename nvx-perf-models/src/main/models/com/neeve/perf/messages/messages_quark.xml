@@ -319,7 +319,8 @@
             <field name="field128" type="Integer" id="388"/>
         </message>
         <message name="BlobMessage" factoryid="5" id="10">
-            <field name="blob" type="Byte[]" id="1"/>
+            <field name="ts" type="Long" id="1"/>
+            <field name="blob" type="Byte[]" id="2"/>
         </message>
     </messages>
 </model>
