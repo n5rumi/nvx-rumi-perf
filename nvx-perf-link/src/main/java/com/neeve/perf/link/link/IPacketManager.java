@@ -21,7 +21,6 @@
  */
 package com.neeve.perf.link.link;
 
-import com.neeve.link.ILnkMessage;
 import com.neeve.pkt.PktPacket;
 
 /**
@@ -47,9 +46,4 @@ public interface IPacketManager {
      * to force it to be pooled if attached to a pool.
      */
     public boolean onReceive(final PktPacket packet);
-
-    /**
-     * Process a received message
-     */
-    public void onMessageReceive(final ILnkMessage message);
 }
