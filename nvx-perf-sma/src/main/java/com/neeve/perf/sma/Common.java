@@ -24,7 +24,7 @@ package com.neeve.perf.sma;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import com.neeve.config.Config;
+import com.neeve.config.ConfigRepositoryFactory;
 import com.neeve.daemon.controller.DmnControllerEvents;
 import com.neeve.daemon.controller.IDmnControllerEventHandler;
 import com.neeve.event.*;
@@ -114,7 +114,7 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
             final MessageBusDescriptor busDescriptor = MessageBusDescriptor.create("nvx-perf-sma");
             final MessageChannelDescriptor channelDescriptor = MessageChannelDescriptor.create("default", busDescriptor);
             busDescriptor.addChannel(channelDescriptor);
-            busDescriptor.save(Config.getRepository(), null);
+            busDescriptor.save(ConfigRepositoryFactory.getInstance().getDefaultRepository(), null);
             MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.messages.quark.MessageFactory());
             MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.messages.xbuf.MessageFactory());
             MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.messages.proto.MessageFactory());
@@ -168,7 +168,7 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
      * @throws Exception If there is an error connecting to the bus. 
      */
     protected void connect(final boolean join) throws Exception {
-        final MessageBusDescriptor busDescriptor = MessageBusDescriptor.load(Config.getRepository(), "nvx-perf-sma", null);
+        final MessageBusDescriptor busDescriptor = MessageBusDescriptor.load(ConfigRepositoryFactory.getInstance().getDefaultRepository(), "nvx-perf-sma", null);
         final MessageChannelDescriptor channelDescriptor = busDescriptor.getChannel("default");
         busDescriptor.setProviderConfig(busDescriptorString);
         channelDescriptor.setChannelId((short)1);
