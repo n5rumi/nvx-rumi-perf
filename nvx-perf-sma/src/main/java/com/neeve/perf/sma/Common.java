@@ -96,7 +96,7 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
     @Option(shortForm = 'f', longForm = "channelFilter", description = "the channel filter")
     String channelFilter;
 
-    @Option(shortForm = 'q', longForm = "qos", defaultValue = "BestEffort", description = "the delivery QOS")
+    @Option(shortForm = 'q', longForm = "qos", defaultValue = "Guaranteed", description = "the delivery QOS")
     MessageChannel.Qos qos;
 
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", description = "whether or not to print server stats")
