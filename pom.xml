@@ -3,7 +3,7 @@
     <groupId>com.neeve</groupId>
     <artifactId>nvx-perf-parent</artifactId>
     <packaging>pom</packaging>
-    <version>4.0-SNAPSHOT</version>
+    <version>3.15-SNAPSHOT</version>
     <name>Performance Parent</name>
 
     <parent>
@@ -27,12 +27,11 @@
     </licenses>
 
     <properties>
-        <nvx.talon.version>4.0.137</nvx.talon.version>
-        <nvx.ether.version>1.0.7</nvx.ether.version>
-        <nvx.solace.version>4.0.13</nvx.solace.version>
-        <nvx.jms.version>4.0.11</nvx.jms.version>
-        <nvx.kafka.version>2.0.9</nvx.kafka.version>
-        <nvx.native.version>3.12.28</nvx.native.version>
+        <nvx.talon.version>3.15-SNAPSHOT</nvx.talon.version>
+        <nvx.solace.version>3.15.4</nvx.solace.version>
+        <nvx.jms.version>3.15.4</nvx.jms.version>
+        <nvx.kafka.version>2.0.19</nvx.kafka.version>
+        <nvx.native.version>3.12.38</nvx.native.version>
     </properties>
 
     <modules>
@@ -47,35 +46,24 @@
             <groupId>com.neeve</groupId>
             <artifactId>nvx-talon</artifactId>
             <version>${nvx.talon.version}</version>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>com.neeve</groupId>
-            <artifactId>nvx-ether</artifactId>
-            <version>${nvx.ether.version}</version>
-            <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>com.neeve</groupId>
             <artifactId>nvx-solace</artifactId>
             <version>${nvx.solace.version}</version>
-            <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>com.neeve</groupId>
             <artifactId>nvx-jms</artifactId>
             <version>${nvx.jms.version}</version>
-            <scope>compile</scope>
         </dependency>
 
         <dependency>
             <groupId>com.neeve</groupId>
             <artifactId>nvx-kafka</artifactId>
             <version>${nvx.kafka.version}</version>
-            <scope>compile</scope>
         </dependency>
 
         <dependency>
@@ -133,18 +121,15 @@
 
         <pluginManagement>
             <plugins>
-                <!-- update neeve versions specified in properties -->
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>versions-maven-plugin</artifactId>
                     <version>2.4</version>
                     <configuration>
-                      <allowSnapshots>false</allowSnapshots>
-                      <allowRangeMatching>true</allowRangeMatching>
-                      <allowDowngrade>true</allowDowngrade>
                         <properties>
                             <property>
                                 <name>nvx.talon.version</name>
+                                <version>[3.15.0,3.15.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -153,16 +138,8 @@
                                 </dependencies>
                             </property>
                             <property>
-                                <name>nvx.ether.version</name>
-                                <dependencies>
-                                    <dependency>
-                                        <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-ether</artifactId>
-                                    </dependency>
-                                </dependencies>
-                            </property>
-                            <property>
                                 <name>nvx.solace.version</name>
+                                <version>[3.15.0,3.15.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -172,6 +149,7 @@
                             </property>
                             <property>
                                 <name>nvx.jms.version</name>
+                                <version>[3.15.0,3.15.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -181,6 +159,7 @@
                             </property>
                             <property>
                                 <name>nvx.kafka.version</name>
+                                <version>[2.0.0,2.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -190,6 +169,7 @@
                             </property>
                             <property>
                                 <name>nvx.native.version</name>
+                                <version>[3.12.0,3.12.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
