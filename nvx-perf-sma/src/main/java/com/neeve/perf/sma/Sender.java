@@ -35,7 +35,6 @@ import com.lmax.disruptor.SequenceBarrier;
 
 import com.neeve.adm.AdmEncodingType;
 import com.neeve.ci.XRuntime;
-import com.neeve.config.Config;
 import com.neeve.event.Event;
 import com.neeve.event.IEventHandler;
 import com.neeve.perf.messages.MessageCreator;
@@ -118,7 +117,7 @@ final public class Sender extends Common implements IEventHandler {
             ringBuffer.setGatingSequences(batchProcessor.getSequence());
             (senderThread = new SenderThread("sender-" + id, 
                                              batchProcessor,
-                                             UtlThread.parseAffinityMask(Config.getValue("affinity." + id, "0")))).start();
+                                             UtlThread.parseAffinityMask(XRuntime.getValue("affinity." + id, "0")))).start();
             try {
                 Thread.sleep(100);
             }
@@ -187,7 +186,7 @@ final public class Sender extends Common implements IEventHandler {
         connect(false);
 
         // set affinity
-        UtlThread.parseAffinityMask(Config.getValue("affinity.0", "0"));
+        UtlThread.parseAffinityMask(XRuntime.getValue("affinity.0", "0"));
 
         // create detached senders
         if (detachedSend) {
