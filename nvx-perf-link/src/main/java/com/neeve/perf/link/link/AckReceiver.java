@@ -25,8 +25,6 @@ import com.neeve.emx.EmxFactory;
 import com.neeve.emx.IEmxDispatcher;
 import com.neeve.link.ILnkEndpoint;
 import com.neeve.link.ILnkEventHandler;
-import com.neeve.link.ILnkMessage;
-import com.neeve.link.ILnkMessageFactory;
 import com.neeve.link.ILnkPeerEndpoint;
 import com.neeve.link.ILnkSTRRootEndpoint;
 import com.neeve.link.ILnkServerEndpoint;
@@ -37,8 +35,6 @@ import com.neeve.pkt.PktPacket;
 import com.neeve.pkt.PktSubheaderRR;
 import com.neeve.pkt.types.PktBodyTypesBase;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
-import com.neeve.util.UtlList;
-import com.neeve.util.UtlListElement;
 
 /**
  * Receiver in the link performance test package.
@@ -107,20 +103,6 @@ final public class AckReceiver extends Common {
             catch (Exception e) {
                 System.out.println("<Acker#" + id + "> Dispatcher create failure [" + e.toString() + "].");
                 return;
-            }
-
-            /*
-             * Register message factory (if packet manager implements one)
-             */
-            if (packetManager instanceof ILnkMessageFactory) {
-                try {
-                    System.out.println("Registering message factory...");
-                    ((ILnkSTRRootEndpoint)pep.getRootEndpoint()).registerMessageFactory((ILnkMessageFactory)packetManager);
-                }
-                catch (Exception e) {
-                    System.out.println("Message factory registration failure [" + e.toString() + "].");
-                    return;
-                }
             }
 
             /*
@@ -200,27 +182,6 @@ final public class AckReceiver extends Common {
                 final PktPacket packet = (PktPacket)data;
                 packetManager.onReceive(packet);
                 write(packet, true);
-            }
-            else if (event == LnkEvents.EVENT_PACKET_LIST) {
-                final UtlList list = (UtlList)data;
-                UtlListElement element;
-                while ((element = list.first()) != null) {
-                    element.unlink();
-                    final PktPacket packet = (PktPacket)element;
-                    packetManager.onReceive(packet);
-                    write(packet, list.count() == 0);
-                }
-            }
-            else if (event == LnkEvents.EVENT_MESSAGE) {
-                packetManager.onMessageReceive((ILnkMessage)data);
-            }
-            else if (event == LnkEvents.EVENT_MESSAGE_LIST) {
-                final UtlList list = (UtlList)data;
-                UtlListElement element;
-                while ((element = list.first()) != null) {
-                    element.unlink();
-                    packetManager.onMessageReceive((ILnkMessage)element);
-                }
             }
             else if (event == LnkEvents.EVENT_FAILURE) {
                 System.out.println("<Acker#" + id + "> Link failure [" + ((Exception)data).toString() + "]");
