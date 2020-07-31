@@ -86,11 +86,4 @@ final public class DefaultPacketManager implements IPacketManager {
     final public boolean onReceive(final PktPacket packet) {
         return false;
     }
-
-    /**
-     * Implementation of {@link IPacketManager#onMessageReceive}
-     */
-    final public void onMessageReceive(final ILnkMessage message) {
-        throw new InternalError("default packet manager received a message!");
-    }
 }
