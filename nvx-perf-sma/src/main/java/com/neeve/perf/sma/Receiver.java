@@ -50,11 +50,11 @@ final public class Receiver extends Common {
         long postWarmUpStartTime = 0;
         long endTime = -1;
         long numTotalMsgs = 0;
-        long numTotalMsgsLost = 0;
+        long numTotalOOO = 0;
         long postWarmUpCount = 0;
         long deltaStartTime;
         long numDeltaMsgs = 0;
-        long numDeltaMsgsLost = 0;
+        long numDeltaOOO = 0;
         long lastSno = -1;
         boolean warmUpCompleted = false;
 
@@ -130,22 +130,24 @@ final public class Receiver extends Common {
 
             final double deltaTime = currentTime - stats.deltaStartTime;
             final double elapsedTime = currentTime - stats.startTime;
-            final int numMsgsLost = (int)(sequenceNumber - stats.lastSno - 1);
+            final boolean ooo = sequenceNumber != (stats.lastSno+1);
             stats.numTotalMsgs++;
+            if (ooo) stats.numTotalOOO++;
             stats.numDeltaMsgs++;
-            stats.numTotalMsgsLost += numMsgsLost;
-            stats.numDeltaMsgsLost += numMsgsLost;
+            if (ooo) stats.numDeltaOOO++;
             stats.lastSno = sequenceNumber;
+            final long numTotalMsgsLost = stats.lastSno - stats.numTotalMsgs;
             if (currentTime - stats.deltaStartTime > 1000) {
-                final int totalLossPct = stats.numTotalMsgsLost > 0 ? (int)((((double)stats.numTotalMsgsLost) / stats.numTotalMsgs) * 100) : 0;
-                final int deltaLossPct = stats.numDeltaMsgsLost > 0 ? (int)((((double)stats.numDeltaMsgsLost) / stats.numDeltaMsgs) * 100) : 0;
+                final int totalLossPct = numTotalMsgsLost > 0 ? (int)((((double)numTotalMsgsLost) / stats.numTotalMsgs) * 100) : 0;
                 final int totalRate = stats.numTotalMsgs > 0 ? (int)(((stats.numTotalMsgs) / elapsedTime) * 1000) : 0;
                 final int deltaRate = stats.numDeltaMsgs > 0 ? (int)(((stats.numDeltaMsgs) / deltaTime) * 1000) : 0;
                 stats.sb.setLength(0);
                 stats.sb.append("[COUNTS (").append(currentTime).append(")]");
                 stats.sb.append(" NumRcvd=").append(stats.numTotalMsgs).append("(" + stats.numDeltaMsgs + ")");
+                stats.sb.append(" LastSno=").append(stats.lastSno);
                 stats.sb.append(" Rate=").append(totalRate).append("(" + deltaRate + ")");
-                stats.sb.append(" Loss=").append(totalLossPct).append("%").append("(" + deltaLossPct + "%)\n");
+                stats.sb.append(" Loss=").append(numTotalMsgsLost).append("[").append(totalLossPct).append("%]");
+                stats.sb.append(" OOO=").append(stats.numTotalOOO).append("(").append(stats.numDeltaOOO).append(")\n");
                 stats.sb.append("[LATENCIES (").append(currentTime).append(")]");
                 stats.latencies.compute();
                 stats.latencies.get(stats.sb, stats.format);
@@ -153,19 +155,20 @@ final public class Receiver extends Common {
                 System.out.println(stats.sb.toString());
                 stats.deltaStartTime = currentTime;
                 stats.numDeltaMsgs = 0;
-                stats.numDeltaMsgsLost = 0;
             }
             if (stats.numTotalMsgs == count) {
                 done = true;
                 stats.endTime = System.currentTimeMillis();
                 final double postWarmupElapsedTime = stats.endTime - stats.postWarmUpStartTime;
-                final int totalLossPct = stats.numTotalMsgsLost > 0 ? (int)(((stats.numTotalMsgsLost) / stats.numTotalMsgs) * 100) : 0;
+                final int totalLossPct = numTotalMsgsLost > 0 ? (int)((((double)numTotalMsgsLost) / stats.numTotalMsgs) * 100) : 0;
                 final int totalRate = stats.postWarmUpCount > 0 ? (int)(((stats.postWarmUpCount) / postWarmupElapsedTime) * 1000) : 0;
                 stats.sb.setLength(0);
                 stats.sb.append("[COUNTS (").append(stats.endTime).append(")]");
                 stats.sb.append(" NumRcvd=").append(stats.numTotalMsgs);
+                stats.sb.append(" LastSno=").append(stats.lastSno);
                 stats.sb.append(" Rate=").append(totalRate);
-                stats.sb.append(" Loss=").append(totalLossPct).append("%\n");
+                stats.sb.append(" Loss=").append(numTotalMsgsLost).append("[").append(totalLossPct).append("%]");
+                stats.sb.append(" OOO=").append(stats.numTotalOOO).append("(").append(stats.numDeltaOOO).append(")\n");
                 stats.sb.append("[LATENCIES (").append(stats.endTime).append(")]");
                 stats.latencies.compute();
                 stats.latencies.get(stats.sb, stats.format);

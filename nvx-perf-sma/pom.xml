@@ -2,21 +2,13 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-perf-sma</artifactId>
     <packaging>jar</packaging>
-    <name>SMA Performance Tests</name>
+    <name>SMA Performance Runner</name>
 
     <parent>
         <groupId>com.neeve</groupId>
         <artifactId>nvx-perf-parent</artifactId>
         <version>3.15-SNAPSHOT</version>
     </parent>
-
-    <dependencies>
-        <dependency>
-            <groupId>com.neeve</groupId>
-            <artifactId>nvx-perf-common</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-    </dependencies>
 
     <build>
         <plugins>

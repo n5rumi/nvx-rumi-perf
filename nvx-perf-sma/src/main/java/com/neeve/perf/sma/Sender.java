@@ -103,8 +103,11 @@ final public class Sender extends Common implements IEventHandler {
     final private class DetachedSender {
         final private RingBuffer<CarrierEvent> ringBuffer;
         final private SenderThread senderThread;
+        final private MessageChannel channel;
+        final private Message message;
 
-        DetachedSender(final int id) {
+        DetachedSender(final int id, final MessageChannel channel, final int size) {
+            // create the disruptor
             ringBuffer = new RingBuffer<CarrierEvent>(new EventFactory<CarrierEvent>() {
                 @Override
                 final public CarrierEvent newInstance() {
@@ -122,9 +125,16 @@ final public class Sender extends Common implements IEventHandler {
                 Thread.sleep(100);
             }
             catch (InterruptedException e) {}
+
+            // store the channel
+            this.channel = channel;
+
+            // create the message
+            this.message = createMessage(size);
         }
 
-        final void sendMessage(final MessageChannel channel, final MessageView message) {
+        final void sendMessage() {
+            message.setTs(UtlTime.now());
             final long sequence = ringBuffer.next();
             final CarrierEvent carrierEvent = ringBuffer.get(sequence);
             carrierEvent.channel = channel;
@@ -161,6 +171,7 @@ final public class Sender extends Common implements IEventHandler {
         for (int i = 0 ; i <  size ; i++) {
             message.addData((byte)0);
         }
+        message.disposePojo(true);
         return message;
     }
 
@@ -197,7 +208,7 @@ final public class Sender extends Common implements IEventHandler {
         // create detached senders
         if (detachedSend) {
             for (int i = 0 ; i < numSenders ; i++) {
-                detachedSenders.add(new DetachedSender(i+1));
+                detachedSenders.add(new DetachedSender(i+1, channel, size));
             }
         }
 
@@ -210,15 +221,15 @@ final public class Sender extends Common implements IEventHandler {
         int di = 0;
         UtlGovernor throttler = new UtlGovernor(rate);
         count = count < 1 ? Integer.MAX_VALUE : count;
-        final Message msg = createMessage(size);
+        final Message msg = detachedSend ? null : createMessage(size);
         while (i < count && !done) {
             throttler.blockToNext();
             final long current = System.currentTimeMillis();
-            msg.setTs(UtlTime.now());
             if (detachedSend) {
-                detachedSenders.get(random.nextInt(detachedSenders.size())).sendMessage(channel, msg);
+                detachedSenders.get(random.nextInt(detachedSenders.size())).sendMessage();
             }
             else {
+                msg.setTs(UtlTime.now());
                 channel.sendMessage(msg, null, 0);
             }
             // msg.dispose();
