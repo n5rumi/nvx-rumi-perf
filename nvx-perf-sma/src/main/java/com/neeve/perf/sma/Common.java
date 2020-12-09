@@ -25,11 +25,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.neeve.config.ConfigRepositoryFactory;
-import com.neeve.daemon.controller.DmnControllerEvents;
-import com.neeve.daemon.controller.IDmnControllerEventHandler;
-import com.neeve.event.*;
-import com.neeve.server.config.SrvConfigDescriptor;
-import com.neeve.server.controller.SrvController;
+import com.neeve.event.IEventHandler;
 import com.neeve.sma.MessageBusBinding;
 import com.neeve.sma.MessageBusBindingFactory;
 import com.neeve.sma.MessageBusDescriptor;
@@ -40,47 +36,6 @@ import com.neeve.sma.SmaException;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 
 abstract class Common extends AnnotatedCommand implements IEventHandler {
-    final private static class ServerRunner extends Thread implements IDmnControllerEventHandler {
-        final SrvController controller;
-        private boolean startComplete;
-        private Throwable startResult;
-
-        ServerRunner(final SrvConfigDescriptor descriptor) {
-            controller = SrvController.getInstance(descriptor);
-            controller.setEventHandler(this);
-        }
-
-        final void waitForServerToStart() throws Exception {
-            synchronized (this) {
-                while (!startComplete) {
-                    this.wait(30000);
-                }
-                assertTrue(startComplete);
-                assertNull(startResult);
-            }
-        }
-
-        final void shutdown() {
-            controller.stop();
-        }
-
-        @Override
-        public void run() {
-            controller.start();
-        }
-
-        @Override
-        public void onEvent(final int type, final Object data) {
-            if (type == DmnControllerEvents.EVENT_START_END) {
-                synchronized (this) {
-                    startComplete = true;
-                    startResult = (Throwable)data;
-                    this.notifyAll();
-                }
-            }
-        }
-    }
-
     @Option(shortForm = 'u', longForm = "username", required = true, description = "The bus binding username")
     String username;
 
@@ -99,12 +54,8 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
     @Option(shortForm = 'q', longForm = "qos", defaultValue = "Guaranteed", description = "the delivery QOS")
     MessageChannel.Qos qos;
 
-    @Option(shortForm = 's', longForm = "stats", defaultValue = "false", description = "whether or not to print server stats")
-    boolean stats;
-
     protected MessageBusBinding binding;
     protected MessageChannel channel;
-    private ServerRunner server;
 
     static {
         System.setProperty("msg.latency.stats", "true");
@@ -123,36 +74,7 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
     }
 
     public final void execute() throws Exception {
-        try {
-            if (stats) {
-                // prepare descriptor
-                SrvConfigDescriptor descriptor = SrvConfigDescriptor.create(username);
-                descriptor.setDiscoveryDescriptor(null);
-                descriptor.setAutoStopOnLastAppStop(false);
-                descriptor.getHeartbeats().setCollectIndividualThreadStats(true);
-                descriptor.getHeartbeats().setCollectPoolStats(true);
-                descriptor.getHeartbeats().setInterval(10);
-                descriptor.getHeartbeats().setEnabled(true);
-                descriptor.getHeartbeatTracing().setEnabled(true);
-                descriptor.getHeartbeatTracing().setTraceSysStats(true);
-                descriptor.getHeartbeatTracing().setTracePoolStats(true);
-                descriptor.getHeartbeatTracing().setTraceThreadStats(true);
-                descriptor.getHeartbeatTracing().setTraceAppStats(false);
-                descriptor.getHeartbeatTracing().setTraceAdminClientStats(false);
-                descriptor.getHeartbeatTracing().setTraceUserStats(false);
-                descriptor.save();
-                server = new ServerRunner(descriptor);
-                server.start();
-                server.waitForServerToStart();
-            }
-            doRun();
-        }
-        finally {
-            if (stats) {
-                server.shutdown();
-                server = null;
-            }
-        }
+        doRun();
     }
 
     protected abstract void doRun() throws Exception;

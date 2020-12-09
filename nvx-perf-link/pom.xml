@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-perf-link</artifactId>
     <packaging>jar</packaging>
-    <name>Link Performance Tests</name>
+    <name>Link Performance Runner</name>
 
     <parent>
         <groupId>com.neeve</groupId>

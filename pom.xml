@@ -27,7 +27,7 @@
     </licenses>
 
     <properties>
-        <nvx.talon.version>3.15-SNAPSHOT</nvx.talon.version>
+        <nvx.rumi.version>3.15-SNAPSHOT</nvx.rumi.version>
         <nvx.solace.version>3.15.4</nvx.solace.version>
         <nvx.jms.version>3.15.4</nvx.jms.version>
         <nvx.kafka.version>1.7.4</nvx.kafka.version>
@@ -44,8 +44,8 @@
     <dependencies>
         <dependency>
             <groupId>com.neeve</groupId>
-            <artifactId>nvx-talon</artifactId>
-            <version>${nvx.talon.version}</version>
+            <artifactId>nvx-rumi</artifactId>
+            <version>${nvx.rumi.version}</version>
         </dependency>
 
         <dependency>
@@ -128,12 +128,12 @@
                     <configuration>
                         <properties>
                             <property>
-                                <name>nvx.talon.version</name>
+                                <name>nvx.rumi.version</name>
                                 <version>[3.15.0,3.15.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-talon</artifactId>
+                                        <artifactId>nvx-rumi</artifactId>
                                     </dependency>
                                 </dependencies>
                             </property>

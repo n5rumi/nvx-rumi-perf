@@ -15,7 +15,7 @@
             <plugin>
                 <groupId>com.neeve</groupId>
                 <artifactId>nvx-adm-maven-plugin</artifactId>
-                <version>${nvx.talon.version}</version>
+                <version>${nvx.rumi.version}</version>
                 <executions>
                     <execution>
                         <id>Quark</id>
