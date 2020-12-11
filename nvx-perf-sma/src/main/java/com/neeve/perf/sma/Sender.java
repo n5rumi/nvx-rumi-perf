@@ -33,8 +33,8 @@ import com.lmax.disruptor.MultiThreadedLowContentionClaimStrategy;
 import com.lmax.disruptor.RingBuffer;
 import com.lmax.disruptor.SequenceBarrier;
 
-import com.neeve.adm.AdmEncodingType;
 import com.neeve.ci.XRuntime;
+import com.neeve.config.Config;
 import com.neeve.event.Event;
 import com.neeve.event.IEventHandler;
 import com.neeve.perf.sma.messages.Message;
@@ -120,7 +120,7 @@ final public class Sender extends Common implements IEventHandler {
             ringBuffer.setGatingSequences(batchProcessor.getSequence());
             (senderThread = new SenderThread("sender-" + id, 
                                              batchProcessor,
-                                             UtlThread.parseAffinityMask(XRuntime.getValue("affinity." + id, "0")))).start();
+                                             UtlThread.parseAffinityMask(Config.getValue("affinity." + id, "0")))).start();
             try {
                 Thread.sleep(100);
             }
@@ -152,10 +152,6 @@ final public class Sender extends Common implements IEventHandler {
     private int numSenders;
     @Option(shortForm = 'i', longForm = "size", required = false, defaultValue = "256", description = "the message data size.")
     private int size;
-    @Option(shortForm = 'e', longForm = "encoding", required = false, defaultValue = "Quark", description = "the message, identified by field count, to use.")
-    private AdmEncodingType encoding;
-    @Option(shortForm = 'p', longForm = "pctpop", required = false, defaultValue = "70", description = "the pecentage of the message to populate.")
-    private int pctpop;
 
     /*
      * Private scope members
@@ -194,7 +190,6 @@ final public class Sender extends Common implements IEventHandler {
         System.out.println("  Send Rate........" + (rate >= 1 ? "" + rate : "Unlimited"));
         System.out.println("  Send Size........" + size);
         System.out.println("  Num Senders......" + numSenders);
-        System.out.println("  Encoding........." + encoding);
         System.out.println("  Key.............." + channelKey);
         System.out.println("  Qos.............." + qos);
         System.out.println("  nv.optimizefor..." + (XRuntime.optimizeForThroughput() ? "Throughput" : (XRuntime.optimizeForLatency() ? "Latency" : "None")));
@@ -203,7 +198,7 @@ final public class Sender extends Common implements IEventHandler {
         connect(false);
 
         // set affinity
-        UtlThread.parseAffinityMask(XRuntime.getValue("affinity.0", "0"));
+        UtlThread.parseAffinityMask(Config.getValue("affinity.0", "0"));
 
         // create detached senders
         if (detachedSend) {

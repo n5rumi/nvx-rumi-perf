@@ -36,7 +36,7 @@
 
     <modules>
         <module>nvx-perf-common</module>
-        <module>nvx-perf-models</module>
+        <!--module>nvx-perf-models</module -->
         <module>nvx-perf-link</module>
         <module>nvx-perf-sma</module>
         <module>nvx-perf-aep</module>
