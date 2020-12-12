@@ -42,7 +42,7 @@ public class Driver extends AnnotatedCommand {
             latencyManager.add(encodeTime);
         }
         latencyManager.compute();
-        System.out.printf("%-18s %-3d %-6s %-5d %-5.0f %-5.0f%n",
+        System.out.printf("%-25s %-3d %-6s %-5d %-5.0f %-5.0f%n",
                           provider.name(),
                           runNumber,
                           "ENC",
@@ -62,7 +62,7 @@ public class Driver extends AnnotatedCommand {
             latencyManager.add(decodeTime);
         }
         latencyManager.compute();
-        System.out.printf("%-18s %-3d %-6s %-5d %-5.0f %-5.0f%n",
+        System.out.printf("%-25s %-3d %-6s %-5d %-5.0f %-5.0f%n",
                           provider.name(),
                           runNumber,
                           "DEC",
@@ -114,7 +114,7 @@ public class Driver extends AnnotatedCommand {
         }
         nanoTimeOverhead = (System.nanoTime() - start) / 100000000;
         System.out.println("..." + nanoTimeOverhead + " nanos");
-        System.out.printf("%-18s %-3s %-6s %-5s %-5s %-5s%n",
+        System.out.printf("%-25s %-3s %-6s %-5s %-5s %-5s%n",
                           "PROV",
                           "RUN",
                           "ENCDEC",
