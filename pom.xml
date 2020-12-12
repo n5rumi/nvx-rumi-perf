@@ -37,6 +37,7 @@
     <modules>
         <module>nvx-perf-common</module>
         <!--module>nvx-perf-models</module -->
+        <module>nvx-perf-serialization</module>
         <module>nvx-perf-link</module>
         <module>nvx-perf-sma</module>
         <module>nvx-perf-aep</module>
@@ -130,7 +131,7 @@
                         <properties>
                             <property>
                                 <name>nvx.rumi.version</name>
-                                <version>[3.15.0,3.15.10000]</version>
+                                <version>[4.0.0,4.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -140,7 +141,7 @@
                             </property>
                             <property>
                                 <name>nvx.solace.version</name>
-                                <version>[3.15.0,3.15.10000]</version>
+                                <version>[4.0.0,4.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -150,7 +151,7 @@
                             </property>
                             <property>
                                 <name>nvx.jms.version</name>
-                                <version>[3.15.0,3.15.10000]</version>
+                                <version>[4.0.0,4.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
@@ -160,7 +161,7 @@
                             </property>
                             <property>
                                 <name>nvx.kafka.version</name>
-                                <version>[1.7.0,1.7.10000]</version>
+                                <version>[2.0.0,2.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>

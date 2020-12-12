@@ -1,0 +1,76 @@
+[
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "enum",
+ "name": "BooleanType",
+ "symbols": ["F", "T"]
+},
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "enum",
+ "name": "Code",
+ "symbols": ["A", "B", "C"]
+},
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "enum",
+ "name": "OptionalExtras",
+ "symbols": ["sunRoof", "sportsPack", "cruiseControl"]
+},
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "record",
+ "name": "Engine",
+ "fields": [
+     {"name": "capacity", "type": "int", "default": 0},
+     {"name": "numCylinders",  "type": "int", "default": 0},
+     {"name": "manufacturerCode",  "type": "string", "default": "null"}
+ ]
+},
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "record",
+ "name": "FuelFigure",
+ "fields": [
+     {"name": "speed", "type": "int", "default": 0},
+     {"name": "mpg",  "type": "float", "default": 0.0}
+ ]
+},
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "record",
+ "name": "Acceleration",
+ "fields": [
+     {"name": "mph", "type": "int", "default": 0},
+     {"name": "seconds",  "type": "float", "default": 0.0}
+ ]
+},
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "record",
+ "name": "PerformanceFigure",
+ "fields": [
+     {"name": "octaneRating", "type": "int", "default": 0},
+     {"name": "acceleration", "type": {"type": "array", "items": "Acceleration"}, "default": null}
+ ]
+},
+{
+ "namespace": "com.neeve.perf.serialization.avro",
+ "type": "record",
+ "name": "Car",
+ "fields": [
+     {"name": "serialNumber", "type": "int", "default": 0},
+     {"name": "modelYear",  "type": ["int", "null"], "default": 0},
+     {"name": "available", "type": ["BooleanType", "null"], "default": null},
+     {"name": "code", "type": ["Code", "null"], "default": null},
+     {"name": "vehicleCode", "type": "string", "default": "null"},
+     {"name": "someNumbers", "type": {"type": "array", "items": "int"}, "default": null},
+     {"name": "extras", "type": {"type": "array", "items": "OptionalExtras"}, "default": null},
+     {"name": "engine", "type": "Engine", "default": null},
+     {"name": "fuelFigure", "type": {"type": "array", "items": "FuelFigure"}, "default": null},
+     {"name": "performanceFigure", "type": {"type": "array", "items": "PerformanceFigure"}, "default": null},
+     {"name": "manufacturer", "type": "string", "default": "null"},
+     {"name": "model", "type": "string", "default": "null"}
+ ]
+}
+]

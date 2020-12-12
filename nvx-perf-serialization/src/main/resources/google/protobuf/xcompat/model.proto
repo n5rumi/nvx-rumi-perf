@@ -1,0 +1,58 @@
+package com.neeve.perf.serialization.google.protobuf.xcompat;
+
+enum BooleanType {
+    F = 0;
+    T = 1;
+}
+
+enum Code {
+    A = 0;
+    B = 1;
+    C = 2;
+}
+
+enum OptionalExtras {
+    sunRoof = 0;
+    sportsPack = 1;
+    cruiseControl = 2;
+}
+
+message Engine {
+    optional int32 capacity = 16;
+    optional int32 numCylinders = 17;
+    optional int32 maxRpm = 18 [default = 9000];
+    optional string manufacturerCode = 19;
+    optional string fuel = 20 [default = "Petrol"];
+}
+
+message FuelFigure {
+    optional int32 speed = 16;
+    optional float mpg = 17;
+}
+
+message Acceleration {
+    optional int32 mph = 16;
+    optional float seconds = 17;
+}
+
+message PerformanceFigure {
+    optional int32 octaneRating = 16;
+    repeated Acceleration acceleration = 17;
+}
+
+message Car {
+    optional int32 xRogType = 1;
+    optional int32 serialNumber = 16;
+    optional int32 modelYear = 17;
+    optional BooleanType available = 18 [default = F];
+    optional Code code = 19 [default = A];
+    repeated int32 someNumbers = 20;
+    optional string vehicleCode = 21;
+    repeated OptionalExtras extras = 22;
+    optional Engine engine = 23;
+    repeated FuelFigure fuelFigure = 24;
+    repeated PerformanceFigure performanceFigure = 25;
+    optional string manufacturer = 26;
+    optional string model = 27;
+}
+
