@@ -77,9 +77,14 @@ final public class PacketLogger {
                              final boolean supportTailing,
                              final boolean activateODSSubheader,
                              final int flushAfter,
-                             final boolean recordWriteTimes) {
+                             final boolean recordWriteTimes,
+                             final long nanoTimeOverhead) {
         System.out.println("Writing...");
+        final int[] createTimes = recordWriteTimes ? new int[count] : null;
         final int[] writeTimes = recordWriteTimes ? new int[count] : null;
+        final int[] flushTimes = recordWriteTimes ? new int[count] : null;
+        final int[] disposeTimes = recordWriteTimes ? new int[count] : null;
+        final int[] totalTimes = recordWriteTimes ? new int[count] : null;
         try {
             int i = 0;
             final long start = System.nanoTime();
@@ -91,18 +96,27 @@ final public class PacketLogger {
             int postWarmUpCount = 0;
             long postWarmUpStart = 0;
             long numToFlush = flushAfter <= 0 ? Long.MAX_VALUE : flushAfter;
+            int numFlushes = 0;
             while (i < count) {
                 final long current = System.nanoTime();
                 if (current >= next) {
+                    long t0 = recordWriteTimes ? System.nanoTime() : 0l;
                     final PktPacket packet = createPacket(size, activateODSSubheader);
-                    final long ts = recordWriteTimes ? System.nanoTime() : 0l;
+                    if (recordWriteTimes) createTimes[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
+                    long t1 = recordWriteTimes ? System.nanoTime() : 0l;
                     _log.write(packet, sync ? PktRecoveryLog.FLG_SYNC : 0);
-                    if (recordWriteTimes) writeTimes[i] = (int)(System.nanoTime() - ts);
+                    if (recordWriteTimes) writeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
                     if (--numToFlush == 0) {
+                        t1 = recordWriteTimes ? System.nanoTime() : 0l;
                         _log.flush(sync ? PktRecoveryLog.FLG_SYNC : 0);
+                        if (recordWriteTimes) flushTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
+                        numFlushes++;
                         numToFlush = flushAfter;
                     }
+                    t1 = recordWriteTimes ? System.nanoTime() : 0l;
                     packet.dispose();
+                    if (recordWriteTimes) disposeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
+                    if (recordWriteTimes) totalTimes[i] = (int)(System.nanoTime() - t0 - ((numToFlush == flushAfter) ? 5 : 4) * nanoTimeOverhead);
                     next += nanosPerMsg;
                     di++;
                     i++;
@@ -127,13 +141,60 @@ final public class PacketLogger {
             final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
             System.out.println("Done (Written=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
             if (recordWriteTimes) {
-                System.out.println("Writing write times...");
                 try {
-                    final FileOutputStream fos = new FileOutputStream(new File("writetimes.bin"));
-                    final DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
+                    // packet create times
+                    System.out.println("Writing packet create times...");
+                    FileOutputStream fos = new FileOutputStream(new File("createtimes.bin"));
+                    DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
+                    for (int k = 0; k < count; k++) {
+                        dos.writeInt(k);
+                        dos.writeInt(createTimes[k]);
+                    }
+                    dos.flush();
+                    dos.close();
+
+                    // write times
+                    System.out.println("Writing write times...");
+                    fos = new FileOutputStream(new File("writetimes.bin"));
+                    dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
                     for (int k = 0; k < count; k++) {
                         dos.writeInt(k);
                         dos.writeInt(writeTimes[k]);
+                    }
+                    dos.flush();
+                    dos.close();
+
+                    // flush times
+                    if (numFlushes > 0) {
+                        System.out.println("Writing flush times...");
+                        fos = new FileOutputStream(new File("flushtimes.bin"));
+                        dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
+                        for (int k = 0; k < numFlushes; k++) {
+                            dos.writeInt(k);
+                            dos.writeInt(flushTimes[k]);
+                        }
+                        dos.flush();
+                        dos.close();
+                    }
+
+                    // packet dispose times
+                    System.out.println("Writing packet dispose times...");
+                    fos = new FileOutputStream(new File("disposetimes.bin"));
+                    dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
+                    for (int k = 0; k < count; k++) {
+                        dos.writeInt(k);
+                        dos.writeInt(disposeTimes[k]);
+                    }
+                    dos.flush();
+                    dos.close();
+
+                    // total times
+                    System.out.println("Total times...");
+                    fos = new FileOutputStream(new File("totaltimes.bin"));
+                    dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
+                    for (int k = 0; k < count; k++) {
+                        dos.writeInt(k);
+                        dos.writeInt(totalTimes[k]);
                     }
                     dos.flush();
                     dos.close();
@@ -223,6 +284,15 @@ final public class PacketLogger {
         System.out.println("*** ...recordWriteTimes=" + recordWriteTimes);
         System.out.println("");
 
+        // calculate nanoTime overhead
+        long nanoTimeOverhead = 0l;
+        long start = System.nanoTime();
+        System.out.println("Calculating nanoTime() overhead...");
+        for (int i = 0; i < 100000000; i++) {
+            System.nanoTime();
+        }
+        nanoTimeOverhead = (System.nanoTime() - start) / 100000000;
+        
         // write and read
         try {
             // open log
@@ -242,7 +312,7 @@ final public class PacketLogger {
             }
 
             // write
-            write(count, rate, size, sync, supportTailing, activateODSSubheader, flushAfter, recordWriteTimes);
+            write(count, rate, size, sync, supportTailing, activateODSSubheader, flushAfter, recordWriteTimes, nanoTimeOverhead);
 
             // spacer
             System.out.println(""); 
