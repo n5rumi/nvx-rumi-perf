@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-perf-serialization</artifactId>
     <packaging>jar</packaging>
-    <name>Serialization Performance Runner</name>
+    <name>Serialization</name>
 
     <parent>
         <groupId>com.neeve</groupId>
@@ -12,187 +12,14 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.google.protobuf</groupId>
-            <artifactId>protobuf-java</artifactId>
-            <version>3.1.0</version>
-        </dependency>
-
-        <dependency>
-            <groupId>uk.co.real-logic</groupId>
-            <artifactId>sbe-all</artifactId>
-            <version>1.7.0</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.avro</groupId>
-            <artifactId>avro</artifactId>
-            <version>1.8.2</version>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-perf-models</artifactId>
+            <version>${project.version}</version>
         </dependency>
     </dependencies>
 
     <build>
         <plugins>
-            <!-- Rumi Quark, Protobuf, Json code generation -->
-            <plugin>
-                <groupId>com.neeve</groupId>
-                <artifactId>nvx-rumi-adm-maven-plugin</artifactId>
-                <version>${nvx.rumi.version}</version>
-                <executions>
-                    <execution>
-                        <id>Quark Messages</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                        <configuration>
-                            <modelFile>${basedir}/src/main/resources/rumi/quark/model.xml</modelFile>
-                            <namespace>com.neeve.perf.serialization.rumi.quark</namespace>
-                            <encodingType>Quark</encodingType>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>Protobuf Messages</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                        <configuration>
-                            <modelFile>${basedir}/src/main/resources/rumi/model.xml</modelFile>
-                            <namespace>com.neeve.perf.serialization.rumi.protobuf</namespace>
-                            <encodingType>Protobuf</encodingType>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>Json Messages</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                        <configuration>
-                            <modelFile>${basedir}/src/main/resources/rumi/model.xml</modelFile>
-                            <namespace>com.neeve.perf.serialization.rumi.json</namespace>
-                            <encodingType>Json</encodingType>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <!-- Google protobuf code generation -->
-            <plugin>
-                <groupId>com.github.os72</groupId>
-                <artifactId>protoc-jar-maven-plugin</artifactId>
-                <version>3.1.0.2</version>
-                <executions>
-                    <execution>
-                        <id>Protobuf</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>run</goal>
-                        </goals>
-                        <configuration>
-                            <protocVersion>3.1.0</protocVersion>
-                            <inputDirectories>
-                                <include>src/main/resources/google/protobuf</include>
-                            </inputDirectories>
-                            <outputDirectorySuffix>google/protobuf</outputDirectorySuffix>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <!-- SBE code generation -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>1.3.2</version>
-                <executions>
-                    <execution>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>java</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <configuration>
-                    <includeProjectDependencies>false</includeProjectDependencies>
-                    <includePluginDependencies>true</includePluginDependencies>
-                    <executableDependency>
-                        <groupId>uk.co.real-logic</groupId>
-                        <artifactId>sbe-tool</artifactId>
-                    </executableDependency>
-                    <mainClass>uk.co.real_logic.sbe.SbeTool</mainClass>
-                    <classpathScope>main</classpathScope>
-                    <systemProperties>
-                        <systemProperty>
-                            <key>sbe.output.dir</key>
-                            <value>${project.build.directory}/generated-sources/sbe</value>
-                        </systemProperty>
-                    </systemProperties>
-                    <arguments>
-                        <argument>${project.build.resources[0].directory}/sbe/car.xml</argument>
-                    </arguments>
-                    <workingDirectory>${project.build.directory}/generated-sources/sbe</workingDirectory>
-                </configuration>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.agrona</groupId>
-                        <artifactId>agrona</artifactId>
-                        <version>0.9.6</version>
-                    </dependency>
-
-                    <dependency>
-                        <groupId>uk.co.real-logic</groupId>
-                        <artifactId>sbe-tool</artifactId>
-                        <version>1.7.0</version>
-                    </dependency>
-                </dependencies>
-            </plugin>
-
-            <!-- Avro code generation -->
-            <plugin>
-                <groupId>org.apache.avro</groupId>
-                <artifactId>avro-maven-plugin</artifactId>
-                <version>1.8.2</version>
-                <executions>
-                    <execution>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>schema</goal>
-                        </goals>
-                        <configuration>
-                            <sourceDirectory>${project.basedir}/src/main/resources/avro/</sourceDirectory>
-                            <outputDirectory>${project.build.directory}/generated-sources/avro/</outputDirectory>
-                            <includes>
-                                <include>**/*.avsc</include>
-                            </includes>
-                            <import>
-                                <import>${project.basedir}/src/main/resources/avro/BooleanType.avsc</import>
-                            </import>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
-                <version>1.1</version>
-                <executions>
-                    <execution>
-                        <id>add-source</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>add-source</goal>
-                        </goals>
-                        <configuration>
-                            <sources>
-                                <source>${project.build.directory}/generated-sources/sbe/</source>
-                            </sources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
             <plugin>
                 <artifactId>maven-assembly-plugin</artifactId>
                 <version>2.4</version>

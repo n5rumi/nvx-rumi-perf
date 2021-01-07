@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-perf-persist</artifactId>
     <packaging>jar</packaging>
-    <name>Persistence Performance Runner</name>
+    <name>Persistence</name>
 
     <parent>
         <groupId>com.neeve</groupId>
@@ -21,15 +21,6 @@
     <profiles>
         <profile>
             <id>linux-x86-64</id>
-            <dependencies>
-                <dependency>
-                    <groupId>com.neeve</groupId>
-                    <artifactId>nvx-native</artifactId>
-                    <classifier>linux-x86-64</classifier>
-                    <version>${nvx.native.version}</version>
-                </dependency>
-            </dependencies>
-
             <build>
                 <plugins>
                     <plugin>
@@ -48,6 +39,33 @@
                                     <attach>true</attach>
                                     <tarLongFileMode>gnu</tarLongFileMode>
                                     <descriptor>distribution-linux-x86-64.xml</descriptor>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+        <profile>
+            <id>osx-x86-64</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <artifactId>maven-assembly-plugin</artifactId>
+                        <version>2.4</version>
+                        <inherited>false</inherited>
+                        <executions>
+                            <execution>
+                                <id>dist-osx-x86-64</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>single</goal>
+                                </goals>
+                                <inherited>false</inherited>
+                                <configuration>
+                                    <attach>true</attach>
+                                    <tarLongFileMode>gnu</tarLongFileMode>
+                                    <descriptor>distribution-osx-x86-64.xml</descriptor>
                                 </configuration>
                             </execution>
                         </executions>

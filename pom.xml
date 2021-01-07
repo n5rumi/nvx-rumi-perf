@@ -31,7 +31,7 @@
         <nvx.solace.version>4.0-SNAPSHOT</nvx.solace.version>
         <nvx.jms.version>4.0-SNAPSHOT</nvx.jms.version>
         <nvx.kafka.version>2.0-SNAPSHOT</nvx.kafka.version>
-        <nvx.native.version>3.12.38</nvx.native.version>
+        <nvx.native.version>4.0-SNAPSHOT</nvx.native.version>
     </properties>
 
     <modules>
@@ -260,6 +260,17 @@
                     <groupId>com.neeve</groupId>
                     <artifactId>nvx-native</artifactId>
                     <classifier>linux-x86-64</classifier>
+                    <version>${nvx.native.version}</version>
+                </dependency>
+            </dependencies>
+        </profile>
+        <profile>
+            <id>osx-x86-64</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.neeve</groupId>
+                    <artifactId>nvx-native</artifactId>
+                    <classifier>osx-x86-64</classifier>
                     <version>${nvx.native.version}</version>
                 </dependency>
             </dependencies>

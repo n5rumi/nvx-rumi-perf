@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-perf-sma</artifactId>
     <packaging>jar</packaging>
-    <name>SMA Performance Runner</name>
+    <name>SMA</name>
 
     <parent>
         <groupId>com.neeve</groupId>

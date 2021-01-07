@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-perf-aep</artifactId>
     <packaging>jar</packaging>
-    <name>AEP Performance Runner</name>
+    <name>AEP</name>
 
     <parent>
         <groupId>com.neeve</groupId>
