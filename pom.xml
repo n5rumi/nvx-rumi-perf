@@ -31,12 +31,12 @@
         <nvx.solace.version>4.0-SNAPSHOT</nvx.solace.version>
         <nvx.jms.version>4.0-SNAPSHOT</nvx.jms.version>
         <nvx.kafka.version>2.0-SNAPSHOT</nvx.kafka.version>
-        <nvx.native.version>4.0-SNAPSHOT</nvx.native.version>
+        <nvx.native.version>3.12.38</nvx.native.version>
     </properties>
 
     <modules>
         <module>nvx-perf-common</module>
-        <!--module>nvx-perf-models</module -->
+        <module>nvx-perf-models</module>
         <module>nvx-perf-serialization</module>
         <module>nvx-perf-link</module>
         <module>nvx-perf-persist</module>

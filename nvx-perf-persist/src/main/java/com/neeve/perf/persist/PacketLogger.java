@@ -356,6 +356,8 @@ final public class PacketLogger {
         System.err.println("    Specifies (in bytes) the page size to use when reading/writing from/to disk (default=8192)");
         System.err.println("  [{-f, --flushAfter} number of writes to flush after]");
         System.err.println("    Number of writes to flush after (default=0 i.e. no explicit flush)");
+        System.err.println("  [{-d, --activateODSSubheader} active ODS subheader in packets being written]");
+        System.err.println("    Activates ODS subheader in packets being written (default=false)");
         System.err.println("  [{-t, --supportTailing} run in mode that supports tailing]");
         System.err.println("    Run in mode that supports tailing (default=false)");
         System.err.println("  [{-x, --tail} run in tail mode]");
@@ -369,7 +371,7 @@ final public class PacketLogger {
         System.err.println("  [{-y, --sync} sync during flush]");
         System.err.println("    Sync when flushing (default=false)");
         System.err.println("  [{-w, --wtime} record write times");
-        System.err.println("    Records how long it takes to write each packet to a file (default=false)");
+        System.err.println("    Records how long it takes to write each packet to the log (default=false)");
         System.err.println("  [{-h, --help} print this help string]");
     }
 
