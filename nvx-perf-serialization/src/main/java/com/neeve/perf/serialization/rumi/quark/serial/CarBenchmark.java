@@ -25,11 +25,11 @@ import java.nio.ByteBuffer;
 
 import java.io.UnsupportedEncodingException;
 
+import com.neeve.io.IOBuffer;
 import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.quark.*;
 import com.neeve.quark.QuarkIntArrayDeserializer;
 import com.neeve.quark.QuarkStringDeserializer;
-import com.neeve.quark.QuarkBuffer;
 
 public class CarBenchmark implements Provider {
     final private static class CarDeserializationCallback implements Car.Deserializer.Callback {
@@ -135,15 +135,15 @@ public class CarBenchmark implements Provider {
     final private Car.Serializer carSerializer = Car.Serializer.create();
     final private Car.Deserializer carDeserializer = Car.Deserializer.create();
     final private CarDeserializationCallback cb = new CarDeserializationCallback();
-    final private QuarkBuffer encodeBuffer = QuarkBuffer.createNative(1024);
+    final private IOBuffer encodeBuffer = IOBuffer.create(1024);
     private int encodedLength;
-    final private QuarkBuffer decodeBuffer = QuarkBuffer.createNative(1024);
+    final private IOBuffer decodeBuffer = IOBuffer.create(1024);
     final private int decodeLength;
     {
         decodeLength = serializeTo(decodeBuffer);
     }
 
-    final public static int serializeTo(final Car.Serializer carSerializer, final QuarkBuffer buffer) {
+    final public static int serializeTo(final Car.Serializer carSerializer, final IOBuffer buffer) {
         Engine.Serializer engineSerializer;
         PerformanceFigure.Serializer performanceFigureSerializer;
         FuelFigure.Serializer fuelFigureSerializer;
@@ -223,11 +223,11 @@ public class CarBenchmark implements Provider {
                .done();
     }
 
-    private int serializeTo(final QuarkBuffer buffer) {
+    private int serializeTo(final IOBuffer buffer) {
         return serializeTo(carSerializer, buffer);
     }
 
-    private void deserializeFrom(final QuarkBuffer buffer, final int len) {
+    private void deserializeFrom(final IOBuffer buffer, final int len) {
         carDeserializer.init(buffer, 0, len).run(cb);
     }
 

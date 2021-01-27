@@ -30,11 +30,11 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.Properties;
 
+import com.neeve.io.IOBuffer;
 import com.neeve.ods.StoreCommitEntry;
 import com.neeve.ods.StoreObjectFactoryRegistry;
 import com.neeve.perf.serialization.rumi.quark.Car;
 import com.neeve.perf.serialization.rumi.quark.serial.CarBenchmark;
-import com.neeve.quark.QuarkBuffer;
 import com.neeve.rog.IRogMessage;
 import com.neeve.rog.log.RogLog;
 import com.neeve.rog.log.RogLogReader;
@@ -51,7 +51,7 @@ final public class MessageLogger {
     }
 
     final private IRogMessage createMessage() {
-        final QuarkBuffer serializedCar = QuarkBuffer.createNative(1024);
+        final IOBuffer serializedCar = IOBuffer.create(1024);
         final Car car = Car.create().deserializeFrom(serializedCar, 0, CarBenchmark.serializeTo(Car.Serializer.create(), serializedCar));
         System.out.println("MESSAGE SERIALIZED SIZE IS " + car.getSerializedBufferLength());
         return car;

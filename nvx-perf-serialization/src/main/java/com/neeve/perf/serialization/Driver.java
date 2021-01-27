@@ -21,7 +21,6 @@
  */
 package com.neeve.perf.serialization;
 
-import com.neeve.ci.XRuntime;
 import com.neeve.stats.Stats.LatencyManager;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 

@@ -25,10 +25,10 @@ import java.nio.ByteBuffer;
 
 import java.io.UnsupportedEncodingException;
 
+import com.neeve.io.IOBuffer;
 import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.protobuf.*;
 import com.neeve.quark.QuarkStringDeserializer;
-import com.neeve.quark.QuarkBuffer;
 
 public class CarBenchmark implements Provider {
     final private static class CarDeserializationCallback implements Car.Deserializer.Callback {
@@ -130,12 +130,12 @@ public class CarBenchmark implements Provider {
     final private FuelFigure.Serializer fuelFigureSerializer = FuelFigure.Serializer.create();
     final private Acceleration.Serializer accelerationSerializer = Acceleration.Serializer.create();
     final private CarDeserializationCallback cb = new CarDeserializationCallback();
-    final private QuarkBuffer carEncodeBuffer = QuarkBuffer.createNative(1024);
+    final private IOBuffer carEncodeBuffer = IOBuffer.create(1024);
     private int carEncodedLength;
-    final private QuarkBuffer carDecodeBuffer = QuarkBuffer.createNative(1024);
+    final private IOBuffer carDecodeBuffer = IOBuffer.create(1024);
     final private int carDecodeLength;
-    final private QuarkBuffer tempBuffer1 = QuarkBuffer.createNative(32);
-    final private QuarkBuffer tempBuffer2 = QuarkBuffer.createNative(128);
+    final private IOBuffer tempBuffer1 = IOBuffer.create(32);
+    final private IOBuffer tempBuffer2 = IOBuffer.create(128);
     {
         carDecodeLength = serializeTo(carDecodeBuffer);
     }
@@ -145,9 +145,9 @@ public class CarBenchmark implements Provider {
                                         final PerformanceFigure.Serializer performanceFigureSerializer,
                                         final FuelFigure.Serializer fuelFigureSerializer,
                                         final Acceleration.Serializer accelerationSerializer,
-                                        final QuarkBuffer carEncodeBuffer,
-                                        final QuarkBuffer tempBuffer1,
-                                        final QuarkBuffer tempBuffer2) {
+                                        final IOBuffer carEncodeBuffer,
+                                        final IOBuffer tempBuffer1,
+                                        final IOBuffer tempBuffer2) {
         carSerializer.init(carEncodeBuffer)
             .serialNumber(12345)
             .modelYear((short)2005)
@@ -228,7 +228,7 @@ public class CarBenchmark implements Provider {
                .done();
     }
 
-    private int serializeTo(final QuarkBuffer buffer) {
+    private int serializeTo(final IOBuffer buffer) {
         return serializeTo(carSerializer,
                            engineSerializer,
                            performanceFigureSerializer,
@@ -239,7 +239,7 @@ public class CarBenchmark implements Provider {
                            tempBuffer2);
     }
 
-    final private void deserializeFrom(final QuarkBuffer buffer, final int len) {
+    final private void deserializeFrom(final IOBuffer buffer, final int len) {
         carDeserializer.init(buffer, 0, len).run(cb);
     }
 

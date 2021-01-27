@@ -27,10 +27,10 @@
     </licenses>
 
     <properties>
-        <nvx.rumi.version>4.0-SNAPSHOT</nvx.rumi.version>
-        <nvx.solace.version>4.0-SNAPSHOT</nvx.solace.version>
-        <nvx.jms.version>4.0-SNAPSHOT</nvx.jms.version>
-        <nvx.kafka.version>2.0-SNAPSHOT</nvx.kafka.version>
+        <nvx.rumi.version>4.0.237</nvx.rumi.version>
+        <nvx.solace.version>4.0.27</nvx.solace.version>
+        <nvx.jms.version>4.0.24</nvx.jms.version>
+        <nvx.kafka.version>2.0.22</nvx.kafka.version>
         <nvx.native.version>3.12.38</nvx.native.version>
     </properties>
 

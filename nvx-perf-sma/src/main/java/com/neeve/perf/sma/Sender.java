@@ -33,7 +33,6 @@ import com.lmax.disruptor.MultiThreadedLowContentionClaimStrategy;
 import com.lmax.disruptor.RingBuffer;
 import com.lmax.disruptor.SequenceBarrier;
 
-import com.neeve.ci.XRuntime;
 import com.neeve.config.Config;
 import com.neeve.event.Event;
 import com.neeve.event.IEventHandler;
@@ -113,7 +112,7 @@ final public class Sender extends Common implements IEventHandler {
                 final public CarrierEvent newInstance() {
                     return new CarrierEvent();
                 }
-            }, new MultiThreadedLowContentionClaimStrategy(64), XRuntime.createWaitStrategy("Blocking", true));
+            }, new MultiThreadedLowContentionClaimStrategy(64), Config.getWaitStrategy("Blocking", true));
             final BatchEventProcessor batchProcessor = new BatchEventProcessor<CarrierEvent>(ringBuffer, 
                                                                                              ringBuffer.newBarrier(), 
                                                                                              new CarrierEventProcessor());
@@ -192,7 +191,7 @@ final public class Sender extends Common implements IEventHandler {
         System.out.println("  Num Senders......" + numSenders);
         System.out.println("  Key.............." + channelKey);
         System.out.println("  Qos.............." + qos);
-        System.out.println("  nv.optimizefor..." + (XRuntime.optimizeForThroughput() ? "Throughput" : (XRuntime.optimizeForLatency() ? "Latency" : "None")));
+        System.out.println("  nv.optimizefor..." + (Config.optimizeForThroughput() ? "Throughput" : (Config.optimizeForLatency() ? "Latency" : "None")));
 
         // connect
         connect(false);

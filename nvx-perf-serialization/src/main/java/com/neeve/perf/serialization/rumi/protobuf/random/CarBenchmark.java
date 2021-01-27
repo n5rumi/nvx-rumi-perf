@@ -25,12 +25,11 @@ import java.nio.ByteBuffer;
 
 import java.io.UnsupportedEncodingException;
 
-import com.neeve.ci.XRuntime;
+import com.neeve.io.IOBuffer;
 import com.neeve.lang.XIntIterator;
 import com.neeve.lang.XIterator;
 import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.protobuf.*;
-import com.neeve.quark.QuarkBuffer;
 
 public class CarBenchmark implements Provider {
     final private byte[] tempBuffer = new byte[128];
@@ -57,7 +56,7 @@ public class CarBenchmark implements Provider {
 
     final private Car encodeCar = Car.create();
     final private Car decodeCar = Car.create();
-    final private QuarkBuffer decodeBuffer = QuarkBuffer.createNative(1024);
+    final private IOBuffer decodeBuffer = IOBuffer.create(1024);
     final private int decodeLength;
     private int encodedLength;
     {
@@ -67,8 +66,8 @@ public class CarBenchmark implements Provider {
                                                                                                   FuelFigure.Serializer.create(),
                                                                                                   Acceleration.Serializer.create(),
                                                                                                   decodeBuffer,
-                                                                                                  QuarkBuffer.createNative(32),
-                                                                                                  QuarkBuffer.createNative(128));
+                                                                                                  IOBuffer.create(32),
+                                                                                                  IOBuffer.create(128));
     }
 
     private Car populate(final Car car) {

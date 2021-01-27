@@ -23,7 +23,7 @@ package com.neeve.perf.sma;
 
 import java.text.NumberFormat;
 
-import com.neeve.ci.XRuntime;
+import com.neeve.config.Config;
 import com.neeve.event.Event;
 import com.neeve.perf.sma.messages.Message;
 import com.neeve.sma.MessageLatencyManager;
@@ -85,7 +85,7 @@ final public class Receiver extends Common {
         System.out.println("  Key............." + channelKey);
         System.out.println("  Filter.........." + channelFilter);
         System.out.println("  Qos............." + qos);
-        System.out.println("  nv.optimizefor..." + (XRuntime.optimizeForThroughput() ? "Throughput" : (XRuntime.optimizeForLatency() ? "Latency" : "None")));
+        System.out.println("  nv.optimizefor..." + (Config.optimizeForThroughput() ? "Throughput" : (Config.optimizeForLatency() ? "Latency" : "None")));
         connect(true);
         latencyManager = binding.getLatencyManager();
         stats.latencies = StatsFactory.createLatencyStat("Received", Math.max(1000000, count));
