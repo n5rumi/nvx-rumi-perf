@@ -182,7 +182,8 @@ final public class StreamingSender extends Common {
             final long start = System.nanoTime();
             final long nanosPerPacket = rate > 0 ? (1000000000l / rate) : 0;
             long next = start + nanosPerPacket;
-            while (true) {
+            if (count <= 0) count = Long.MAX_VALUE;
+            for (int j = 0 ; j < count ; j++) {
                 final long current = System.nanoTime();
                 if (current >= next) {
                     try {

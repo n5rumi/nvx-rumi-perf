@@ -42,6 +42,9 @@ abstract class Common extends AnnotatedCommand {
     @Option(shortForm = 'r', longForm = "rate", required = false, defaultValue = "-1", description = "The send rate. If less than 1 then unlimited")
     int rate;
 
+    @Option(shortForm = 'c', longForm = "count", required = false, defaultValue = "0", description = "The send count. If less than 1 then unlimited")
+    long count;
+
     @Option(shortForm = 'p', longForm = "packetmanager", required = false, description = "The packet manager to load, default if omitted")
     String packetManagerClassName;
 
