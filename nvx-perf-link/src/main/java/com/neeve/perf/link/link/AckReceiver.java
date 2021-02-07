@@ -158,11 +158,16 @@ final public class AckReceiver extends Common {
         final private void write(final PktPacket request, final boolean flush) {
             try {
                 final PktPacket reply = PktFactory.getInstance().createPacket(PktBodyTypesBase.REPLY);
-                if (PktSubheaderRR.prepareReply(request, reply, 1, 1)) {
-                    pep.enque((short)-1, reply, null, flush ? ILnkPeerEndpoint.IOFLAG_FLUSH_FORCE : 0);
+                try {
+                    if (PktSubheaderRR.prepareReply(request, reply, 1, 1)) {
+                        pep.enque((short)-1, reply, null, flush ? ILnkPeerEndpoint.IOFLAG_FLUSH_FORCE : 0);
+                    }
+                    else {
+                        System.out.println("<Acker#" + id + "> Failure (in sending reply) [inbound packet is not a request!]");
+                    }
                 }
-                else {
-                    System.out.println("<Acker#" + id + "> Failure (in sending reply) [inbound packet is not a request!]");
+                finally { 
+                    reply.dispose();
                 }
             }
             catch (Exception e) {
@@ -182,6 +187,7 @@ final public class AckReceiver extends Common {
                 final PktPacket packet = (PktPacket)data;
                 packetManager.onReceive(packet);
                 write(packet, true);
+                packet.dispose();
             }
             else if (event == LnkEvents.EVENT_FAILURE) {
                 System.out.println("<Acker#" + id + "> Link failure [" + ((Exception)data).toString() + "]");

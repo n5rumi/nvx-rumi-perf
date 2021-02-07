@@ -33,6 +33,7 @@ import com.neeve.link.LnkFactory;
 import com.neeve.link.LnkRequest;
 import com.neeve.link.LnkSTRContainer;
 import com.neeve.link.LnkSender;
+import com.neeve.pkt.PktPacket;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 
 /**
@@ -217,8 +218,10 @@ final public class SynchronousSender extends Common {
                 for (; !done && seqNo <= pingCount; seqNo++, deltaSeqNo++) {
                     try {
                         final long sendTime = System.nanoTime();
-                        sender.sendSync(request.init(packetManager.getPacketForSend()), 5000);
+                        final PktPacket packet = packetManager.getPacketForSend();
+                        sender.sendSync(request.init(packet), 5000);
                         final long recvTime = System.nanoTime();
+                        packet.dispose();
                         long rttTime = (recvTime - sendTime);
                         totalRtt += rttTime;
                         totalDeltaRtt += rttTime;
