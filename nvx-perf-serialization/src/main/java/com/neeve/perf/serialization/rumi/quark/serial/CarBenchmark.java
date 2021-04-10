@@ -26,9 +26,9 @@ import java.nio.ByteBuffer;
 import java.io.UnsupportedEncodingException;
 
 import com.neeve.io.IOBuffer;
+import com.neeve.lang.XIntSequence;
 import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.quark.*;
-import com.neeve.quark.QuarkIntArrayDeserializer;
 import com.neeve.quark.QuarkStringDeserializer;
 
 public class CarBenchmark implements Provider {
@@ -48,7 +48,7 @@ public class CarBenchmark implements Provider {
             val.getVehicleCode().getTo(tempBuffer, 0);
         }
         @Override
-        public void handleSomeNumbers(QuarkIntArrayDeserializer val) {
+        public void handleSomeNumbers(XIntSequence val) {
             final com.neeve.lang.XIntIterator iterator = val.iterator();
             while (iterator.hasNext()) {
                 iterator.next();
