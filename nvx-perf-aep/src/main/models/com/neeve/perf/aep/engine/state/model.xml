@@ -22,7 +22,7 @@
     limitations under the License.
 
 -->
-<model xmlns="http://www.neeveresearch.com/schema/x-adml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" namespace="com.neeve.perf.aep.state" defaultFactoryId="2">
+<model xmlns="http://www.neeveresearch.com/schema/x-adml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" namespace="com.neeve.perf.aep.engine.state" defaultFactoryId="2">
     <factories>
         <factory name="Factory" id="2"/>
     </factories>

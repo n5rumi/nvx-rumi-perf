@@ -19,10 +19,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.neeve.perf.aep;
+package com.neeve.perf.aep.engine;
 
 import com.neeve.aep.AepEngineDescriptor;
-import com.neeve.aep.AepBusManager;
+import com.neeve.aep.AepBusConnection;
 import com.neeve.config.Config;
 import com.neeve.ods.StoreDescriptor;
 import com.neeve.ods.StorePersisterDescriptor;
@@ -109,9 +109,9 @@ final class Configurer {
         channelConfig.setFilter(Config.getValue("perf.aep.channel." + EVENTS_CHANNEL_NAME + "." + serviceName + ".filter", null));
         engineDescriptor.addChannel(busDescriptor.getName(), EVENTS_CHANNEL_NAME, channelConfig);
         // .......connection descriptor
-        engineDescriptor.setBusManagerProperty(busDescriptor.getName(), 
-                                               AepBusManager.PROP_PROVIDER_DESCRIPTOR, 
-                                               Config.getValue("perf.aep.bus." + serviceName + ".descriptor", Config.getValue("perf.aep.bus.descriptor", null)));
+        engineDescriptor.setBusConnectionProperty(busDescriptor.getName(), 
+                                                  AepBusConnection.PROPNAME_PROVIDER_DESCRIPTOR, 
+                                                  Config.getValue("perf.aep.bus." + serviceName + ".descriptor", Config.getValue("perf.aep.bus.descriptor", null)));
         engineDescriptor.addMessageFactory("com.neeve.perf.aep.messages.Factory");
 
         // done

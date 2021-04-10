@@ -19,7 +19,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.neeve.perf.aep;
+package com.neeve.perf.aep.engine;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -31,9 +31,9 @@ import com.neeve.aep.IAepApplicationStateFactory;
 import com.neeve.aep.annotations.EventHandler;
 import com.neeve.perf.aep.messages.Event;
 import com.neeve.perf.aep.messages.Message;
-import com.neeve.perf.aep.state.Count;
-import com.neeve.perf.aep.state.Counts;
-import com.neeve.perf.aep.state.Repository;
+import com.neeve.perf.aep.engine.state.Count;
+import com.neeve.perf.aep.engine.state.Counts;
+import com.neeve.perf.aep.engine.state.Repository;
 import com.neeve.sma.MessageView;
 
 public class Processor {
@@ -98,7 +98,7 @@ public class Processor {
     final public static void main(final String args[]) {
         try {
             // configure
-            AepEngineDescriptor descriptor = Configurer.configure("processor", "com.neeve.perf.aep.state.Factory", true, false);
+            AepEngineDescriptor descriptor = Configurer.configure("processor", "com.neeve.perf.aep.engine.state.Factory", true, false);
 
             // run
             new Processor(descriptor).run();
