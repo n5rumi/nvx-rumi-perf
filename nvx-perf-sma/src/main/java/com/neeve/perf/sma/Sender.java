@@ -105,7 +105,7 @@ final public class Sender extends Common implements IEventHandler {
         final private MessageChannel channel;
         final private Message message;
 
-        DetachedSender(final int id, final MessageChannel channel, final int size) {
+        DetachedSender(final int id, final MessageChannel channel, final byte[][] messageDataArrays) {
             // create the disruptor
             ringBuffer = new RingBuffer<CarrierEvent>(new EventFactory<CarrierEvent>() {
                 @Override
@@ -129,7 +129,7 @@ final public class Sender extends Common implements IEventHandler {
             this.channel = channel;
 
             // create the message
-            this.message = createMessage(size);
+            this.message = createMessage(messageDataArrays);
         }
 
         final void sendMessage() {
@@ -161,12 +161,21 @@ final public class Sender extends Common implements IEventHandler {
 
     public Sender() {}
 
-    final private Message createMessage(final int size) {
-        final Message message = Message.create();
-        for (int i = 0 ; i <  size ; i++) {
-            message.addData((byte)0);
+    final private byte[][] prepareMessageDataArrays(final int size) {
+        byte[][] ret = new byte[size][];
+        for (int i = 0; i < size ; i++) {
+            ret[i] = new byte[i];
         }
-        message.disposePojo(true);
+        return ret;
+    }
+
+    final private Message createMessage(final byte[][] messageDataArrays) {
+        final Message message = Message.create();
+        final byte[] messageData = messageDataArrays[random.nextInt(messageDataArrays.length)];
+        if (messageData.length > 0) {
+            final Message.Serializer serializer = message.serializer(messageData.length * 2);
+            serializer.data(messageData).done();
+        }
         return message;
     }
 
@@ -184,14 +193,15 @@ final public class Sender extends Common implements IEventHandler {
 
         // dump config
         System.out.println("Streaming Sender");
-        System.out.println("  Bus.............." + busDescriptorString);
-        System.out.println("  Send Count......." + (count >= 1 ? count : "Unlimited"));
-        System.out.println("  Send Rate........" + (rate >= 1 ? "" + rate : "Unlimited"));
-        System.out.println("  Send Size........" + size);
-        System.out.println("  Num Senders......" + numSenders);
-        System.out.println("  Key.............." + channelKey);
-        System.out.println("  Qos.............." + qos);
-        System.out.println("  nv.optimizefor..." + (Config.optimizeForThroughput() ? "Throughput" : (Config.optimizeForLatency() ? "Latency" : "None")));
+        System.out.println("  Bus....................." + busDescriptorString);
+        System.out.println("  Send Count.............." + (count >= 1 ? count : "Unlimited"));
+        System.out.println("  Send Rate..............." + (rate >= 1 ? "" + rate : "Unlimited"));
+        System.out.println("  Send Size..............." + size);
+        System.out.println("  Num Senders............." + numSenders);
+        System.out.println("  Key....................." + channelKey);
+        System.out.println("  Qos....................." + qos);
+        System.out.println("  nv.optimizefor.........." + (Config.optimizeForThroughput() ? "Throughput" : (Config.optimizeForLatency() ? "Latency" : "None")));
+        System.out.println("  nv.optimizeMemoryUsage.." + Config.optimizeMemoryUsage());
 
         // connect
         connect(false);
@@ -199,10 +209,13 @@ final public class Sender extends Common implements IEventHandler {
         // set affinity
         UtlThread.parseAffinityMask(Config.getValue("affinity.0", "0"));
 
+        // create the set of data arrays to be used in constructing messages
+        final byte[][] messageDataArrays = prepareMessageDataArrays(size);
+        
         // create detached senders
         if (detachedSend) {
             for (int i = 0 ; i < numSenders ; i++) {
-                detachedSenders.add(new DetachedSender(i+1, channel, size));
+                detachedSenders.add(new DetachedSender(i+1, channel, messageDataArrays));
             }
         }
 
@@ -215,7 +228,6 @@ final public class Sender extends Common implements IEventHandler {
         int di = 0;
         UtlGovernor throttler = new UtlGovernor(rate);
         count = count < 1 ? Integer.MAX_VALUE : count;
-        final Message msg = detachedSend ? null : createMessage(size);
         while (i < count && !done) {
             throttler.blockToNext();
             final long current = System.currentTimeMillis();
@@ -223,8 +235,10 @@ final public class Sender extends Common implements IEventHandler {
                 detachedSenders.get(random.nextInt(detachedSenders.size())).sendMessage();
             }
             else {
+                final Message msg = createMessage(messageDataArrays);
                 msg.setTs(UtlTime.now());
                 channel.sendMessage(msg, null, 0);
+                msg.dispose();
             }
             // msg.dispose();
             di++;
