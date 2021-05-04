@@ -69,7 +69,7 @@ final public class Sender extends Common implements IEventHandler {
                                   final long sequence,
                                   final boolean endOfBatch) throws Exception {
             try {
-                event.channel.sendMessage(event.message, null, 0);
+                event.channel.sendMessage(event.message, 50);
             }
             catch (Throwable e) {
                 e.printStackTrace();
@@ -237,7 +237,7 @@ final public class Sender extends Common implements IEventHandler {
             else {
                 final Message msg = createMessage(messageDataArrays);
                 msg.setTs(UtlTime.now());
-                channel.sendMessage(msg, null, 0);
+                channel.sendMessage(msg, 0);
                 msg.dispose();
             }
             // msg.dispose();
@@ -252,7 +252,7 @@ final public class Sender extends Common implements IEventHandler {
             }
         }
         try {
-            binding.flush(null);
+            binding.flush();
             binding.close();
         }
         catch (SmaException e) {

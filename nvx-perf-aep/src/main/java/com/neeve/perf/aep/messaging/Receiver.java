@@ -111,13 +111,9 @@ public class Receiver implements IEventHandler {
     }
 
     final private void run() throws Exception {
-        // create and start bus connection connection
+        // open the bus connection
         final AepBusConnection connection = AepBusConnection.create(APP_NAME, _busDescriptor, _channelsConfig, this, _props);
-        Exception ret = connection.open();
-        if (ret != null) {
-            throw ret;
-        }
-        connection.start();
+        connection.open();
 
         // block and wait. the remainder of the app is driven by inbound messages
         Thread.sleep(Long.MAX_VALUE);

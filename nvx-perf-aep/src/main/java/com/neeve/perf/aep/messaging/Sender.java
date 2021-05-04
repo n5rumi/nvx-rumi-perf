@@ -153,7 +153,7 @@ public class Sender implements IEventHandler {
             final Message message = createMessage();
             try {
                 long pre = System.nanoTime();
-                connection.send(connection.getChannel("messages"), message, null);
+                connection.send(connection.getChannel("messages"), message, 0);
                 _latencyRecorder.updateS((int)(System.nanoTime() - pre));
                 if (sent % 10000 == 0) {
                     _tracer.log("Sent " + sent + " messages", Tracer.Level.INFO);
@@ -168,13 +168,9 @@ public class Sender implements IEventHandler {
     }
 
     final private void run() throws Exception {
-        // create and start bus connection connection
+        // open the bus connection 
         final AepBusConnection connection = AepBusConnection.create(APP_NAME, _busDescriptor, _channelsConfig, this, _props);
-        Exception ret = connection.open();
-        if (ret != null) {
-            throw ret;
-        }
-        connection.start();
+        connection.open();
 
         // send messages
         sendMessages(connection);
