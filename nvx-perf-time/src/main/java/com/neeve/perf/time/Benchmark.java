@@ -21,20 +21,27 @@
  */
 package com.neeve.perf.time;
 
-import jargs.gnu.CmdLineParser;
+import java.sql.Time;
+import java.util.concurrent.CountDownLatch;
 
 import com.neeve.util.UtlConstants;
 import com.neeve.util.UtlTime;
 
-public class Benchmark {
+import jargs.gnu.CmdLineParser;
+
+public class Benchmark implements Runnable {
     final private static String MODE_NATIVE = "native"; // use native wall time
     final private static String MODE_EPOCH = "epoch";   // use non-native wall time
     final private static String MODE_NANO = "nano";     // use System.nanoTime()
     final private static int WARMUPCOUNT = 10000;
     final private static int COUNT = 100000000;
     final private boolean useNanoTime;
+    final private CountDownLatch startLatch;
+    final private CountDownLatch joinLatch;
 
-    Benchmark(final String mode) {
+    Benchmark(final String mode, final CountDownLatch startLatch, final CountDownLatch joinLatch) {
+        this.startLatch = startLatch;
+        this.joinLatch = joinLatch;
         if (mode.equalsIgnoreCase(MODE_NATIVE)) {
             System.setProperty(UtlConstants.TIME_USENATIVE_PROPNAME, "true");
             useNanoTime = false;
@@ -75,21 +82,33 @@ public class Benchmark {
         return (UtlTime.now() - start) / COUNT;
     }
 
-    final private void run() {
-        long val = 0;
-        if (useNanoTime) {
-            val = runUsingNanoTime();
+    @Override
+    final public void run() {
+        try {
+            startLatch.await();
+            long val = 0;
+            if (useNanoTime) {
+                val = runUsingNanoTime();
+            }
+            else {
+                val = runUsingNow();
+            }
+            System.out.println("[tid " + Thread.currentThread().getId() + "] Time overhead is " + val + " nanos");
         }
-        else {
-            val = runUsingNow();
+        catch (InterruptedException e) {
+            e.printStackTrace();
         }
-        System.out.println("Time overhead is " + val + " nanos");
+        finally { 
+            joinLatch.countDown();
+        }
     }
 
     final private static void printUsage() {
         System.err.println("Usage Benchmark");
         System.err.println("  [{-m, --mode} mode to use to fetch time]");
         System.err.println("    Specifies the mode used to fetch time for the benchmark. Valid options are 'native', 'epoch' and 'nano' (default='native')");
+        System.err.println("  [{-t, --threads} number of concurrent threads to run]");
+        System.err.println("    Specifies the number of concurrent threads to run (default=1)");
         System.err.println("  [{-h, --help} print this help string]");
     }
 
@@ -97,11 +116,22 @@ public class Benchmark {
     final public static void main(final String[] args) throws Exception {
         final CmdLineParser parser = new CmdLineParser();
         final CmdLineParser.Option modeOption = parser.addStringOption('m', "mode");
+        final CmdLineParser.Option numThreadsOption = parser.addIntegerOption('t', "threads");
         final CmdLineParser.Option helpOption = parser.addBooleanOption('h', "help");
         try {
             parser.parse(args);
             if (!((Boolean)parser.getOptionValue(helpOption, false))) {
-                new Benchmark((String)parser.getOptionValue(modeOption, MODE_NATIVE)).run();
+                final String mode = (String)parser.getOptionValue(modeOption, MODE_NATIVE); 
+                final int numThreads = (int)parser.getOptionValue(numThreadsOption, 1);
+                final CountDownLatch startLatch = new CountDownLatch(1);
+                final CountDownLatch joinLatch = new CountDownLatch(numThreads);
+                for (int i = 0; i < numThreads ; i++) {
+                    final Thread thread = new Thread(new Benchmark(mode, startLatch, joinLatch));
+                    thread.setDaemon(true);
+                    thread.start();
+                }
+                startLatch.countDown();
+                joinLatch.await();
             }
             else {
                 printUsage();
