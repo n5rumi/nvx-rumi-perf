@@ -61,9 +61,8 @@ final public class PacketLogger {
         System.out.println("Created log in " + (((System.nanoTime() - ts)) / 1000l) + " us");
     }
 
-    final private PktPacket createPacket(final int size, final boolean activateODSSubheader) {
+    final private PktPacket createPacket(final boolean activateODSSubheader) {
         final PktPacket packet = PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
-        ((PktBodyData)packet.getBody()).setBufferLength(size);
         if (activateODSSubheader) {
             packet.getHeader().activateODSSubheader(false); 
         }
@@ -80,10 +79,11 @@ final public class PacketLogger {
                              final boolean recordWriteTimes,
                              final long nanoTimeOverhead) {
         System.out.println("Writing...");
-        final int[] createTimes = recordWriteTimes ? new int[count] : null;
+        final PktPacket packet = createPacket(activateODSSubheader);
+        final byte[] data = new byte[size];
+        final int[] populateTimes = recordWriteTimes ? new int[count] : null;
         final int[] writeTimes = recordWriteTimes ? new int[count] : null;
         final int[] flushTimes = recordWriteTimes ? new int[count] : null;
-        final int[] disposeTimes = recordWriteTimes ? new int[count] : null;
         final int[] totalTimes = recordWriteTimes ? new int[count] : null;
         try {
             int i = 0;
@@ -101,8 +101,8 @@ final public class PacketLogger {
                 final long current = System.nanoTime();
                 if (current >= next) {
                     long t0 = recordWriteTimes ? System.nanoTime() : 0l;
-                    final PktPacket packet = createPacket(size, activateODSSubheader);
-                    if (recordWriteTimes) createTimes[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
+                    packet.getBody().deserialize(data, 0, size);
+                    if (recordWriteTimes) populateTimes[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
                     long t1 = recordWriteTimes ? System.nanoTime() : 0l;
                     _log.write(packet, sync ? PktRecoveryLog.FLG_SYNC : 0);
                     if (recordWriteTimes) writeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
@@ -113,9 +113,6 @@ final public class PacketLogger {
                         numFlushes++;
                         numToFlush = flushAfter;
                     }
-                    t1 = recordWriteTimes ? System.nanoTime() : 0l;
-                    packet.dispose();
-                    if (recordWriteTimes) disposeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
                     if (recordWriteTimes) totalTimes[i] = (int)(System.nanoTime() - t0 - ((numToFlush == flushAfter) ? 5 : 4) * nanoTimeOverhead);
                     next += nanosPerMsg;
                     di++;
@@ -142,13 +139,13 @@ final public class PacketLogger {
             System.out.println("Done (Written=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
             if (recordWriteTimes) {
                 try {
-                    // packet create times
-                    System.out.println("Writing packet create times...");
-                    FileOutputStream fos = new FileOutputStream(new File("createtimes.bin"));
+                    // packet populate times
+                    System.out.println("Writing packet populate times...");
+                    FileOutputStream fos = new FileOutputStream(new File("populatetimes.bin"));
                     DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
                     for (int k = 0; k < count; k++) {
                         dos.writeInt(k);
-                        dos.writeInt(createTimes[k]);
+                        dos.writeInt(populateTimes[k]);
                     }
                     dos.flush();
                     dos.close();
@@ -176,17 +173,6 @@ final public class PacketLogger {
                         dos.flush();
                         dos.close();
                     }
-
-                    // packet dispose times
-                    System.out.println("Writing packet dispose times...");
-                    fos = new FileOutputStream(new File("disposetimes.bin"));
-                    dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                    for (int k = 0; k < count; k++) {
-                        dos.writeInt(k);
-                        dos.writeInt(disposeTimes[k]);
-                    }
-                    dos.flush();
-                    dos.close();
 
                     // total times
                     System.out.println("Total times...");
@@ -356,7 +342,7 @@ final public class PacketLogger {
         System.err.println("    Specifies (in bytes) the page size to use when reading/writing from/to disk (default=8192)");
         System.err.println("  [{-f, --flushAfter} number of writes to flush after]");
         System.err.println("    Number of writes to flush after (default=0 i.e. no explicit flush)");
-        System.err.println("  [{-d, --activateODSSubheader} active ODS subheader in packets being written]");
+        System.err.println("  [{-v, --activateODSSubheader} active ODS subheader in packets being written]");
         System.err.println("    Activates ODS subheader in packets being written (default=false)");
         System.err.println("  [{-t, --supportTailing} run in mode that supports tailing]");
         System.err.println("    Run in mode that supports tailing (default=false)");
@@ -381,12 +367,12 @@ final public class PacketLogger {
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");
         final CmdLineParser.Option flushUsingMappedMemoryOption = parser.addBooleanOption('m', "flushUsingMappedMemory");
-        final CmdLineParser.Option flushDirectFromPacketOption = parser.addBooleanOption('e', "flushDirectFromPacket");
+        final CmdLineParser.Option flushDirectFromPacketOption = parser.addBooleanOption('d', "flushDirectFromPacket");
         final CmdLineParser.Option readBufferSizeOption = parser.addIntegerOption('b', "readBufferSize");
         final CmdLineParser.Option writeBufferSizeOption = parser.addIntegerOption('a', "writeBufferSize");
         final CmdLineParser.Option pageSizeOption = parser.addIntegerOption('p', "pageSize");
         final CmdLineParser.Option flushAfterOption = parser.addIntegerOption('f', "flushAfter");
-        final CmdLineParser.Option activateODSSubheaderOption = parser.addBooleanOption('d', "activateODSSubheader");
+        final CmdLineParser.Option activateODSSubheaderOption = parser.addBooleanOption('v', "activateODSSubheader");
         final CmdLineParser.Option supportTailingOption = parser.addBooleanOption('t', "supportTailing");
         final CmdLineParser.Option tailOption = parser.addBooleanOption('x', "tail");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");

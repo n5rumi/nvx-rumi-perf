@@ -1,7 +1,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.neeve</groupId>
-    <artifactId>nvx-perf-parent</artifactId>
+    <artifactId>rumi-perf-parent</artifactId>
     <packaging>pom</packaging>
     <version>4.0-SNAPSHOT</version>
     <name>Performance Parent</name>
@@ -27,21 +27,22 @@
     </licenses>
 
     <properties>
-        <nvx.rumi.version>4.0.237</nvx.rumi.version>
-        <nvx.solace.version>4.0.27</nvx.solace.version>
-        <nvx.jms.version>4.0.24</nvx.jms.version>
-        <nvx.kafka.version>2.0.22</nvx.kafka.version>
-        <nvx.native.version>3.12.38</nvx.native.version>
+        <nvx.rumi.version>4.0-SNAPSHOT</nvx.rumi.version>
+        <nvx.solace.version>4.0-SNAPSHOT</nvx.solace.version>
+        <nvx.jms.version>4.0-SNAPSHOT</nvx.jms.version>
+        <nvx.kafka.version>2.0-SNAPSHOT</nvx.kafka.version>
+        <nvx.native.version>4.0.10</nvx.native.version>
     </properties>
 
     <modules>
-        <module>nvx-perf-common</module>
-        <module>nvx-perf-models</module>
-        <module>nvx-perf-serialization</module>
-        <module>nvx-perf-link</module>
-        <module>nvx-perf-persist</module>
-        <module>nvx-perf-sma</module>
-        <module>nvx-perf-aep</module>
+        <module>rumi-perf-common</module>
+        <module>rumi-perf-models</module>
+        <module>rumi-perf-serialization</module>
+        <module>rumi-perf-link</module>
+        <module>rumi-perf-persist</module>
+        <module>rumi-perf-sma</module>
+        <module>rumi-perf-aep</module>
+        <module>rumi-perf-time</module>
     </modules>
 
     <dependencies>
@@ -189,33 +190,9 @@
 
     <repositories>
         <repository>
-            <id>central</id>
-            <name>Maven Central Repository</name>
-            <url>http://repo1.maven.org/maven2</url>
-            <layout>default</layout>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-        </repository>
-        <!-- Visit http://license.neeveresearch.com to get credentials -->
-        <repository>
-            <id>neeve-public</id>
-            <url>http://nexus.neeveresearch.com/nexus/content/repositories/neeve-public/</url>
-            <name>Neeve Public Repository</name>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-            <releases>
-                <enabled>true</enabled>
-            </releases>
-        </repository>
-        <repository>
-            <id>neeve-licensed</id>
-            <url>http://nexus.neeveresearch.com/nexus/content/repositories/neeve-licensed/</url>
-            <name>Neeve Licensed Repository</name>
+            <id>rumi-public</id>
+            <url>http://nexus.rumidata.io:8081/repository/maven-public/</url>
+            <name>Rumi Repository</name>
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>
@@ -227,22 +204,9 @@
 
     <pluginRepositories>
         <pluginRepository>
-            <id>central</id>
-            <name>Maven Plugin Repository</name>
-            <url>http://repo1.maven.org/maven2</url>
-            <layout>default</layout>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-            <releases>
-                <updatePolicy>never</updatePolicy>
-            </releases>
-        </pluginRepository>
-        <!-- Visit http://license.neeveresearch.com to get credentials -->
-        <pluginRepository>
-            <id>neeve-licensed</id>
-            <url>http://nexus.neeveresearch.com/nexus/content/repositories/neeve-licensed/</url>
-            <name>Neeve Licensed Repository</name>
+            <id>rumi-public</id>
+            <url>http://nexus.rumidata.io:8081/repository/maven-public/</url>
+            <name>Rumi Repository</name>
             <snapshots>
                 <enabled>false</enabled>
             </snapshots>
