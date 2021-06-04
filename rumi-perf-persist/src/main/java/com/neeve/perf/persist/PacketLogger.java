@@ -21,22 +21,114 @@
  */
 package com.neeve.perf.persist;
 
-import jargs.gnu.CmdLineParser;
-
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.Reader;
 import java.util.Properties;
 
+import com.neeve.io.IOBuffer;
 import com.neeve.pkt.PktFactory;
 import com.neeve.pkt.PktPacket;
-import com.neeve.pkt.types.PktBodyTypesBase;
-import com.neeve.pkt.types.PktBodyData;
 import com.neeve.pkt.log.PktRecoveryLog;
+import com.neeve.pkt.types.PktBodyData;
+import com.neeve.pkt.types.PktBodyTypesBase;
+
+import jargs.gnu.CmdLineParser;
 
 final public class PacketLogger {
+    final private class PacketProcessor {
+        private int _i;
+        private int _di;
+        private long _start;
+        private long _istart;
+        private boolean _warmupCompleted;
+        private int _postWarmupCount;
+        private long _postWarmupStart;
+
+        final void start() {
+            _i = 0;
+            _di = 0;
+            _start = System.nanoTime();
+            _istart = _start;
+            _warmupCompleted = false;
+            _postWarmupCount = 0;
+            _postWarmupStart = 0;
+        }
+
+        final void handlePacket(final PktPacket packet) {
+            if (packet != null) {
+                packet.dispose();
+            }
+            _di++;
+            _i++;
+            if (_warmupCompleted) {
+                _postWarmupCount++;
+            }
+            final long current = System.nanoTime();
+            if (!_warmupCompleted && current - _start > 5000000000L) { // 5 second warmup
+                System.out.println("Warm up complete.");
+                _postWarmupStart = current;
+                _warmupCompleted = true;
+            }
+            if (current - _istart > 1000000000L) { // every 1 second
+                final int effectiveRate = (int)((_di * 1000000000L) / (current - _istart));
+                System.out.println("Read=" + _i + " Rate=" + effectiveRate);
+                _istart = current;
+                _di = 0;
+            }
+        }
+
+        final int count() {
+            return _i;
+        }
+
+        final void done() {
+            final long current = System.nanoTime();
+            final int overallRate = (int)((_postWarmupCount * 1000000000L) / (current - _postWarmupStart));
+            System.out.println("Done (Read=" + _i + " [Post Warmup=" + _postWarmupCount + "] Rate=" + overallRate + ")");
+        }
+    }
+
+    final private class PacketReceiver implements PktRecoveryLog.IPacketReceiver {
+        final private PacketProcessor _processor;
+
+        PacketReceiver(final PacketProcessor processor) {
+            _processor = processor;
+        }
+
+        @Override
+        final public void onPacket(final PktPacket packet) {
+            _processor.handlePacket(packet);
+        }
+    }
+
+    final private class PacketBufferReceiver implements PktRecoveryLog.IPacketBufferReceiver {
+        final private PacketProcessor _processor;
+        final private PktFactory _packetFactory;
+        final private PktPacket _packet;
+
+        PacketBufferReceiver(final PacketProcessor processor) {
+            _processor = processor;
+            _packetFactory = PktFactory.getInstance();
+            _packet = _packetFactory.createPacket(PktBodyTypesBase.DATA);
+        }
+
+        @Override
+        final public void onPacket(final IOBuffer buffer, final int bufferPosition, final int packetLength, final long filePosition) {
+            //_packet.deserialize(buffer, bufferPosition, true);
+            //_packet.acquire();
+            _processor.handlePacket(_packetFactory.createPacket(buffer, bufferPosition, packetLength, true));
+            //_processor.handlePacket(_packet);
+        }
+
+        @Override
+        final public void onBufferChange(final IOBuffer from, final IOBuffer to) {
+        }
+    }
+
     final private PktRecoveryLog _log;
 
     PacketLogger(final int initialLogLength,
@@ -67,6 +159,17 @@ final public class PacketLogger {
             packet.getHeader().activateODSSubheader(false); 
         }
         return packet;
+    }
+
+    final private void writeLatencies(final String filename, final int count, final int[] latencies) throws IOException {
+        final FileOutputStream fos = new FileOutputStream(new File(filename));
+        final DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
+        for (int k = 0; k < count; k++) {
+            dos.writeInt(k);
+            dos.writeInt(latencies[k]);
+        }
+        dos.flush();
+        dos.close();
     }
 
     final private void write(final int count,
@@ -141,49 +244,21 @@ final public class PacketLogger {
                 try {
                     // packet populate times
                     System.out.println("Writing packet populate times...");
-                    FileOutputStream fos = new FileOutputStream(new File("populatetimes.bin"));
-                    DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                    for (int k = 0; k < count; k++) {
-                        dos.writeInt(k);
-                        dos.writeInt(populateTimes[k]);
-                    }
-                    dos.flush();
-                    dos.close();
+                    writeLatencies("populatetimes.bin", count, populateTimes);
 
                     // write times
                     System.out.println("Writing write times...");
-                    fos = new FileOutputStream(new File("writetimes.bin"));
-                    dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                    for (int k = 0; k < count; k++) {
-                        dos.writeInt(k);
-                        dos.writeInt(writeTimes[k]);
-                    }
-                    dos.flush();
-                    dos.close();
+                    writeLatencies("writetimes.bin", count, writeTimes);
 
                     // flush times
                     if (numFlushes > 0) {
                         System.out.println("Writing flush times...");
-                        fos = new FileOutputStream(new File("flushtimes.bin"));
-                        dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                        for (int k = 0; k < numFlushes; k++) {
-                            dos.writeInt(k);
-                            dos.writeInt(flushTimes[k]);
-                        }
-                        dos.flush();
-                        dos.close();
+                        writeLatencies("flushtimes.bin", numFlushes, flushTimes);
                     }
 
                     // total times
                     System.out.println("Total times...");
-                    fos = new FileOutputStream(new File("totaltimes.bin"));
-                    dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                    for (int k = 0; k < count; k++) {
-                        dos.writeInt(k);
-                        dos.writeInt(totalTimes[k]);
-                    }
-                    dos.flush();
-                    dos.close();
+                    writeLatencies("totaltimes.bin", count, totalTimes);
                 }
                 catch (IOException e) {
                     e.printStackTrace();
@@ -197,46 +272,52 @@ final public class PacketLogger {
         }
     }
 
-    final private void read(final int count) {
-        System.out.println("Reading..."); 
+    final private void readUsingMemoryMappedReader(final int count, final boolean usePacketBufferReceiver) throws IOException {
+        final PacketProcessor processor = new PacketProcessor();
+        long ts = System.nanoTime();
+        final PktRecoveryLog.MemoryMappedReader reader = usePacketBufferReceiver ? _log.createMemoryMappedReader(new PacketBufferReceiver(processor)) : _log.createMemoryMappedReader(new PacketReceiver(processor));
         try {
-            long ts = System.nanoTime();
-            final PktRecoveryLog.Reader reader = _log.createReader();
             System.out.println("Created reader in " + (((System.nanoTime() - ts)) / 1000l) + " us");
+            processor.start();
+            while (processor.count() < count) {
+                reader.read();
+            }
+            processor.done();
+        }
+        finally {
+            reader.close(); 
+        }
+    }
 
-            int i = 0;
-            int di = 0;
-            final long start = System.nanoTime();
-            long istart = start;
-            boolean warmUpCompleted = false;
-            int postWarmUpCount = 0;
-            long postWarmUpStart = 0;
+    final private void readUsingRafReader(final int count) throws IOException {
+        long ts = System.nanoTime();
+        final PktRecoveryLog.Reader reader = _log.createReader();
+        try {
+            System.out.println("Created reader in " + (((System.nanoTime() - ts)) / 1000l) + " us");
+            final PacketProcessor processor = new PacketProcessor();
+            processor.start();
             PktPacket packet;
             for (int j = 0; j < count ; j++) {
                 if ((packet = reader.next()) != null) {
-                    packet.dispose();
-                    di++;
-                    i++;
-                    if (warmUpCompleted) {
-                        postWarmUpCount++;
-                    }
-                    final long current = System.nanoTime();
-                    if (!warmUpCompleted && current - start > 5000000000L) { // 5 second warmup
-                        System.out.println("Warm up complete.");
-                        postWarmUpStart = current;
-                        warmUpCompleted = true;
-                    }
-                    if (current - istart > 1000000000L) { // every 1 second
-                        final int effectiveRate = (int)((di * 1000000000L) / (current - istart));
-                        System.out.println("Read=" + i + " Rate=" + effectiveRate);
-                        istart = current;
-                        di = 0;
-                    }
+                    processor.handlePacket(packet);
                 }
             }
-            final long current = System.nanoTime();
-            final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
-            System.out.println("Done (Read=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
+            processor.done();
+        }
+        finally {
+            reader.close(); 
+        }
+    }
+
+    final private void read(final int count, final boolean readUsingMappedMemory, final boolean usePacketBufferReceiver) {
+        System.out.println("Reading (memoryMapped=" + readUsingMappedMemory + ", count=" + count + ")..."); 
+        try {
+            if (readUsingMappedMemory) {
+                readUsingMemoryMappedReader(count, usePacketBufferReceiver);
+            }
+            else {
+                readUsingRafReader(count);
+            }
         }
         catch (Exception e) {
             System.out.println("Failure [" + e.toString() + "]...");
@@ -252,6 +333,8 @@ final public class PacketLogger {
                            final boolean tail,
                            final boolean activateODSSubheader,
                            final int flushAfter,
+                           final boolean readUsingMappedMemory,
+                           final boolean usePacketBufferReceiver,
                            final boolean recordWriteTimes) {
         // dump run parameters
         if (tail) {
@@ -267,6 +350,8 @@ final public class PacketLogger {
         System.out.println("*** ...tail=" + tail);
         System.out.println("*** ...activateODSSubheader=" + activateODSSubheader);
         System.out.println("*** ...flushAfter=" + flushAfter + " (0=disabled)");
+        System.out.println("*** ...readUsingMappedMemory=" + readUsingMappedMemory);
+        System.out.println("*** ...usePacketBufferReceiver=" + usePacketBufferReceiver);
         System.out.println("*** ...recordWriteTimes=" + recordWriteTimes);
         System.out.println("");
 
@@ -292,7 +377,7 @@ final public class PacketLogger {
                 new Thread() {
                     @Override
                     final public void run() {
-                        read(count);
+                        read(count, readUsingMappedMemory, usePacketBufferReceiver);
                     }
                 }.start();
             }
@@ -318,7 +403,7 @@ final public class PacketLogger {
                 System.out.println("Opened log in " + (((System.nanoTime() - ts)) / 1000l) + " us");
 
                 // read
-                read(count); 
+                read(count, readUsingMappedMemory, usePacketBufferReceiver);
             }
         }
         finally {
@@ -332,8 +417,12 @@ final public class PacketLogger {
         System.err.println("    Specifies the preallocated length (in gigabytes) of the log (default=1)");
         System.err.println("  [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
         System.err.println("    Specifies whether to zero out the preallocated length of the log (default=false)");
-        System.err.println("  [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped region of the log");
-        System.err.println("    Specifies whether to use a memory mapped region of the log to perform flush operations (default=false)");
+        System.err.println("  [{-e, --readUsingMappedMemory} whether to read using a memory mapped IO");
+        System.err.println("    Specifies whether to use memory mapped IO to perform read operations (default=false)");
+        System.err.println("  [{-g, --usePacketBufferReceiver} whether to use a packet buffer receiver to receive packets on read (default is packet receiver)");
+        System.err.println("    Specifies whether to use a packet buffer receiver to receive read packets (default=false)");
+        System.err.println("  [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped IO");
+        System.err.println("    Specifies whether to use a memory mapped IO to perform flush operations (default=false)");
         System.err.println("  [{-d, --flushDirectFromPacket} whether to flush directly from packet or not");
         System.err.println("    Specifies whether to flush directly from packet to the file (default=false)");
         System.err.println("  [{-a, --writeBufferSize} specifies the log auto flush size]");
@@ -367,6 +456,8 @@ final public class PacketLogger {
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");
         final CmdLineParser.Option flushUsingMappedMemoryOption = parser.addBooleanOption('m', "flushUsingMappedMemory");
+        final CmdLineParser.Option readUsingMappedMemoryOption = parser.addBooleanOption('e', "readUsingMappedMemory");
+        final CmdLineParser.Option usePacketBufferReceiverOption = parser.addBooleanOption('g', "usePacketBufferReceiver");
         final CmdLineParser.Option flushDirectFromPacketOption = parser.addBooleanOption('d', "flushDirectFromPacket");
         final CmdLineParser.Option readBufferSizeOption = parser.addIntegerOption('b', "readBufferSize");
         final CmdLineParser.Option writeBufferSizeOption = parser.addIntegerOption('a', "writeBufferSize");
@@ -398,6 +489,8 @@ final public class PacketLogger {
                                                                                                          (Boolean)parser.getOptionValue(tailOption, false),
                                                                                                          (Boolean)parser.getOptionValue(activateODSSubheaderOption, false),
                                                                                                          (Integer)parser.getOptionValue(flushAfterOption, 0),
+                                                                                                         (Boolean)parser.getOptionValue(readUsingMappedMemoryOption, false),
+                                                                                                         (Boolean)parser.getOptionValue(usePacketBufferReceiverOption, false),
                                                                                                          (Boolean)parser.getOptionValue(recordWriteTimesOption, false));
             }
             else {
