@@ -25,13 +25,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import java.util.concurrent.ThreadFactory;
 
-import com.lmax.disruptor.BatchEventProcessor;
 import com.lmax.disruptor.EventFactory;
 import com.lmax.disruptor.EventHandler;
-import com.lmax.disruptor.MultiThreadedLowContentionClaimStrategy;
 import com.lmax.disruptor.RingBuffer;
-import com.lmax.disruptor.SequenceBarrier;
+import com.lmax.disruptor.dsl.Disruptor;
+import com.lmax.disruptor.dsl.ProducerType;
 
 import com.neeve.config.Config;
 import com.neeve.event.Event;
@@ -41,6 +41,7 @@ import com.neeve.sma.MessageChannel;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.SmaException;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlDisruptor;
 import com.neeve.util.UtlGovernor;
 import com.neeve.util.UtlProps;
 import com.neeve.util.UtlThread;
@@ -51,85 +52,96 @@ import com.neeve.util.UtlTime;
  */
 @AnnotatedCommand.Command(keywords = "Sender", description = "A sender to benchmark SMA Performance")
 final public class Sender extends Common implements IEventHandler {
-    final private class CarrierEvent {
-        MessageChannel channel;
-        MessageView message;
-
-        CarrierEvent() {
-        }
-
-        final void reset() {
-            channel = null;
-            message = null;
-        }
-    };
-
-    final private class CarrierEventProcessor implements EventHandler<CarrierEvent> {
-        final public void onEvent(final CarrierEvent event,
-                                  final long sequence,
-                                  final boolean endOfBatch) throws Exception {
-            try {
-                event.channel.sendMessage(event.message, 50);
-            }
-            catch (Throwable e) {
-                e.printStackTrace();
-            }
-            finally {
-                event.reset();
-            }
-        }
-    };
-
-    final private class SenderThread extends Thread {
-        final long affinity;
-
-        SenderThread(final String name, 
-                     final BatchEventProcessor<CarrierEvent> batchProcessor,
-                     final long affinity) {
-            super(batchProcessor);
-            this.affinity = affinity;
-            setDaemon(true);
-            setName(name);
-        }
-
-        @Override
-        final public void run() {
-            UtlThread.setCPUAffinityMask(affinity);
-            super.run();
-        }
-    }
-
     final private class DetachedSender {
+        final private class CarrierEvent {
+            MessageChannel channel;
+            MessageView message;
+
+            CarrierEvent() {
+            }
+
+            final void reset() {
+                channel = null;
+                message = null;
+            }
+        };
+
+        final private class CarrierEventFactory implements EventFactory<CarrierEvent> {
+            @Override
+            final public CarrierEvent newInstance() {
+                return new CarrierEvent();
+            }
+        }
+
+        final private class CarrierEventProcessor implements EventHandler<CarrierEvent> {
+            final public void onEvent(final CarrierEvent event,
+                                      final long sequence,
+                                      final boolean endOfBatch) throws Exception {
+                try {
+                    event.channel.sendMessage(event.message, 50);
+                }
+                catch (Throwable e) {
+                    e.printStackTrace();
+                }
+                finally {
+                    event.reset();
+                }
+            }
+        };
+
+        final private class SenderThread extends Thread {
+            final private long affinity;
+            final private Runnable r;
+
+            SenderThread(final String name, final Runnable r, final long affinity) {
+                this.affinity = affinity;
+                this.r = r;
+                setDaemon(true);
+                setName(name);
+            }
+
+            @Override
+            final public void run() {
+                UtlThread.setCPUAffinityMask(affinity);
+                r.run();
+            }
+        }
+
+        final private class SenderThreadFactory implements ThreadFactory {
+            @Override
+            final public Thread newThread(final Runnable r) {
+                return senderThread = new SenderThread("sender-" + id, r, UtlThread.parseAffinityMask(Config.getValue("affinity." + id, "0")));
+            }
+        }
+
+        final private int id;
+        final private Disruptor<CarrierEvent> disruptor;
         final private RingBuffer<CarrierEvent> ringBuffer;
-        final private SenderThread senderThread;
         final private MessageChannel channel;
         final private Message message;
+        private SenderThread senderThread;
 
         DetachedSender(final int id, final MessageChannel channel, final byte[][] messageDataArrays) {
+            // store id
+            this.id = id;
+
             // create the disruptor
-            ringBuffer = new RingBuffer<CarrierEvent>(new EventFactory<CarrierEvent>() {
-                @Override
-                final public CarrierEvent newInstance() {
-                    return new CarrierEvent();
-                }
-            }, new MultiThreadedLowContentionClaimStrategy(64), Config.getWaitStrategy("Blocking", true));
-            final BatchEventProcessor batchProcessor = new BatchEventProcessor<CarrierEvent>(ringBuffer, 
-                                                                                             ringBuffer.newBarrier(), 
-                                                                                             new CarrierEventProcessor());
-            ringBuffer.setGatingSequences(batchProcessor.getSequence());
-            (senderThread = new SenderThread("sender-" + id, 
-                                             batchProcessor,
-                                             UtlThread.parseAffinityMask(Config.getValue("affinity." + id, "0")))).start();
-            try {
-                Thread.sleep(100);
-            }
-            catch (InterruptedException e) {}
+            this.disruptor = UtlDisruptor.createSingleConsumerDisruptor(new CarrierEventFactory(), 
+                                                                        64, 
+                                                                        new SenderThreadFactory(), 
+                                                                        ProducerType.SINGLE, 
+                                                                        UtlDisruptor.getWaitStrategy("Blocking", true),
+                                                                        new CarrierEventProcessor());
+            this.ringBuffer = this.disruptor.getRingBuffer();
 
             // store the channel
             this.channel = channel;
 
             // create the message
             this.message = createMessage(messageDataArrays);
+
+            // start the disruptor
+            this.disruptor.start();
         }
 
         final void sendMessage() {
@@ -207,7 +219,7 @@ final public class Sender extends Common implements IEventHandler {
         connect(false);
 
         // set affinity
-        UtlThread.parseAffinityMask(Config.getValue("affinity.0", "0"));
+        UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(Config.getValue("affinity.0", "0")));
 
         // create the set of data arrays to be used in constructing messages
         final byte[][] messageDataArrays = prepareMessageDataArrays(size);
