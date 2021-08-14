@@ -94,9 +94,6 @@ public class Driver extends AnnotatedCommand {
         else if (providerStr.equalsIgnoreCase("rumi.protobuf.random")) {
             provider = new com.neeve.perf.serialization.rumi.protobuf.random.CarBenchmark();
         }
-        else if (providerStr.equalsIgnoreCase("rumi.json")) {
-            provider = new com.neeve.perf.serialization.rumi.json.CarBenchmark();
-        }
         else if (providerStr.equalsIgnoreCase("avro")) {
             provider = new com.neeve.perf.serialization.avro.CarBenchmark();
         }

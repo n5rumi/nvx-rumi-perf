@@ -26,9 +26,9 @@ import java.nio.ByteBuffer;
 import java.io.UnsupportedEncodingException;
 
 import com.neeve.io.IOBuffer;
+import com.neeve.lang.XStringDeserializer;
 import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.protobuf.*;
-import com.neeve.quark.QuarkStringDeserializer;
 
 public class CarBenchmark implements Provider {
     final private static class CarDeserializationCallback implements Car.Deserializer.Callback {
@@ -46,7 +46,7 @@ public class CarBenchmark implements Provider {
         @Override
         public void handleCode(Code val) { }
         @Override
-        public void handleVehicleCode(QuarkStringDeserializer val) {  val.getTo(tempBuffer, 0);}
+        public void handleVehicleCode(XStringDeserializer val) {  val.getTo(tempBuffer, 0);}
         @Override
         public void handleSomeNumbers(int val) { }
         @Override
@@ -58,9 +58,9 @@ public class CarBenchmark implements Provider {
         @Override
         public void handleFuelFigure(FuelFigure.Deserializer val) { val.run(fuelFigureDeserializationCallback);}
         @Override
-        public void handleManufacturer(QuarkStringDeserializer val) { val.getTo(tempBuffer, 0);}
+        public void handleManufacturer(XStringDeserializer val) { val.getTo(tempBuffer, 0);}
         @Override
-        public void handleModel(QuarkStringDeserializer val) { val.getTo(tempBuffer, 0);}
+        public void handleModel(XStringDeserializer val) { val.getTo(tempBuffer, 0);}
     }
 
     final private static class EngineDeserializationCallback implements Engine.Deserializer.Callback {
@@ -73,11 +73,11 @@ public class CarBenchmark implements Provider {
         @Override
         public void handleMaxRpm(short val) { } // Max RPM is supposed to be a constant and so processing it here with Rumi Protobuf would do more work than other encoding types (since Rumi Protobuf does not support constants)
         @Override
-        public void handleManufacturerCode(QuarkStringDeserializer val) {
+        public void handleManufacturerCode(XStringDeserializer val) {
             val.getTo(tempBuffer, 0);
         }
         @Override
-        public void handleFuel(QuarkStringDeserializer val) { } // Fuel is supposed to be a constant and so processing it here with Rumi Protobuf would do more work than other encoding types (since Rumi Protobuf does not support constants)
+        public void handleFuel(XStringDeserializer val) { } // Fuel is supposed to be a constant and so processing it here with Rumi Protobuf would do more work than other encoding types (since Rumi Protobuf does not support constants)
     }
 
     final private static class FuelFigureDeserializationCallback implements FuelFigure.Deserializer.Callback {

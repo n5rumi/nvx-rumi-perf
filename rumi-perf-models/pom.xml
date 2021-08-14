@@ -32,7 +32,7 @@
 
     <build>
         <plugins>
-            <!-- Rumi Quark, Protobuf, Json code generation -->
+            <!-- Rumi Quark, Protobuf code generation -->
             <plugin>
                 <groupId>com.neeve</groupId>
                 <artifactId>nvx-rumi-adm-maven-plugin</artifactId>
@@ -60,18 +60,6 @@
                             <modelFile>${basedir}/src/main/resources/rumi/model.xml</modelFile>
                             <namespace>com.neeve.perf.serialization.rumi.protobuf</namespace>
                             <encodingType>Protobuf</encodingType>
-                        </configuration>
-                    </execution>
-                    <execution>
-                        <id>Json Messages</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>generate</goal>
-                        </goals>
-                        <configuration>
-                            <modelFile>${basedir}/src/main/resources/rumi/model.xml</modelFile>
-                            <namespace>com.neeve.perf.serialization.rumi.json</namespace>
-                            <encodingType>Json</encodingType>
                         </configuration>
                     </execution>
                 </executions>

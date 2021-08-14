@@ -60,6 +60,7 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
         System.setProperty("msg.latency.stats", "true");
         System.setProperty("nv.link.network.stampiots", "true");
         System.setProperty("nv.discovery.descriptor", "local://discovery&initWaitTime=0&maxEntityAge=5000");
+        System.setProperty("nv.time.usenative", "true");
         try {
             final MessageBusDescriptor busDescriptor = MessageBusDescriptor.create("nvx-perf-sma");
             final MessageChannelDescriptor channelDescriptor = MessageChannelDescriptor.create("default", busDescriptor);

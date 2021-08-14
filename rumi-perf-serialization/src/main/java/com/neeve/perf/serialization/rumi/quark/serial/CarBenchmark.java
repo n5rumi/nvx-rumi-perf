@@ -27,9 +27,9 @@ import java.io.UnsupportedEncodingException;
 
 import com.neeve.io.IOBuffer;
 import com.neeve.lang.XIntSequence;
+import com.neeve.lang.XStringDeserializer;
 import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.quark.*;
-import com.neeve.quark.QuarkStringDeserializer;
 
 public class CarBenchmark implements Provider {
     final private static class CarDeserializationCallback implements Car.Deserializer.Callback {
@@ -40,7 +40,7 @@ public class CarBenchmark implements Provider {
         final private PerformanceFigureDeserializationCallback performanceFigureDeserializationCallback = new PerformanceFigureDeserializationCallback();
 
         @Override
-        public void handleBlock16(Car.Block16Deserializer val) {
+        public void handleBlock1(Car.Block1Deserializer val) {
             val.getSerialNumber();
             val.getModelYear();
             val.getAvailable();
@@ -68,16 +68,16 @@ public class CarBenchmark implements Provider {
         @Override
         public void handleFuelFigure(FuelFigure.Deserializer val) { val.run(fuelFigureDeserializationCallback);}
         @Override
-        public void handleManufacturer(QuarkStringDeserializer val) { val.getTo(tempBuffer, 0);}
+        public void handleManufacturer(XStringDeserializer val) { val.getTo(tempBuffer, 0);}
         @Override
-        public void handleModel(QuarkStringDeserializer val) { val.getTo(tempBuffer, 0);}
+        public void handleModel(XStringDeserializer val) { val.getTo(tempBuffer, 0);}
     }
 
     final private static class EngineDeserializationCallback implements Engine.Deserializer.Callback {
         final private byte[] tempBuffer = new byte[128];
 
         @Override
-        final public void handleBlock16(Engine.Block16Deserializer val) {
+        final public void handleBlock1(Engine.Block1Deserializer val) {
             val.getCapacity();
             val.getNumCylinders();
             // Max RPM is supposed to be a constant and so fetching it here with Quark would do more work than other encoding types (since Quark does not support constants)
@@ -90,7 +90,7 @@ public class CarBenchmark implements Provider {
         final private byte[] tempBuffer = new byte[128];
 
         @Override
-        final public void handleBlock16(FuelFigure.Block16Deserializer val) {
+        final public void handleBlock1(FuelFigure.Block1Deserializer val) {
             val.getSpeed();
             val.getMpg();
         }
@@ -106,7 +106,7 @@ public class CarBenchmark implements Provider {
     }
 
     final private static class AccelerationDeserializationCallback implements Acceleration.Deserializer.Callback {
-        public void handleBlock16(Acceleration.Block16Deserializer val) {
+        public void handleBlock1(Acceleration.Block1Deserializer val) {
             val.getMph();
             val.getSeconds();
         }
@@ -150,7 +150,7 @@ public class CarBenchmark implements Provider {
         Acceleration.Serializer accelerationSerializer;
 
         carSerializer.init(buffer)
-            .block16()
+            .block1()
             .code(Code.A)
             .modelYear((short)2005)
             .serialNumber(12345)
@@ -161,40 +161,40 @@ public class CarBenchmark implements Provider {
             .extras(EXTRAS);
 
         engineSerializer = carSerializer.engine();
-        engineSerializer.block16()
+        engineSerializer.block1()
             .capacity((short)4200)
             .numCylinders((byte)8)
             .manufacturerCode(ENG_MAN_CODE);
         engineSerializer.done();
 
         fuelFigureSerializer = carSerializer.fuelFigure();
-        fuelFigureSerializer.block16()
+        fuelFigureSerializer.block1()
             .speed((short)30)
             .mpg(35.9f);
         fuelFigureSerializer.done();
         fuelFigureSerializer = carSerializer.fuelFigure();
-        fuelFigureSerializer.block16()
+        fuelFigureSerializer.block1()
             .speed((short)55)
             .mpg(49.0f);
         fuelFigureSerializer.done();
-        fuelFigureSerializer.block16()
+        fuelFigureSerializer.block1()
             .speed((short)75)
             .mpg(40.0f);
         fuelFigureSerializer.done();
 
         performanceFigureSerializer = carSerializer.performanceFigure().octaneRating((byte)95);
         accelerationSerializer = performanceFigureSerializer.acceleration();
-        accelerationSerializer.block16()
+        accelerationSerializer.block1()
             .mph((short)30)
             .seconds(4.0f);
         accelerationSerializer.done();
         accelerationSerializer = performanceFigureSerializer.acceleration();
-        accelerationSerializer.block16()
+        accelerationSerializer.block1()
             .mph((short)60)
             .seconds(7.5f);
         accelerationSerializer.done();
         accelerationSerializer = performanceFigureSerializer.acceleration();
-        accelerationSerializer.block16()
+        accelerationSerializer.block1()
             .mph((short)100)
             .seconds(12.2f);
         accelerationSerializer.done();
@@ -202,17 +202,17 @@ public class CarBenchmark implements Provider {
 
         performanceFigureSerializer = carSerializer.performanceFigure().octaneRating((byte)99);
         accelerationSerializer = performanceFigureSerializer.acceleration();
-        accelerationSerializer.block16()
+        accelerationSerializer.block1()
             .mph((short)30)
             .seconds(3.8f);
         accelerationSerializer.done();
         accelerationSerializer = performanceFigureSerializer.acceleration();
-        accelerationSerializer.block16()
+        accelerationSerializer.block1()
             .mph((short)60)
             .seconds(7.1f);
         accelerationSerializer.done();
         accelerationSerializer = performanceFigureSerializer.acceleration();
-        accelerationSerializer.block16()
+        accelerationSerializer.block1()
             .mph((short)100)
             .seconds(11.8f);
         accelerationSerializer.done();
