@@ -32,7 +32,7 @@ import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.quark.*;
 
 public class CarBenchmark implements Provider {
-    final private static class CarDeserializationCallback implements Car.Deserializer.Callback {
+    final public static class CarDeserializationCallback implements Car.Deserializer.Callback {
         final private byte[] tempBuffer = new byte[128];
         final private int[] tempIntBuffer = new int[128];
         final private EngineDeserializationCallback engineDeserializationCallback = new EngineDeserializationCallback();

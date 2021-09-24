@@ -31,23 +31,77 @@ import java.io.IOException;
 import java.util.Properties;
 
 import com.neeve.io.IOBuffer;
-import com.neeve.ods.StoreCommitEntry;
-import com.neeve.ods.StoreObjectFactoryRegistry;
 import com.neeve.perf.serialization.rumi.quark.Car;
 import com.neeve.perf.serialization.rumi.quark.serial.CarBenchmark;
 import com.neeve.rog.IRogMessage;
-import com.neeve.rog.log.RogLog;
+import com.neeve.rog.IRogMessageLogger;
+import com.neeve.rog.log.RogMessageLog;
 import com.neeve.rog.log.RogLogReader;
+import com.neeve.sma.MessageViewFactoryRegistry;
 
 final public class MessageLogger {
-    final private RogLog _logger;
+    final private class MessageReceiver implements IRogMessageLogger.IMessageReceiver {
+        private CarBenchmark.CarDeserializationCallback cb;
+        private boolean prepareForRandomRead;
+        private boolean deserializeOnRead;
+        private int i;
+        private int di;
+        private long start;
+        private long istart;
+        private boolean warmUpCompleted;
+        private int postWarmUpCount;
+        private long postWarmUpStart;
+
+        MessageReceiver(final boolean prepareForRandomRead, final boolean deserializeOnRead) {
+            this.prepareForRandomRead = prepareForRandomRead;
+            this.deserializeOnRead = deserializeOnRead;
+            this.cb = new CarBenchmark.CarDeserializationCallback();
+            this.i = 0;
+            this.di = 0;
+            this.istart = start = System.nanoTime();
+            this.warmUpCompleted = false;
+            this.postWarmUpCount = 0;
+            this.postWarmUpStart = 0;
+        }
+
+        final void done() {
+            final long current = System.nanoTime();
+            final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
+            System.out.println("Done (Read=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
+        }
+
+        @Override
+        final public void handleMessage(final IRogMessage message) {
+            if (prepareForRandomRead) ((Car)message).pojo();
+            if (deserializeOnRead) ((Car)message).deserializer().run(cb);
+            di++;
+            i++;
+            if (warmUpCompleted) {
+                postWarmUpCount++;
+            }
+            final long current = System.nanoTime();
+            if (!warmUpCompleted && current - start > 5000000000L) { // 5 second warmup
+                System.out.println("Warm up complete.");
+                postWarmUpStart = current;
+                warmUpCompleted = true;
+            }
+            if (current - istart > 1000000000L) { // every 1 second
+                final int effectiveRate = (int)((di * 1000000000L) / (current - istart));
+                System.out.println("Read=" + i + " Rate=" + effectiveRate);
+                istart = current;
+                di = 0;
+            }
+        }
+    }
+
+    final private RogMessageLog _logger;
 
     MessageLogger(final Properties props) throws Exception {
-        _logger = RogLog.create("perf", props);
+        _logger = RogMessageLog.create("perf", props);
     }
 
     final private void registerFactories() throws Exception {
-        StoreObjectFactoryRegistry.getInstance().registerObjectFactory("com.neeve.perf.serialization.rumi.quark.CarFactory");
+        MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.serialization.rumi.quark.CarFactory");
     }
 
     final private IRogMessage createMessage() {
@@ -164,47 +218,12 @@ final public class MessageLogger {
         }
     }
 
-    final private void readUsingLogReader(final int count, final boolean lazyDeserialize) {
+    final private void read(final int count, final boolean prepareForRandomRead, final boolean deserializeOnRead) {
         System.out.println("Reading...");
         try {
-            long ts = System.nanoTime();
-            final RogLogReader reader = _logger.createReader();
-            reader.setLazyDeserialization(lazyDeserialize);
-            System.out.println("Created reader in " + (((System.nanoTime() - ts)) / 1000l) + " us");
-
-            int i = 0;
-            int di = 0;
-            final long start = System.nanoTime();
-            long istart = start;
-            boolean warmUpCompleted = false;
-            int postWarmUpCount = 0;
-            long postWarmUpStart = 0;
-            RogLog.Entry entry;
-            for (int j = 0; j < count; j++) {
-                if ((entry = reader.next()) != null) {
-                    entry.dispose();
-                    di++;
-                    i++;
-                    if (warmUpCompleted) {
-                        postWarmUpCount++;
-                    }
-                    final long current = System.nanoTime();
-                    if (!warmUpCompleted && current - start > 5000000000L) { // 5 second warmup
-                        System.out.println("Warm up complete.");
-                        postWarmUpStart = current;
-                        warmUpCompleted = true;
-                    }
-                    if (current - istart > 1000000000L) { // every 1 second
-                        final int effectiveRate = (int)((di * 1000000000L) / (current - istart));
-                        System.out.println("Read=" + i + " Rate=" + effectiveRate);
-                        istart = current;
-                        di = 0;
-                    }
-                }
-            }
-            final long current = System.nanoTime();
-            final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
-            System.out.println("Done (Read=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
+            final MessageReceiver receiver = new MessageReceiver(prepareForRandomRead, deserializeOnRead);
+            _logger.read(receiver);
+            receiver.done();
         }
         catch (Exception e) {
             System.out.println("Failure [" + e.toString() + "]...");
@@ -212,60 +231,12 @@ final public class MessageLogger {
         }
     }
 
-    final private void readUsingStoreReader(final int count) {
-        System.out.println("Reading...");
-        try {
-            long ts = System.nanoTime();
-            final RogLog.IterativeReader reader = _logger.iterativeReader(0);
-            System.out.println("Created reader in " + (((System.nanoTime() - ts)) / 1000l) + " us");
-
-            int i = 0;
-            int di = 0;
-            final long start = System.nanoTime();
-            long istart = start;
-            boolean warmUpCompleted = false;
-            int postWarmUpCount = 0;
-            long postWarmUpStart = 0;
-            StoreCommitEntry entry;
-            for (int j = 0; j < count; j++) {
-                if ((entry = reader.next()) != null) {
-                    entry.serializedObject.dispose();
-                    entry.fin();
-                    di++;
-                    i++;
-                    if (warmUpCompleted) {
-                        postWarmUpCount++;
-                    }
-                    final long current = System.nanoTime();
-                    if (!warmUpCompleted && current - start > 5000000000L) { // 5 second warmup
-                        System.out.println("Warm up complete.");
-                        postWarmUpStart = current;
-                        warmUpCompleted = true;
-                    }
-                    if (current - istart > 1000000000L) { // every 1 second
-                        final int effectiveRate = (int)((di * 1000000000L) / (current - istart));
-                        System.out.println("Read=" + i + " Rate=" + effectiveRate);
-                        istart = current;
-                        di = 0;
-                    }
-                }
-            }
-            final long current = System.nanoTime();
-            final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
-            System.out.println("Done (Read=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
-        }
-        catch (Exception e) {
-            System.out.println("Failure [" + e.toString() + "]...");
-            e.printStackTrace();
-        }
-    }
-
-    final private void run(final int count,
+    final private void run(final int count, 
                            final int rate,
-                           final boolean lazyDeserialize,
-                           final int numPerCommit,
+                           final int numPerCommit, 
                            final boolean syncOnCommit,
-                           final boolean useStoreReader,
+                           final boolean prepareForRandomRead,
+                           final boolean deserializeOnRead,
                            final boolean recordWriteTimes) throws Exception {
         try {
             // calculate nanoTime overhead
@@ -299,12 +270,7 @@ final public class MessageLogger {
             System.out.println("");
 
             // read
-            if (useStoreReader) {
-                readUsingStoreReader(count);
-            }
-            else {
-                readUsingLogReader(count, lazyDeserialize);
-            }
+            read(count, prepareForRandomRead, deserializeOnRead);
         }
         catch (Exception e) {
             e.printStackTrace();
@@ -356,10 +322,10 @@ final public class MessageLogger {
         System.err.println("                      Rate at which to persist messages (default=-1 (unlimited))");
         System.err.println("                    [{-q, --wtime} record write times");
         System.err.println("                      Records how long it takes to write each message to the log (default=false)");
-        System.err.println("                    [{-j, --lazyDeserialize} do not invoke getObject() on read]");
-        System.err.println("                      A value of false will cause Entry.getObject() to be invoked on read. A value of true will not (default=false)");
-        System.err.println("                    [{-u, --useStoreReader} use an store reader to read the log file]");
-        System.err.println("                      A value of true will cause an store reader to be used to read the log. Otherwise, a log reader is used. (default=false)");
+        System.err.println("                    [{-e, --prepareForRandomRead} prepares the received message for random access on read");
+        System.err.println("                      Invokes pojo() on message read to prepare it for random read (default=false)");
+        System.err.println("                    [{-g, --deserializeOnRead} deserialize the contents of a read message");
+        System.err.println("                      Deserializes the contents of a read message to local variables in the receiver code (default=false)");
         System.err.println("                    [{-h, --help} print this help string]");
     }
 
@@ -384,59 +350,58 @@ final public class MessageLogger {
         final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
         final CmdLineParser.Option recordWriteTimesOption = parser.addBooleanOption('q', "wtime");
-        final CmdLineParser.Option lazyDeserializeOption = parser.addBooleanOption('j', "lazyDeserialize");
-        final CmdLineParser.Option useStoreReaderOption = parser.addBooleanOption('u', "useStoreReader");
+        final CmdLineParser.Option prepareForRandomReadOption = parser.addBooleanOption('e', "prepareForRandomRead");
+        final CmdLineParser.Option deserializeOnReadOption = parser.addBooleanOption('g', "deserializeOnRead");
         final CmdLineParser.Option helpOption = parser.addBooleanOption('h', "help");
         try {
             parser.parse(args);
             if (!((Boolean)parser.getOptionValue(helpOption, false))) {
                 final Properties props = new Properties();
-                props.setProperty(RogLog.PROP_DETACHED, ((Boolean)parser.getOptionValue(detachedOption, false)) ? "true" : "false");
-                props.setProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(queueDepthOption, 1024)));
-                props.setProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY, (String)parser.getOptionValue(publisherClaimStrategyOption, "SingleThreaded"));
-                props.setProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
-                props.setProperty(RogLog.PROP_DETACHED_MESSAGE_SERIALIZATION, ((Boolean)parser.getOptionValue(detachedMessageSerializationOption, false)) ? "false" : "true");
-                props.setProperty(RogLog.PROP_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(flushOnCommitOption, false)) ? "true" : "false");
-                props.setProperty(RogLog.PROP_LOG_MODE, (String)parser.getOptionValue(logModeOption, "rw"));
-                props.setProperty(RogLog.PROP_INITIAL_LOG_LENGTH, String.valueOf(parser.getOptionValue(initialLogLengthOption, 1)));
-                props.setProperty(RogLog.PROP_ZERO_OUT_INITIAL, ((Boolean)parser.getOptionValue(zeroOutInitialOption, false)) ? "true" : "false");
-                props.setProperty(RogLog.PROP_PAGE_SIZE, String.valueOf(parser.getOptionValue(pageSizeOption, 4096)));
-                props.setProperty(RogLog.PROP_READ_BUFFER_SIZE, String.valueOf(parser.getOptionValue(readBufferSizeOption, 8192)));
-                props.setProperty(RogLog.PROP_WRITE_BUFFER_SIZE, String.valueOf(parser.getOptionValue(writeBufferSizeOption, 8192)));
-                props.setProperty(RogLog.PROP_FLUSH_USING_MAPPED_MEMORY, ((Boolean)parser.getOptionValue(flushUsingMappedMemoryOption, false)) ? "true" : "false");
-                props.setProperty(RogLog.PROP_IS_PURE_MESSAGE_LOGGER, "true");
+//                props.setProperty(RogLog.PROP_DETACHED, ((Boolean)parser.getOptionValue(detachedOption, false)) ? "true" : "false");
+//                props.setProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(queueDepthOption, 1024)));
+//                props.setProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY, (String)parser.getOptionValue(publisherClaimStrategyOption, "SingleThreaded"));
+//                props.setProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
+//                props.setProperty(RogLog.PROP_DETACHED_MESSAGE_SERIALIZATION, ((Boolean)parser.getOptionValue(detachedMessageSerializationOption, false)) ? "false" : "true");
+                props.setProperty(RogMessageLog.PROP_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(flushOnCommitOption, false)) ? "true" : "false");
+                props.setProperty(RogMessageLog.PROP_LOG_MODE, (String)parser.getOptionValue(logModeOption, "rw"));
+                props.setProperty(RogMessageLog.PROP_INITIAL_LOG_LENGTH, String.valueOf(parser.getOptionValue(initialLogLengthOption, 1)));
+                props.setProperty(RogMessageLog.PROP_ZERO_OUT_INITIAL, ((Boolean)parser.getOptionValue(zeroOutInitialOption, false)) ? "true" : "false");
+                props.setProperty(RogMessageLog.PROP_PAGE_SIZE, String.valueOf(parser.getOptionValue(pageSizeOption, 4096)));
+                props.setProperty(RogMessageLog.PROP_READ_BUFFER_SIZE, String.valueOf(parser.getOptionValue(readBufferSizeOption, 8192)));
+                props.setProperty(RogMessageLog.PROP_WRITE_BUFFER_SIZE, String.valueOf(parser.getOptionValue(writeBufferSizeOption, 8192)));
+                props.setProperty(RogMessageLog.PROP_FLUSH_USING_MAPPED_MEMORY, ((Boolean)parser.getOptionValue(flushUsingMappedMemoryOption, false)) ? "true" : "false");
 
                 System.out.println("");
                 System.out.println("***** Parameters");
-                System.out.println("***** ...detached=" + props.getProperty(RogLog.PROP_DETACHED));
-                System.out.println("***** ......queueDepth=" + props.getProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH));
-                System.out.println("***** ......publisherClaimStrategy=" + props.getProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY));
-                System.out.println("***** ......writerWaitStrategy=" + props.getProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY));
-                System.out.println("***** ......detachedMessageSerialization=" + props.getProperty(RogLog.PROP_DETACHED_MESSAGE_SERIALIZATION));
-                System.out.println("***** ...flushOnCommit=" + props.getProperty(RogLog.PROP_FLUSH_ON_COMMIT));
-                System.out.println("***** ...logMode=" + props.getProperty(RogLog.PROP_LOG_MODE));
-                System.out.println("***** ...initialLogLength=" + props.getProperty(RogLog.PROP_INITIAL_LOG_LENGTH));
-                System.out.println("***** ...zeroOutInitial=" + props.getProperty(RogLog.PROP_ZERO_OUT_INITIAL));
-                System.out.println("***** ...pageSize=" + props.getProperty(RogLog.PROP_PAGE_SIZE));
-                System.out.println("***** ...readBufferSize=" + props.getProperty(RogLog.PROP_READ_BUFFER_SIZE));
-                System.out.println("***** ...writeBufferSize=" + props.getProperty(RogLog.PROP_WRITE_BUFFER_SIZE));
-                System.out.println("***** ...flushUsingMappedMemory=" + props.getProperty(RogLog.PROP_FLUSH_USING_MAPPED_MEMORY));
-                final int count = (Integer)parser.getOptionValue(countOption, 10000000);
-                System.out.println("***** ...count=" + count);
-                final int rate = (Integer)parser.getOptionValue(rateOption, -1);
-                System.out.println("***** ...rate=" + rate);
-                final boolean lazyDeserialize = ((Boolean)parser.getOptionValue(lazyDeserializeOption, false));
-                System.out.println("***** ...lazyDeserialize=" + lazyDeserialize);
-                final boolean useStoreReader = ((Boolean)parser.getOptionValue(useStoreReaderOption, false));
-                System.out.println("***** ...useStoreReader=" + useStoreReader);
+//                System.out.println("***** ...detached=" + props.getProperty(RogMessageLog.PROP_DETACHED));
+//                System.out.println("***** ......queueDepth=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_DEPTH));
+//                System.out.println("***** ......publisherClaimStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY));
+//                System.out.println("***** ......writerWaitStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY));
+//                System.out.println("***** ......detachedMessageSerialization=" + props.getProperty(RogMessageLog.PROP_DETACHED_MESSAGE_SERIALIZATION));
+                System.out.println("***** ...logMode=" + props.getProperty(RogMessageLog.PROP_LOG_MODE));
+                System.out.println("***** ...initialLogLength=" + props.getProperty(RogMessageLog.PROP_INITIAL_LOG_LENGTH));
+                System.out.println("***** ...zeroOutInitial=" + props.getProperty(RogMessageLog.PROP_ZERO_OUT_INITIAL));
+                System.out.println("***** ...pageSize=" + props.getProperty(RogMessageLog.PROP_PAGE_SIZE));
+                System.out.println("***** ...readBufferSize=" + props.getProperty(RogMessageLog.PROP_READ_BUFFER_SIZE));
+                System.out.println("***** ...writeBufferSize=" + props.getProperty(RogMessageLog.PROP_WRITE_BUFFER_SIZE));
+                System.out.println("***** ...flushUsingMappedMemory=" + props.getProperty(RogMessageLog.PROP_FLUSH_USING_MAPPED_MEMORY));
                 final int numPerCommit = (Integer)parser.getOptionValue(numPerCommitOption, 1);
                 System.out.println("***** ...numPerCommit=" + numPerCommit);
+                System.out.println("***** ...flushOnCommit=" + props.getProperty(RogMessageLog.PROP_FLUSH_ON_COMMIT));
                 final boolean syncOnCommit = ((Boolean)parser.getOptionValue(syncOnCommitOption, false));
                 System.out.println("***** ...syncOnCommit=" + syncOnCommit);
+                final int rate = (Integer)parser.getOptionValue(rateOption, -1);
+                System.out.println("***** ...rate=" + rate);
+                final int count = (Integer)parser.getOptionValue(countOption, 10000000);
+                System.out.println("***** ...count=" + count);
                 final boolean recordWriteTimes = ((Boolean)parser.getOptionValue(recordWriteTimesOption, false));
                 System.out.println("***** ...recordWriteTimes=" + recordWriteTimes);
+                final boolean prepareForRandomRead = ((Boolean)parser.getOptionValue(prepareForRandomReadOption, false));
+                System.out.println("***** ...prepareForRandomRead=" + prepareForRandomRead);
+                final boolean deserializeOnRead = ((Boolean)parser.getOptionValue(deserializeOnReadOption, false));
+                System.out.println("***** ...deserializeOnRead=" + deserializeOnRead);
                 System.out.println("");
-                new MessageLogger(props).run(count, rate, lazyDeserialize, numPerCommit, syncOnCommit, useStoreReader, recordWriteTimes);
+                new MessageLogger(props).run(count, rate, numPerCommit, syncOnCommit, prepareForRandomRead, deserializeOnRead, recordWriteTimes);
             }
             else {
                 printUsage();
