@@ -21,68 +21,80 @@
  */
 package com.neeve.perf.link.emx;
 
-import java.nio.ByteBuffer;
-
-import com.neeve.io.IOBuffer;
 import com.neeve.emx.EmxNwLnkConnector;
 import com.neeve.emx.EmxNwLnk;
-import com.neeve.stats.Stats.LatencyManager;
-import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
+import com.neeve.tools.interactive.commands.AnnotatedCommand;
 
 @AnnotatedCommand.Command(keywords = "BlockingPingPongSender", description = "A blocking sender to test ping pong performance using EMX links")
 public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&localifaddr=192.168.1.8&localport=12000&tcpnodelay=true")
-    String descriptor;
+    private String descriptor;
 
-    @Option(shortForm = 's', longForm = "serializedMessageSize", defaultValue = "256", required = true, description = "The size of serialized message")
-    int serializedMessageSize;
+    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to ping pong")
+    private int messageSize;
 
     @Option(shortForm = 'c', longForm = "count", defaultValue = "10000000", description = "The number of messages to send")
-    long count;
+    private int count;
+
+    @Option(shortForm = 'w', longForm = "warmUptime", defaultValue = "2", description = "The warm up time, in seconds")
+    private int warmupTime;
+
+    private int doPingPong(final EmxNwLnk link, final IOBuffer message) throws Exception {
+        final long ts = System.nanoTime();
+        link.write(message, 0, messageSize);
+        int bytesRead = 0;
+        do {
+            bytesRead += link.read();
+        }
+        while (bytesRead < messageSize);
+        return (int)((System.nanoTime() - ts) / 2);
+    }
 
     public void execute() throws Exception {
-        final LatencyManager latencyManager = new LatencyManager("pp", 1000000);
-        final StringBuilder sb = new StringBuilder();
+        // dump system props
         SystemProperties.dump();
-        final ByteBuffer[] writeBuffers = new ByteBuffer[] {ByteBuffer.allocateDirect(serializedMessageSize)};
-        final ByteBuffer readBuffer = ByteBuffer.allocateDirect(serializedMessageSize);
+
+        // establish connection
+        System.out.println("[BlockingPingPongSender] Establishing link...");
         final EmxNwLnkConnector connector = EmxNwLnkConnector.create(descriptor);
         final EmxNwLnk link = connector.connect();
-        link.setReadBuffer(IOBuffer.wrap(readBuffer));
+
+        // configure the established link
+        System.out.println("[BlockingPingPongSender] Configuring link (message size=" + messageSize + ")...");
+        final IOBuffer readBuffer = IOBuffer.create(messageSize);
+        link.setReadBuffer(readBuffer, 0);
         link.configureBlockingRead(true);
         link.configureBlockingWrite(true);
-        final long start = System.currentTimeMillis();
-        int numSent = 0;
-        int deltaNumSent = 0;
-        long deltaStart = start;
-        while (numSent < count) {
-            final long ts = System.nanoTime();
-            writeBuffers[0].clear(); 
-            link.write(writeBuffers, 1);
-            readBuffer.clear();
-            do {
-                link.read();
-            }
-            while (readBuffer.position() < serializedMessageSize);
-            final long latency = System.nanoTime() - ts;
-            latencyManager.add(latency);
-            numSent++; 
-            deltaNumSent++;
-            final long now = System.currentTimeMillis();
-            if (now - deltaStart >= 1000l) {
-                final long deltaRate = (deltaNumSent * 1000l) / (now - deltaStart);
-                final long overallRate = (numSent * 1000l) / (now - start);
-                System.out.println("RATE [" + deltaRate + "," + overallRate + "]");
-                latencyManager.compute();
-                sb.setLength(0);
-                latencyManager.get(sb);
-                System.out.print(sb.toString());
-                deltaStart = now;
-                deltaNumSent = 0;
-            }
+
+        // create the message
+        final IOBuffer message = IOBuffer.create(messageSize);
+
+        // warm up
+        System.out.println("[BlockingPingPongSender] Warming up (" + warmupTime + " seconds)...");
+        final long warmupStart = System.currentTimeMillis();
+        while ((System.currentTimeMillis() - warmupStart) < (warmupTime * 1000l)) {
+            doPingPong(link, message);
         }
+
+        // run test
+        System.out.println("[BlockingPingPongSender] Running test (count=" + count + ")...");
+        final LatencyRecorder latencyRecorder = new LatencyRecorder(count);
+        int numSent = 0;
+        while (numSent < count) {
+            latencyRecorder.record(doPingPong(link, message));
+            numSent++; 
+        }
+        System.out.println("[BlockingPingPongSender] Test complete.");
+
+        // close link
         link.close();
+
+        // write stats
+        System.out.println("[BlockingPingPongSender] Writing stats...");
+        latencyRecorder.write("bpp");
+        System.out.println("[BlockingPingPongSender] Done (Use rumi-reporter to analyse results)");
     }
 
     public static void main(String args[]) throws Exception {
@@ -91,7 +103,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
             sender.run(args);
         }
         catch (Exception e) {
-            System.out.println("Received exception during benchmark run - " + e);
+            System.out.println("[BlockingPingPongSender] Received exception during benchmark run - " + e);
         }
     }
 }
