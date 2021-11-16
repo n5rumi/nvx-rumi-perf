@@ -1,0 +1,114 @@
+/**
+ * Copyright 2016 Neeve Research, LLC
+ *
+ * This product includes software developed at Neeve Research, LLC
+ * (http://www.neeveresearch.com/) as well as software licenced to
+ * Neeve Research, LLC under one or more contributor license agreements.
+ * See the NOTICE file distributed with this work for additional information
+ * regarding copyright ownership.
+ *
+ * Neeve Research licenses this file to you under the Apache License,
+ * Version 2.0 (the "License"); you may not use this file except in compliance
+ * with the License.  You may obtain a copy of the License at:
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.neeve.perf.link.emx;
+
+import com.neeve.emx.EmxFactory;
+import com.neeve.emx.IEmxNwLnkClientEndpoint;
+import com.neeve.emx.IEmxNwLnkPeerEndpoint;
+import com.neeve.io.IOBuffer;
+import com.neeve.perf.common.SystemProperties;
+import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlTime;
+
+@AnnotatedCommand.Command(keywords = "RdmaStreamingSender", description = "A blocking sender to test streaming Rdma sends")
+public class RdmaStreamingSender extends AnnotatedCommand {
+    @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. rdma://192.168.1.7:12000")
+    private String descriptor;
+
+    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to stream")
+    private int messageSize;
+
+    @Option(shortForm = 't', longForm = "testCount", defaultValue = "1000000", description = "The test count (post warmup)")
+    private int testCount;
+
+    @Option(shortForm = 'w', longForm = "warmUpCount", defaultValue = "100000", description = "The warm up count")
+    private int warmupCount;
+
+    @Override
+    final public void execute() throws Exception {
+        // dump system props
+        SystemProperties.dump();
+
+        // establish connection
+        System.out.println("[RdmaStreamingSender] Establishing link...");
+        final IEmxNwLnkClientEndpoint cep = EmxFactory.getInstance().createNwLnkClientEndpoint(EmxFactory.EmxImpl.UCX, descriptor, null);
+        final IEmxNwLnkPeerEndpoint pep = cep.connect();
+
+        // create the message write buffer
+        System.out.println("[RdmaStreamingSender] Creating write buffer...");
+        final IOBuffer writeBuffer = IOBuffer.create(messageSize);
+
+        // allocate the latency recordeer
+        System.out.println("[RdmaStreamingSender] Creating latency recorder...");
+        LatencyRecorder latencyRecorder = new LatencyRecorder(testCount);
+
+        // calculate nanoTime overhead
+        System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
+        long nanoTimeOverhead = 0l;
+        long start = UtlTime.now();
+        for (int i = 0; i < 100000000l; i++) {
+            UtlTime.now();
+        }
+        nanoTimeOverhead = (UtlTime.now() - start) / 100000000l;
+        System.out.println("..." + nanoTimeOverhead + "ns");
+
+        // warm up
+        System.out.println("[RdmaStreamingSender] Warming up (" + warmupCount + " messages)...");
+        for (int i = 0 ; i < warmupCount ; i++) {
+            pep.write(writeBuffer, 0, writeBuffer.getLength());
+        }
+
+        // run test
+        System.out.println("[RdmaStreamingSender] Running test (" + testCount + " messages)...");
+        start = UtlTime.now();
+        for (int i = 0 ; i < testCount ; i++) {
+            final long ts1 = UtlTime.now();
+            pep.write(writeBuffer, 0, writeBuffer.getLength());
+            final long ts2 = UtlTime.now();
+            latencyRecorder.record((int)(ts2-ts1-nanoTimeOverhead));
+        }
+        long end = UtlTime.now();
+        System.out.println("[RdmaStreamingSender] Test complete.");
+
+        // write latencies
+        System.out.println("[RdmaStreamingSender] Writing latencies.");
+        latencyRecorder.write("send");
+        System.out.println("[RdmaStreamingSender] Done.");
+
+        // stats
+        final long avgLatency = (end-start) / testCount;
+        System.out.println("[RdmaStreamingSender] Average message latency is " + avgLatency + " ns.");
+
+        // close link
+        pep.close();
+    }
+
+    public static void main(String args[]) throws Exception {
+        try {
+            RdmaStreamingSender sender = new RdmaStreamingSender();
+            sender.run(args);
+        }
+        catch (Exception e) {
+            System.out.println("[RdmaStreamingSender] Received exception during benchmark run - " + e);
+        }
+    }
+}
