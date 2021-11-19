@@ -179,7 +179,7 @@ final public class StoreLogger {
             boolean warmUpCompleted = false;
             int postWarmUpCount = 0;
             long postWarmUpStart = 0;
-            RogLog.Entry entry;
+            RogLogReader.Entry entry;
             for (int j = 0; j < count; j++) {
                 if ((entry = reader.next()) != null) {
                     entry.dispose();
