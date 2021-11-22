@@ -76,21 +76,30 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         for (int i = 0 ; i < warmupCount ; i++) {
             pep.write(writeBuffer, 0, writeBuffer.getLength());
         }
+        
+        
+        // setup latency recorder
+        int[] latencies = new int[testCount];
+        int latencyIndex=0;
 
         // run test
         System.out.println("[RdmaStreamingSender] Running test (" + testCount + " messages)...");
         start = UtlTime.now();
+        long ts1, ts2;
         for (int i = 0 ; i < testCount ; i++) {
-            final long ts1 = UtlTime.now();
+            ts1 = UtlTime.now();
             pep.write(writeBuffer, 0, writeBuffer.getLength());
-            final long ts2 = UtlTime.now();
-            latencyRecorder.record((int)(ts2-ts1-nanoTimeOverhead));
+            ts2 = UtlTime.now();
+            latencies[latencyIndex++]=((int)(ts2-ts1-nanoTimeOverhead));
         }
         long end = UtlTime.now();
         System.out.println("[RdmaStreamingSender] Test complete.");
 
         // write latencies
         System.out.println("[RdmaStreamingSender] Writing latencies.");
+        for ( int i : latencies ) {
+            latencyRecorder.record(latencies[i]);
+        }
         latencyRecorder.write("send");
         System.out.println("[RdmaStreamingSender] Done.");
 
