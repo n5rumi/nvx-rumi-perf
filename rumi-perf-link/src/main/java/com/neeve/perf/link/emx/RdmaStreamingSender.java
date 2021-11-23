@@ -78,7 +78,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         }
         
         // setup latency recorder
-        int[] latencies = new int[testCount];
+        final int[] latencies = new int[testCount];
         int latencyIdx = 0;
 
         // run test
@@ -96,7 +96,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
         // write latencies
         System.out.println("[RdmaStreamingSender] Writing latencies.");
-        for ( int i=0 ; i < testCount ; i++ ) {
+        for ( int i=0 ; i < testCount; i++ ) {
             latencyRecorder.record(latencies[i]);
         }
         latencyRecorder.write("send");
