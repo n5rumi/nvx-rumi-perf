@@ -21,6 +21,10 @@
  */
 package com.neeve.perf.link.emx;
 
+import java.text.DecimalFormat;
+
+
+
 import com.neeve.emx.EmxFactory;
 import com.neeve.emx.IEmxNwLnkClientEndpoint;
 import com.neeve.emx.IEmxNwLnkPeerEndpoint;
@@ -37,16 +41,19 @@ public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to stream")
     private int messageSize;
 
-    @Option(shortForm = 't', longForm = "testCount", defaultValue = "1000000", description = "The test count (post warmup)")
+    @Option(shortForm = 't', longForm = "testCount", defaultValue = "100000000", description = "The test count (post warmup)")
     private int testCount;
 
-    @Option(shortForm = 'w', longForm = "warmUpCount", defaultValue = "100000", description = "The warm up count")
+    @Option(shortForm = 'w', longForm = "warmUpCount", defaultValue = "1000000", description = "The warm up count")
     private int warmupCount;
 
     @Override
     final public void execute() throws Exception {
         // dump system props
         SystemProperties.dump();
+        DecimalFormat dfmt = new DecimalFormat("#,###");
+        System.out.println(getClass().getSimpleName() + " - warmup count:" + dfmt.format(warmupCount));
+        System.out.println(getClass().getSimpleName() + " - test count:" + dfmt.format(testCount));
 
         // establish connection
         System.out.println("[RdmaStreamingSender] Establishing link...");
