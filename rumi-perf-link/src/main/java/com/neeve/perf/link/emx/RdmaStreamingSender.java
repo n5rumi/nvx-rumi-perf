@@ -20,26 +20,17 @@
  * limitations under the License.
  */
 
-
-
-
-
 package com.neeve.perf.link.emx;
 
-
-
-
-
+import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.IntBuffer;
 import java.text.DecimalFormat;
 
-
-
-import com.neeve.emx.EEmxInvalidStateException;
-import com.neeve.emx.EEmxNwLnkOpFailedException;
 import com.neeve.emx.EmxFactory;
 import com.neeve.emx.IEmxNwLnkClientEndpoint;
 import com.neeve.emx.IEmxNwLnkPeerEndpoint;
@@ -48,13 +39,8 @@ import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.util.UtlTime;
 
-
-
-
-
 @AnnotatedCommand.Command(keywords = "RdmaStreamingSender", description = "A blocking sender to test streaming Rdma sends")
-public class RdmaStreamingSender extends AnnotatedCommand
-{
+public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. rdma://192.168.1.7:12000")
     private String descriptor;
 
@@ -68,8 +54,7 @@ public class RdmaStreamingSender extends AnnotatedCommand
     private int warmupCount;
 
     @Override
-    final public void execute() throws Exception
-    {
+    final public void execute() throws Exception {
         // dump system props
         SystemProperties.dump();
         DecimalFormat dfmt = new DecimalFormat("#,###");
@@ -87,15 +72,13 @@ public class RdmaStreamingSender extends AnnotatedCommand
 
         // allocate the latency recordeer
         System.out.println("[RdmaStreamingSender] Creating latency recorder...");
-        final int[] latencies = new int[testCount];
-        int latencyIdx = 0;
+        ByteBuffer latencies = ByteBuffer.allocate(Math.multiplyExact(testCount, 4));
 
         // calculate nanoTime overhead
         System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
         long nanoTimeOverhead = 0l;
         long start = UtlTime.now();
-        for (int i = 0; i < 100000000l; i++)
-        {
+        for (int i = 0; i < 100000000l; i++) {
             UtlTime.now();
         }
         nanoTimeOverhead = (UtlTime.now() - start) / 100000000l;
@@ -105,21 +88,18 @@ public class RdmaStreamingSender extends AnnotatedCommand
         long ts1, ts2;
         System.out.println("[RdmaStreamingSender] ========> Running test (" + testCount + " messages) <========");
         start = UtlTime.now();
-        latencyIdx = 0;
-        while (true)
-        {
+        for (int i = 0; i < testCount; i++) {
             ts1 = UtlTime.now();
             pep.write(writeBuffer, 0, writeBuffer.getLength());
             ts2 = UtlTime.now();
-            latencies[latencyIdx++] = ((int) (ts2 - ts1 - nanoTimeOverhead));
-            if (latencyIdx > testCount) break;
+            latencies.putInt((int)(ts2 - ts1 - nanoTimeOverhead));
         }
         long end = UtlTime.now();
         System.out.println("[RdmaStreamingSender] Test complete.");
 
         // write latencies
         System.out.println("[RdmaStreamingSender] ========> writing latency files <========");
-        write(latencies, testCount);
+        write(latencies);
         System.out.println("[RdmaStreamingSender] Done.");
 
         // stats
@@ -127,44 +107,23 @@ public class RdmaStreamingSender extends AnnotatedCommand
         System.out.println("[RdmaStreamingSender] Average message latency is " + avgLatency + " ns.");
     }
 
-
-
-
-
-    private final void write(int[] latencies_, int cnt) throws IOException
-    {
-        System.out.println("writing: " + cnt);
-        final FileOutputStream fos = new FileOutputStream(new File("latencies.bin"));
-        final DataOutputStream dos = new DataOutputStream(fos);
-        DecimalFormat dfmt = new DecimalFormat("#,###");
-        int step = cnt / 100;
-        for (int i = 0; i < cnt; i++)
-        {
-            dos.writeInt(i);
-            dos.writeInt(latencies_[i]);
-            //dos.flush();
-            if (i % step == 0)
-            {
-                System.out.println("writing: " + dfmt.format(i));
-            }
-        }
+    private final void write(ByteBuffer buffer_) throws IOException {
+        System.out.println("[RdmaStreamingSender] writing: " + buffer_.limit());
+        BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(new File("latency.bin")));
+        DataOutputStream dos = new DataOutputStream(bos);
+        dos.write(buffer_.array(), 0, buffer_.limit());
         dos.flush();
         dos.close();
+        bos.flush();
+        bos.close();
     }
 
-
-
-
-
-    public static void main(String args[]) throws Exception
-    {
-        try
-        {
+    public static void main(String args[]) throws Exception {
+        try {
             RdmaStreamingSender sender = new RdmaStreamingSender();
             sender.run(args);
         }
-        catch (Exception e)
-        {
+        catch (Exception e) {
             System.out.println("[RdmaStreamingSender] Received exception during benchmark run - " + e);
         }
     }
