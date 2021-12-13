@@ -72,7 +72,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
         // allocate the latency recordeer
         System.out.println("[RdmaStreamingSender] Creating latency recorder...");
-        ByteBuffer latencies = ByteBuffer.allocate(Math.multiplyExact(testCount, 4));
+        ByteBuffer latencies = ByteBuffer.allocateDirect(Math.multiplyExact(testCount, 4));
 
         // calculate nanoTime overhead
         System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
