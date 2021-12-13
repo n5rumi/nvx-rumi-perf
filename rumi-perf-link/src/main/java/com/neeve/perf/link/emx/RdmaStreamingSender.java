@@ -72,7 +72,8 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
         // allocate the latency recordeer
         System.out.println("[RdmaStreamingSender] Creating latency recorder...");
-        ByteBuffer latencies = ByteBuffer.allocateDirect(Math.multiplyExact(testCount, 4));
+        int[] latencies = new int[testCount];
+        int latencyIdx = 0;
 
         // calculate nanoTime overhead
         System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
@@ -92,7 +93,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
             ts1 = UtlTime.now();
             pep.write(writeBuffer, 0, writeBuffer.getLength());
             ts2 = UtlTime.now();
-            latencies.putInt((int)(ts2 - ts1 - nanoTimeOverhead));
+            latencies[latencyIdx++]=(int)(ts2 - ts1 - nanoTimeOverhead);
         }
         long end = UtlTime.now();
         System.out.println("[RdmaStreamingSender] Test complete.");
@@ -107,11 +108,16 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] Average message latency is " + avgLatency + " ns.");
     }
 
-    private final void write(ByteBuffer buffer_) throws IOException {
-        System.out.println("[RdmaStreamingSender] writing: " + buffer_.limit());
+    private final void write(int[] buffer_) throws IOException {
+        System.out.print("..[RdmaStreamingSender] preparing data for write...");
+        ByteBuffer buff = ByteBuffer.allocate(buffer_.length*4);
+        IntBuffer intBuff = buff.asIntBuffer();
+        intBuff.put(buffer_);
+        buff.position(0);
+        System.out.println("done!\n..[RdmaStreamingSender] writing: " + buff.limit());
         BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(new File("latency.bin")));
         DataOutputStream dos = new DataOutputStream(bos);
-        dos.write(buffer_.array(), 0, buffer_.limit());
+        dos.write(buff.array(), 0, buff.limit());
         dos.flush();
         dos.close();
         bos.flush();
