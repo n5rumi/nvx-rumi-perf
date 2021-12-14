@@ -39,6 +39,8 @@ import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.util.UtlTime;
 
+import vanilla.java.affinity.AffinitySupport;
+
 @AnnotatedCommand.Command(keywords = "RdmaStreamingSender", description = "A blocking sender to test streaming Rdma sends")
 public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. rdma://192.168.1.7:12000")
@@ -50,16 +52,21 @@ public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 't', longForm = "testCount", defaultValue = "100000000", description = "The test count (post warmup)")
     private int testCount;
 
-    @Option(shortForm = 'w', longForm = "warmUpCount", defaultValue = "1000000", description = "The warm up count")
-    private int warmupCount;
+    @Option(shortForm = 'c', longForm = "cpuId", defaultValue = "-1", description = "which core to pin the main thread to")
+    private int _coreId;
 
     @Override
     final public void execute() throws Exception {
+        if (_coreId >= 0) {
+            AffinitySupport.setAffinity(1L << _coreId);
+        }
+
         // dump system props
         SystemProperties.dump();
         DecimalFormat dfmt = new DecimalFormat("#,###");
-        System.out.println(getClass().getSimpleName() + " - warmup count:" + dfmt.format(warmupCount));
-        System.out.println(getClass().getSimpleName() + " - test count:" + dfmt.format(testCount));
+        System.out.println("[RdmaStreamingSender] - thread-name:" + Thread.currentThread().getName());
+        System.out.println("[RdmaStreamingSender] - thread-affinity:" + AffinitySupport.getAffinity());
+        System.out.println("[RdmaStreamingSender] - test count:" + dfmt.format(testCount));
 
         // establish connection
         System.out.println("[RdmaStreamingSender] Establishing link...");
@@ -93,7 +100,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
             ts1 = UtlTime.now();
             pep.write(writeBuffer, 0, writeBuffer.getLength());
             ts2 = UtlTime.now();
-            latencies[latencyIdx++]=(int)(ts2 - ts1 - nanoTimeOverhead);
+            latencies[latencyIdx++] = (int)(ts2 - ts1 - nanoTimeOverhead);
         }
         long end = UtlTime.now();
         System.out.println("[RdmaStreamingSender] Test complete.");
@@ -101,7 +108,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         // write latencies
         System.out.println("[RdmaStreamingSender] ========> writing latency files <========");
         write(latencies);
-        System.out.println("[RdmaStreamingSender] Done.");
+        System.out.println("[RdmaStreamingSender] Test complete.");
 
         // stats
         final long avgLatency = (end - start) / testCount;
@@ -110,18 +117,19 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
     private final void write(int[] buffer_) throws IOException {
         System.out.print("..[RdmaStreamingSender] preparing data for write...");
-        ByteBuffer buff = ByteBuffer.allocate(buffer_.length*4);
+        ByteBuffer buff = ByteBuffer.allocate(Math.multiplyExact(buffer_.length, 4));
         IntBuffer intBuff = buff.asIntBuffer();
         intBuff.put(buffer_);
         buff.position(0);
-        System.out.println("done!\n..[RdmaStreamingSender] writing: " + buff.limit());
-        BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(new File("latency.bin")));
+        System.out.print("done.\n..[RdmaStreamingSender] writing: " + buff.limit() + "..");
+        BufferedOutputStream bos = new BufferedOutputStream(new FileOutputStream(new File("latencies.bin")));
         DataOutputStream dos = new DataOutputStream(bos);
         dos.write(buff.array(), 0, buff.limit());
         dos.flush();
         dos.close();
         bos.flush();
         bos.close();
+        System.out.println("done.");
     }
 
     public static void main(String args[]) throws Exception {
