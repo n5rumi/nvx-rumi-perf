@@ -35,6 +35,8 @@ import com.neeve.pkt.PktPacket;
 import com.neeve.pkt.log.PktRecoveryLog;
 import com.neeve.pkt.types.PktBodyData;
 import com.neeve.pkt.types.PktBodyTypesBase;
+import com.neeve.util.UtlConstants;
+import com.neeve.util.UtlThread;
 
 import jargs.gnu.CmdLineParser;
 
@@ -118,10 +120,10 @@ final public class PacketLogger {
 
         @Override
         final public void onPacket(final IOBuffer buffer, final int bufferPosition, final int packetLength, final long filePosition) {
-            //_packet.deserialize(buffer, bufferPosition, true);
-            //_packet.acquire();
-            _processor.handlePacket(_packetFactory.createPacket(buffer, bufferPosition, packetLength, true));
-            //_processor.handlePacket(_packet);
+            _packet.deserialize(buffer, bufferPosition, true);
+            _packet.acquire();
+            //_processor.handlePacket(_packetFactory.createPacket(buffer, bufferPosition, packetLength, true));
+            _processor.handlePacket(_packet);
         }
 
         @Override
@@ -413,41 +415,54 @@ final public class PacketLogger {
 
     private static void printUsage() {
         System.err.println("Usage PacketLogger");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println("  [{-i, --initialLogLength} the preallocated length of the log]");
         System.err.println("    Specifies the preallocated length (in gigabytes) of the log (default=1)");
         System.err.println("  [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
         System.err.println("    Specifies whether to zero out the preallocated length of the log (default=false)");
-        System.err.println("  [{-e, --readUsingMappedMemory} whether to read using a memory mapped IO");
-        System.err.println("    Specifies whether to use memory mapped IO to perform read operations (default=false)");
-        System.err.println("  [{-g, --usePacketBufferReceiver} whether to use a packet buffer receiver to receive packets on read (default is packet receiver)");
-        System.err.println("    Specifies whether to use a packet buffer receiver to receive read packets (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println("  [{-v, --activateODSSubheader} active ODS subheader in packets being written]");
+        System.err.println("    Activates ODS subheader in packets being written (default=false)");
         System.err.println("  [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped IO");
         System.err.println("    Specifies whether to use a memory mapped IO to perform flush operations (default=false)");
         System.err.println("  [{-d, --flushDirectFromPacket} whether to flush directly from packet or not");
         System.err.println("    Specifies whether to flush directly from packet to the file (default=false)");
-        System.err.println("  [{-a, --writeBufferSize} specifies the log auto flush size]");
+        System.err.println("  [{-a, --writeBufferSize} specifies the write buffer size]");
         System.err.println("    Specifies (in bytes) the threshold on in-memory cached log entries that trigger automatic flushes (default=8192)");
-        System.err.println("  [{-p, --pageSize} specifies the disk subsystem page size]");
-        System.err.println("    Specifies (in bytes) the page size to use when reading/writing from/to disk (default=8192)");
         System.err.println("  [{-f, --flushAfter} number of writes to flush after]");
         System.err.println("    Number of writes to flush after (default=0 i.e. no explicit flush)");
-        System.err.println("  [{-v, --activateODSSubheader} active ODS subheader in packets being written]");
-        System.err.println("    Activates ODS subheader in packets being written (default=false)");
+        System.err.println("  [{-y, --sync} sync during flush]");
+        System.err.println("    Sync when flushing (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println("  [{-e, --readUsingMappedMemory} whether to read using a memory mapped IO");
+        System.err.println("    Specifies whether to use memory mapped IO to perform read operations (default=false)");
+        System.err.println("  [{-b, --readBufferSize} specifies the read buffer size");
+        System.err.println("    Specifies (in bytes) the size of the buffer used to perform reads. Does not apply if --readUsingMappedMemory is specified (default=8192)");
+        System.err.println("  [{-g, --usePacketBufferReceiver} whether to use a packet buffer receiver to receive packets on read. (default is packet receiver)");
+        System.err.println("    Specifies whether to use a packet buffer receiver to receive read packets. Only applies if --readUsingMappedMemory is specified  (default=false)");
+        System.err.println("  [{-p, --pageSize} specifies the disk subsystem page size]");
+        System.err.println("    Specifies (in bytes) the default for read buffer and write buffer sizes (default=8192)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println("  [{-t, --supportTailing} run in mode that supports tailing]");
         System.err.println("    Run in mode that supports tailing (default=false)");
         System.err.println("  [{-x, --tail} run in tail mode]");
         System.err.println("    Run in tail mode i.e. concurrent read write. This option implicitly switches on --supportTailing (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println("  [{-c, --count} number of packets to write]");
         System.err.println("    Number of packets to write (default=10,000,000)");
         System.err.println("  [{-r, --rate} packet write rate]");
         System.err.println("    Rate at which to write packets (default=-1 (unlimited))");
         System.err.println("  [{-s, --size} size of packet to write]");
         System.err.println("    Size of packet to write (default=256)");
-        System.err.println("  [{-y, --sync} sync during flush]");
-        System.err.println("    Sync when flushing (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println("  [{-w, --wtime} record write times");
         System.err.println("    Records how long it takes to write each packet to the log (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println("  [{-j, --affinity} CPU affinity of the write/read thread");
+        System.err.println("    Sets the CPU affinity of the thread performing the read/write (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println("  [{-h, --help} print this help string]");
+        System.err.println("");
     }
 
     // entry point
@@ -455,26 +470,32 @@ final public class PacketLogger {
         final CmdLineParser parser = new CmdLineParser();
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");
-        final CmdLineParser.Option flushUsingMappedMemoryOption = parser.addBooleanOption('m', "flushUsingMappedMemory");
-        final CmdLineParser.Option readUsingMappedMemoryOption = parser.addBooleanOption('e', "readUsingMappedMemory");
-        final CmdLineParser.Option usePacketBufferReceiverOption = parser.addBooleanOption('g', "usePacketBufferReceiver");
-        final CmdLineParser.Option flushDirectFromPacketOption = parser.addBooleanOption('d', "flushDirectFromPacket");
-        final CmdLineParser.Option readBufferSizeOption = parser.addIntegerOption('b', "readBufferSize");
-        final CmdLineParser.Option writeBufferSizeOption = parser.addIntegerOption('a', "writeBufferSize");
-        final CmdLineParser.Option pageSizeOption = parser.addIntegerOption('p', "pageSize");
-        final CmdLineParser.Option flushAfterOption = parser.addIntegerOption('f', "flushAfter");
         final CmdLineParser.Option activateODSSubheaderOption = parser.addBooleanOption('v', "activateODSSubheader");
+        final CmdLineParser.Option flushUsingMappedMemoryOption = parser.addBooleanOption('m', "flushUsingMappedMemory");
+        final CmdLineParser.Option flushDirectFromPacketOption = parser.addBooleanOption('d', "flushDirectFromPacket");
+        final CmdLineParser.Option writeBufferSizeOption = parser.addIntegerOption('a', "writeBufferSize");
+        final CmdLineParser.Option flushAfterOption = parser.addIntegerOption('f', "flushAfter");
+        final CmdLineParser.Option syncOption = parser.addBooleanOption('y', "sync");
+        final CmdLineParser.Option readUsingMappedMemoryOption = parser.addBooleanOption('e', "readUsingMappedMemory");
+        final CmdLineParser.Option readBufferSizeOption = parser.addIntegerOption('b', "readBufferSize");
+        final CmdLineParser.Option usePacketBufferReceiverOption = parser.addBooleanOption('g', "usePacketBufferReceiver");
+        final CmdLineParser.Option pageSizeOption = parser.addIntegerOption('p', "pageSize");
         final CmdLineParser.Option supportTailingOption = parser.addBooleanOption('t', "supportTailing");
         final CmdLineParser.Option tailOption = parser.addBooleanOption('x', "tail");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
         final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
         final CmdLineParser.Option sizeOption = parser.addIntegerOption('s', "size");
-        final CmdLineParser.Option syncOption = parser.addBooleanOption('y', "sync");
         final CmdLineParser.Option recordWriteTimesOption = parser.addBooleanOption('w', "wtime");
+        final CmdLineParser.Option affinityOption = parser.addStringOption('j', "affinity");
         final CmdLineParser.Option helpOption = parser.addBooleanOption('h', "help");
         try {
             parser.parse(args);
             if (!((Boolean)parser.getOptionValue(helpOption, false))) {
+                final String affinityStr = (String)parser.getOptionValue(affinityOption , null);
+                if (affinityStr != null) {
+                    System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+                    UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(affinityStr));
+                }
                 new PacketLogger((Integer)parser.getOptionValue(initialLogLengthOption, 1),
                                  (Boolean)parser.getOptionValue(zeroOutInitialOption, false),
                                  (Integer)parser.getOptionValue(pageSizeOption, 4096),
