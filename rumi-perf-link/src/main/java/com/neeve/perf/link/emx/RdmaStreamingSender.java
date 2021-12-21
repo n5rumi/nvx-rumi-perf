@@ -37,85 +37,28 @@ import com.neeve.emx.IEmxNwLnkPeerEndpoint;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlConstants;
+import com.neeve.util.UtlThread;
 import com.neeve.util.UtlTime;
-
-import vanilla.java.affinity.AffinitySupport;
 
 @AnnotatedCommand.Command(keywords = "RdmaStreamingSender", description = "A blocking sender to test streaming Rdma sends")
 public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. rdma://192.168.1.7:12000")
-    private String descriptor;
+    private String _descriptor;
 
     @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to stream")
-    private int messageSize;
+    private int _messageSize;
 
-    @Option(shortForm = 't', longForm = "testCount", defaultValue = "100000000", description = "The test count (post warmup)")
-    private int testCount;
+    @Option(shortForm = 't', longForm = "testCount", defaultValue = "100000000", description = "The test count")
+    private int _testCount;
 
-    @Option(shortForm = 'c', longForm = "cpuId", defaultValue = "-1", description = "which core to pin the main thread to")
-    private int _coreId;
+    @Option(shortForm = 'r', longForm = "rate", defaultValue = "1000000", description = "The send rate")
+    private int _rate;
 
-    @Override
-    final public void execute() throws Exception {
-        if (_coreId >= 0) {
-            AffinitySupport.setAffinity(1L << _coreId);
-        }
+    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
+    private String _cpuAffinityMask;
 
-        // dump system props
-        SystemProperties.dump();
-        DecimalFormat dfmt = new DecimalFormat("#,###");
-        System.out.println("[RdmaStreamingSender] - thread-name:" + Thread.currentThread().getName());
-        System.out.println("[RdmaStreamingSender] - thread-affinity:" + AffinitySupport.getAffinity());
-        System.out.println("[RdmaStreamingSender] - test count:" + dfmt.format(testCount));
-
-        // establish connection
-        System.out.println("[RdmaStreamingSender] Establishing link...");
-        final IEmxNwLnkClientEndpoint cep = EmxFactory.getInstance().createNwLnkClientEndpoint(EmxFactory.EmxImpl.UCX, descriptor, null);
-        final IEmxNwLnkPeerEndpoint pep = cep.connect();
-
-        // create the message write buffer
-        System.out.println("[RdmaStreamingSender] Creating write buffer...");
-        final IOBuffer writeBuffer = IOBuffer.create(messageSize);
-
-        // allocate the latency recordeer
-        System.out.println("[RdmaStreamingSender] Creating latency recorder...");
-        int[] latencies = new int[testCount];
-        int latencyIdx = 0;
-
-        // calculate nanoTime overhead
-        System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
-        long nanoTimeOverhead = 0l;
-        long start = UtlTime.now();
-        for (int i = 0; i < 100000000l; i++) {
-            UtlTime.now();
-        }
-        nanoTimeOverhead = (UtlTime.now() - start) / 100000000l;
-        System.out.println("[RdmaStreamingSender] nano-overhead:" + nanoTimeOverhead + "ns");
-
-        // warm up
-        long ts1, ts2;
-        System.out.println("[RdmaStreamingSender] ========> Running test (" + testCount + " messages) <========");
-        start = UtlTime.now();
-        for (int i = 0; i < testCount; i++) {
-            ts1 = UtlTime.now();
-            pep.write(writeBuffer, 0, writeBuffer.getLength());
-            ts2 = UtlTime.now();
-            latencies[latencyIdx++] = (int)(ts2 - ts1 - nanoTimeOverhead);
-        }
-        long end = UtlTime.now();
-        System.out.println("[RdmaStreamingSender] Test complete.");
-
-        // write latencies
-        System.out.println("[RdmaStreamingSender] ========> writing latency files <========");
-        write(latencies);
-        System.out.println("[RdmaStreamingSender] Test complete.");
-
-        // stats
-        final long avgLatency = (end - start) / testCount;
-        System.out.println("[RdmaStreamingSender] Average message latency is " + avgLatency + " ns.");
-    }
-
-    private final void write(int[] buffer_) throws IOException {
+    final private void write(int[] buffer_) throws IOException {
         System.out.print("..[RdmaStreamingSender] preparing data for write...");
         ByteBuffer buff = ByteBuffer.allocate(Math.multiplyExact(buffer_.length, 4));
         IntBuffer intBuff = buff.asIntBuffer();
@@ -132,8 +75,77 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("done.");
     }
 
+    @Override
+    final public void execute() throws Exception {
+        // affinitize to CPU
+        if (_cpuAffinityMask != null) {
+            System.out.println("[RdmaStreamingSender] - thread-affinity:" + _cpuAffinityMask);
+            UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
+        }
+
+        // dump config props
+        SystemProperties.dump();
+
+        // dump test parameters
+        DecimalFormat dfmt = new DecimalFormat("#,###");
+        System.out.println("[RdmaStreamingSender] - message size:" + _messageSize);
+        System.out.println("[RdmaStreamingSender] - test count:" + dfmt.format(_testCount));
+
+        // establish connection
+        System.out.println("[RdmaStreamingSender] Establishing link...");
+        final IEmxNwLnkClientEndpoint cep = EmxFactory.getInstance().createNwLnkClientEndpoint(EmxFactory.EmxImpl.UCX, _descriptor, null);
+        final IEmxNwLnkPeerEndpoint pep = cep.connect();
+
+        // create the message write buffer
+        System.out.println("[RdmaStreamingSender] Creating write buffer...");
+        final IOBuffer writeBuffer = IOBuffer.create(_messageSize);
+
+        // allocate the latency recordeer
+        System.out.println("[RdmaStreamingSender] Creating latency recorder...");
+        int[] latencies = new int[_testCount * 2];
+        int latencyIdx = 0;
+
+        // calculate nanoTime overhead
+        System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
+        long nanoTimeOverhead = 0l;
+        long start = UtlTime.now();
+        for (int i = 0; i < 100000000l; i++) {
+            UtlTime.now();
+        }
+        nanoTimeOverhead = (UtlTime.now() - start) / 100000000l;
+        System.out.println("[RdmaStreamingSender] nano-overhead:" + nanoTimeOverhead + "ns");
+
+        // run test
+        int i = 0;
+        long ts1, ts2;
+        System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
+        start = UtlTime.now();
+        final long nanosPerMsg = _rate > 0 ? (1000000000l / _rate) : 0;
+        long next = start + nanosPerMsg;
+        while (i < _testCount) {
+            ts1 = UtlTime.now();
+            if (ts1 >= next) {
+                pep.write(writeBuffer, 0, writeBuffer.getLength());
+                ts2 = UtlTime.now();
+                latencies[latencyIdx++] = i;
+                latencies[latencyIdx++] = (int)(ts2 - ts1 - nanoTimeOverhead);
+                next += nanosPerMsg;
+                i++;
+            }
+        }
+        System.out.println("[RdmaStreamingSender] Test complete.");
+
+        // write latencies
+        System.out.println("[RdmaStreamingSender] Writing latency files...");
+        write(latencies);
+
+        // done
+        System.out.println("[RdmaStreamingSender] Test complete.");
+    }
+
     public static void main(String args[]) throws Exception {
         try {
+            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
             RdmaStreamingSender sender = new RdmaStreamingSender();
             sender.run(args);
         }
