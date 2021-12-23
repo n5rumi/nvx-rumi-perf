@@ -102,7 +102,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
         // allocate the latency recordeer
         System.out.println("[RdmaStreamingSender] Creating latency recorder...");
-        int[] latencies = new int[_testCount * 2];
+        int[] latencies = new int[_testCount];
         int latencyIdx = 0;
 
         // calculate nanoTime overhead
@@ -127,7 +127,6 @@ public class RdmaStreamingSender extends AnnotatedCommand {
             if (ts1 >= next) {
                 pep.write(writeBuffer, 0, writeBuffer.getLength());
                 ts2 = UtlTime.now();
-                latencies[latencyIdx++] = i;
                 latencies[latencyIdx++] = (int)(ts2 - ts1 - nanoTimeOverhead);
                 next += nanosPerMsg;
                 i++;
@@ -150,7 +149,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
             sender.run(args);
         }
         catch (Exception e) {
-            System.out.println("[RdmaStreamingSender] Received exception during benchmark run - " + e);
+            System.out.println("[RdmaStreamingSLD_LIBRARY_PATH=/root/.nvx/native ender] Received exception during benchmark run - " + e);
         }
     }
 }
