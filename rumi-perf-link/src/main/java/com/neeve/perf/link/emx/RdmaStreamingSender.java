@@ -116,20 +116,18 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] nano-overhead:" + nanoTimeOverhead + "ns");
 
         // run test
-        int i = 0;
         long ts1, ts2;
         System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
         start = UtlTime.now();
         final long nanosPerMsg = _rate > 0 ? (1000000000l / _rate) : 0;
         long next = start + nanosPerMsg;
-        while (i < _testCount) {
+        while (latencyIdx < _testCount) {
             ts1 = UtlTime.now();
             if (ts1 >= next) {
                 pep.write(writeBuffer, 0, writeBuffer.getLength());
                 ts2 = UtlTime.now();
                 latencies[latencyIdx++] = (int)(ts2 - ts1 - nanoTimeOverhead);
                 next += nanosPerMsg;
-                i++;
             }
         }
         System.out.println("[RdmaStreamingSender] Test complete.");
