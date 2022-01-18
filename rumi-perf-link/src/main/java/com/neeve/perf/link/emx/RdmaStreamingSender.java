@@ -162,7 +162,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
             sender.run(args);
         }
         catch (Exception e) {
-            System.out.println("[RdmaStreamingSender] Received exception during benchmark run - " + e);
+            System.out.println("[RdmaStreamingSLD_LIBRARY_PATH=/root/.nvx/native ender] Received exception during benchmark run - " + e);
         }
     }
 }
