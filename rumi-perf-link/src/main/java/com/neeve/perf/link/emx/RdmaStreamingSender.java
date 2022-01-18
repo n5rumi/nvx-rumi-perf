@@ -22,9 +22,6 @@
 
 package com.neeve.perf.link.emx;
 
-import java.io.RandomAccessFile;
-import java.nio.MappedByteBuffer;
-import java.nio.channels.FileChannel;
 import java.text.DecimalFormat;
 
 import com.neeve.emx.EmxFactory;
@@ -32,13 +29,13 @@ import com.neeve.emx.IEmxNwLnkClientEndpoint;
 import com.neeve.emx.IEmxNwLnkPeerEndpoint;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
+import com.neeve.stats.StatsLatencyWriter;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.util.UtlConstants;
 import com.neeve.util.UtlThread;
 import com.neeve.util.UtlTime;
 
-@AnnotatedCommand
-.Command(keywords = "RdmaStreamingSender", description = "A blocking sender to test RDMA streaming sends")
+@AnnotatedCommand.Command(keywords = "RdmaStreamingSender", description = "A blocking sender to test RDMA streaming sends")
 public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. rdma://192.168.1.7:12000")
     private String _descriptor;
@@ -60,114 +57,6 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
     @Option(shortForm = 'f', longForm = "writeToFile", description = "whether to write latency values to a file")
     private boolean _writeToFile;
-
-    final private static int val(long arr, int idx) {
-        //System.out.println("val:" + idx);
-        return IOBuffer.getInt(arr, idx*4);
-    }
-
-    final private static void swap(long arr, int a, int b) {
-        //System.out.println("swap:" + a + "," + b);
-        int t = val(arr, a);
-        IOBuffer.putInt(arr, a*4, val(arr, b));
-        IOBuffer.putInt(arr, b*4, t);
-    }
-
-    /*
-     *  Calculate percentile
-     *  
-     *  This Quickselect routine is based on the algorithm described in
-     *  "Numerical recipes in C", Second Edition,
-     *  Cambridge University Press, 1992, Section 8.5, ISBN 0-521-43108-5
-     *  This code by Nicolas Devillard - 1998. Public domain.
-     */
-    final private static int percentile(long arr , int n, double rank) {
-        //System.out.println("percentile: " + n + ", " + rank);
-
-        int low, high;
-        int percentile_idx;
-        int middle, ll, hh;
-
-        low = 0; 
-        high = n - 1; 
-        percentile_idx = (int)(high * (rank / 100.0));
-
-        for (;;) {
-            if (high <= low) { /* One element only */
-                return val(arr, percentile_idx);
-            }
-
-            if (high == low + 1) {  /* Two elements only */
-                if (val(arr, low) > val(arr, high)) {
-                    swap(arr, low, high);
-                }
-                return val(arr, percentile_idx);
-            }
-
-            /* Find median of low, middle and high items; swap into position low */
-            middle = (low + high) / 2;
-            if (val(arr, middle) > val(arr, high)) {swap(arr, middle, high); }
-            if (val(arr, low) > val(arr, high))    {swap(arr, low, high); }
-            if (val(arr, middle) > val(arr, low))  {swap(arr, middle, low); }
-
-            /* Swap low item (now in position middle) into position (low+1) */
-            swap(arr, middle, low + 1);
-
-            /* Nibble from each end towards middle, swapping items when stuck */
-            ll = low + 1;
-            hh = high;
-            for (;;) {
-                do ll++; while (val(arr, low) > val(arr, ll));
-                do hh--; while (val(arr, hh) > val(arr, low));
-                if (hh < ll) {
-                    break;
-                }
-                swap(arr, ll, hh);
-            }
-
-            /* Swap middle item (in position 'low') back into correct position */
-            swap(arr, low, hh);
-
-            /* Re-set active partition */
-            if (hh <= percentile_idx) {
-                low = ll;
-            }
-            if (hh >= percentile_idx) {
-                high = hh - 1;
-            }
-        }
-    }
-
-    final private void printHeader() {
-        System.out.println("+-------------------------------------------------------------------------------------------------------------------------------+");
-        System.out.println("|              |                                          latency (nsec)                                                        |");
-        System.out.println("+--------------+--------+--------+--------+--------+----------+-----------+------------+-------------+--------+--------+--------+");
-        System.out.println("| # iterations | 50%ile | 75%ile | 90%ile | 99%ile | 99.9%ile | 99.99%ile | 99.999%ile | 99.9999%ile |   max  | avg(d) | avg(o) |");
-        System.out.println("+--------------+--------+--------+--------+--------+----------+-----------+------------+-------------+--------+--------+--------+");
-    }
-
-    final private static void process(final IOBuffer fileBuffer,
-                                      final long latencies, 
-                                      final long dtotal, 
-                                      final long total, 
-                                      final int dcount, 
-                                      final int count,
-                                      final int max) throws Exception {
-        System.out.format("%14d %8d %8d %8d %8d %10d %11d %12d %13d %8d %8.2f %8.2f\n", 
-                           dcount, 
-                           percentile(latencies, dcount, 50.0), 
-                           percentile(latencies, dcount, 75.0), 
-                           percentile(latencies, dcount, 90.0), 
-                           percentile(latencies, dcount, 99.0), 
-                           percentile(latencies, dcount, 99.9), 
-                           percentile(latencies, dcount, 99.99), 
-                           percentile(latencies, dcount, 99.999), 
-                           percentile(latencies, dcount, 99.9999),
-                           max, 
-                           ((double)dtotal)/dcount, 
-                           ((double)total)/count);
-        if (fileBuffer != null) IOBuffer.copy(latencies, 0, fileBuffer.getNativeAddress(), (count - dcount) * 4, dcount * 4);
-    }
 
     @Override
     final public void execute() throws Exception {
@@ -194,21 +83,12 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] Creating write buffer...");
         final IOBuffer writeBuffer = IOBuffer.create(_messageSize);
 
-        // open latencies file
-        final RandomAccessFile file = _writeToFile ? new RandomAccessFile("latencies.send.bin", "rw") : null;
-        final IOBuffer fileBuffer;
-        if (file != null) {
-            file.setLength(0);
-            file.setLength(_testCount * 4);
-            fileBuffer = IOBuffer.wrap(file.getChannel().map(FileChannel.MapMode.READ_WRITE, 0, file.length()));
-        }
-        else {
-            fileBuffer = null;
-        }
-
         // allocate the latency buffer
         System.out.println("[RdmaStreamingSender] Creating latency buffer...");
         final long latencies = IOBuffer.allocateMemoryBlock(_rate * 4, true);
+
+        // create latency writer
+        final StatsLatencyWriter lw = new StatsLatencyWriter(_writeToFile ? "latencies.send.bin" : null);
 
         // calculate nanoTime overhead
         System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
@@ -221,10 +101,10 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] ..." + nanoTimeOverhead + "ns");
 
         // run test
+        System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
+        lw.start(_testCount);
         int i = 0;
         long ts1, ts2;
-        System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
-        printHeader();
         start = UtlTime.now();
         long dstart = start;
         final long nanosPerMsg = _rate > 0 ? (1000000000l / _rate) : 0;
@@ -248,7 +128,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
                 i++;
                 di++;
                 if (di == _rate || (ts2 - dstart) >= 1000000000l) {
-                    process(fileBuffer, latencies, dtotal, total, di, i, max);
+                    lw.process(latencies, dtotal, total, di, i, max, true, true);
                     dstart = UtlTime.now();
                     dtotal = 0l;
                     di = 0;
@@ -257,16 +137,17 @@ public class RdmaStreamingSender extends AnnotatedCommand {
             }
         }
         if (di > 0) {
-            process(fileBuffer, latencies, dtotal, total, di, i, max);
+            lw.process(latencies, dtotal, total, di, i, max, true, true);
         }
+
+        // stop latency writer
+        lw.stop(_testCount);
 
         // free latencies memory
         IOBuffer.freeMemoryBlock(latencies, _rate * 4);
 
         // done
-        if (file != null) {
-            fileBuffer.dispose();
-            file.close();
+        if (_writeToFile) {
             System.out.println("[RdmaStreamingSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
         }
         else {
