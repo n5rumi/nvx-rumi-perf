@@ -25,22 +25,32 @@ import com.neeve.emx.EmxFactory;
 import com.neeve.emx.IEmxNwLnkServerEndpoint;
 import com.neeve.emx.IEmxNwLnkPeerEndpoint;
 import com.neeve.io.IOBuffer;
-import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.perf.common.SystemProperties;
+import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlThread;
 
-@AnnotatedCommand.Command(keywords = "RdmaStreamingReceiver", description = "A blocking receiver to test streaming performance using EMX links")
+@AnnotatedCommand.Command(keywords = "RdmaStreamingReceiver", description = "A blocking receiver to test RDMA streaming performance")
 public class RdmaStreamingReceiver extends AnnotatedCommand implements IEmxNwLnkPeerEndpoint.IDataReceiver {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. rdma://192.168.1.7:12000")
-    private String descriptor;
+    private String _descriptor;
+
+    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
+    private String _cpuAffinityMask;
 
     @Override
     final public void execute() throws Exception {
+        // affinitize to CPU
+        if (_cpuAffinityMask != null) {
+            System.out.println("[RdmaStreamingReceiver] Affinitizing thread to CPU " + _cpuAffinityMask);
+            UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
+        }
+
         // dump system props
         SystemProperties.dump();
 
         // accept connection
-        System.out.println("[RdmaStreamingSender] Accepting link...");
-        final IEmxNwLnkServerEndpoint sep = EmxFactory.getInstance().createNwLnkServerEndpoint(EmxFactory.EmxImpl.UCX, descriptor, null);
+        System.out.println("[RdmaStreamingReceiver] Accepting link...");
+        final IEmxNwLnkServerEndpoint sep = EmxFactory.getInstance().createNwLnkServerEndpoint(EmxFactory.EmxImpl.UCX, _descriptor, null);
         final IEmxNwLnkPeerEndpoint pep = sep.accept();
 
         // receive
