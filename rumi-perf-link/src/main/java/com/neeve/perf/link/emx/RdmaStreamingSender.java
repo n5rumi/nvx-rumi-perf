@@ -46,14 +46,17 @@ public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 't', longForm = "testCount", defaultValue = "100000000", description = "The test count")
     private int _testCount;
 
-    @Option(shortForm = 'r', longForm = "rate", defaultValue = "1000000", description = "The send rate")
-    private int _rate;
+    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "1000000", description = "The send rate")
+    private int _testRate;
 
     @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
     private String _cpuAffinityMask;
 
     @Option(shortForm = 'o', longForm = "oneWayLatency", description = "whether to calculate one-way latency values")
     private boolean _oneWay;
+
+    @Option(shortForm = 'i', longForm = "intervalSummaries", description = "whether to output summarized stats on each interval")
+    private boolean _intervalSummaries;
 
     @Option(shortForm = 'f', longForm = "writeToFile", description = "whether to write latency values to a file")
     private boolean _writeToFile;
@@ -83,13 +86,6 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] Creating write buffer...");
         final IOBuffer writeBuffer = IOBuffer.create(_messageSize);
 
-        // allocate the latency buffer
-        System.out.println("[RdmaStreamingSender] Creating latency buffer...");
-        final long latencies = IOBuffer.allocateMemoryBlock(_rate * 4, true);
-
-        // create latency writer
-        final StatsLatencyWriter lw = new StatsLatencyWriter(_writeToFile ? "latencies.send.bin" : null);
-
         // calculate nanoTime overhead
         System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
         long nanoTimeOverhead = 0l;
@@ -100,19 +96,16 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         nanoTimeOverhead = (UtlTime.now() - start) / 100000000l;
         System.out.println("[RdmaStreamingSender] ..." + nanoTimeOverhead + "ns");
 
+        // create latency writer
+        final StatsLatencyWriter lw = new StatsLatencyWriter("latencies.send.bin");
+
         // run test
         System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
-        lw.start(_testCount);
         int i = 0;
         long ts1, ts2;
-        start = UtlTime.now();
-        long dstart = start;
-        final long nanosPerMsg = _rate > 0 ? (1000000000l / _rate) : 0;
-        long next = start + nanosPerMsg;
-        long dtotal = 0l;
-        long total = 0l;
-        int max = 0;
-        int di = 0;
+        final long nanosPerMsg = _testRate > 0 ? (1000000000l / _testRate) : 0;
+        long next = UtlTime.now() + nanosPerMsg;
+        lw.start(_testRate, _testCount, true, _writeToFile);
         while (i < _testCount) {
             ts1 = UtlTime.now();
             if (ts1 >= next) {
@@ -120,31 +113,12 @@ public class RdmaStreamingSender extends AnnotatedCommand {
                 ts2 = UtlTime.now();
                 int latency = (int)(ts2 - ts1 - nanoTimeOverhead);
                 if (_oneWay) latency /= 2;
-                if (latency > max) max = latency;
-                IOBuffer.putInt(latencies, di*4, latency);
-                total += latency;
-                dtotal += latency;
-                next += nanosPerMsg;
+                lw.write(latency);
                 i++;
-                di++;
-                if (di == _rate || (ts2 - dstart) >= 1000000000l) {
-                    lw.process(latencies, dtotal, total, di, i, max, true, true);
-                    dstart = UtlTime.now();
-                    dtotal = 0l;
-                    di = 0;
-                    max = 0;
-                }
+                next += nanosPerMsg;
             }
         }
-        if (di > 0) {
-            lw.process(latencies, dtotal, total, di, i, max, true, true);
-        }
-
-        // stop latency writer
-        lw.stop(_testCount);
-
-        // free latencies memory
-        IOBuffer.freeMemoryBlock(latencies, _rate * 4);
+        lw.stop();
 
         // done
         if (_writeToFile) {
