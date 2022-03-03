@@ -27,11 +27,11 @@
     </licenses>
 
     <properties>
-        <nvx.rumi.version>4.0-SNAPSHOT</nvx.rumi.version>
-        <nvx.solace.version>4.0-SNAPSHOT</nvx.solace.version>
-        <nvx.jms.version>4.0-SNAPSHOT</nvx.jms.version>
-        <nvx.kafka.version>2.0-SNAPSHOT</nvx.kafka.version>
-        <nvx.native.version>4.0-SNAPSHOT</nvx.native.version>
+        <nvx.rumi.version>4.0.414</nvx.rumi.version>
+        <nvx.rumi.solace.version>4.0.52</nvx.rumi.solace.version>
+        <nvx.rumi.jms.version>4.0.36</nvx.rumi.jms.version>
+        <nvx.rumi.kafka.version>2.0.37</nvx.rumi.kafka.version>
+        <nvx.rumi.native.version>4.0.56</nvx.rumi.native.version>
     </properties>
 
     <modules>
@@ -54,20 +54,20 @@
 
         <dependency>
             <groupId>com.neeve</groupId>
-            <artifactId>nvx-solace</artifactId>
-            <version>${nvx.solace.version}</version>
+            <artifactId>nvx-rumi-solace</artifactId>
+            <version>${nvx.rumi.solace.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.neeve</groupId>
-            <artifactId>nvx-jms</artifactId>
-            <version>${nvx.jms.version}</version>
+            <artifactId>nvx-rumi-jms</artifactId>
+            <version>${nvx.rumi.jms.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.neeve</groupId>
-            <artifactId>nvx-kafka</artifactId>
-            <version>${nvx.kafka.version}</version>
+            <artifactId>nvx-rumi-kafka</artifactId>
+            <version>${nvx.rumi.kafka.version}</version>
         </dependency>
 
         <dependency>
@@ -142,42 +142,42 @@
                                 </dependencies>
                             </property>
                             <property>
-                                <name>nvx.solace.version</name>
+                                <name>nvx.rumi.solace.version</name>
                                 <version>[4.0.0,4.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-solace</artifactId>
+                                        <artifactId>nvx-rumi-solace</artifactId>
                                     </dependency>
                                 </dependencies>
                             </property>
                             <property>
-                                <name>nvx.jms.version</name>
+                                <name>nvx.rumi.jms.version</name>
                                 <version>[4.0.0,4.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-jms</artifactId>
+                                        <artifactId>nvx-rumi-jms</artifactId>
                                     </dependency>
                                 </dependencies>
                             </property>
                             <property>
-                                <name>nvx.kafka.version</name>
+                                <name>nvx.rumi.kafka.version</name>
                                 <version>[2.0.0,2.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-kafka</artifactId>
+                                        <artifactId>nvx-rumi-kafka</artifactId>
                                     </dependency>
                                 </dependencies>
                             </property>
                             <property>
-                                <name>nvx.native.version</name>
+                                <name>nvx.rumi.native.version</name>
                                 <version>[4.0.0,4.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-native</artifactId>
+                                        <artifactId>nvx-rumi-native</artifactId>
                                     </dependency>
                                 </dependencies>
                             </property>
@@ -222,9 +222,9 @@
             <dependencies>
                 <dependency>
                     <groupId>com.neeve</groupId>
-                    <artifactId>nvx-native</artifactId>
+                    <artifactId>nvx-rumi-native</artifactId>
                     <classifier>linux-x86-64</classifier>
-                    <version>${nvx.native.version}</version>
+                    <version>${nvx.rumi.native.version}</version>
                 </dependency>
             </dependencies>
         </profile>
@@ -233,9 +233,9 @@
             <dependencies>
                 <dependency>
                     <groupId>com.neeve</groupId>
-                    <artifactId>nvx-native</artifactId>
+                    <artifactId>nvx-rumi-native</artifactId>
                     <classifier>osx-x86-64</classifier>
-                    <version>${nvx.native.version}</version>
+                    <version>${nvx.rumi.native.version}</version>
                 </dependency>
             </dependencies>
         </profile>
