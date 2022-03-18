@@ -300,6 +300,8 @@ final public class MessageLogger {
         System.err.println("                      <Note: A flush does not imply sync>");
         System.err.println("                    [{-o, --logMode} the transaction log open mode]");
         System.err.println("                      Specifies the mode to open the transaction log in, Valid values are 'rw', 'rws' and 'rwd' (default='rw')");
+        System.err.println("                    [{-w, --logLocation} the directory where to create the log]");
+        System.err.println("                      Specifies the directory where the log should be created (default=\".\")");
         System.err.println("                    [{-i, --initialLogLength} the preallocated length of the transaction log]");
         System.err.println("                      Specifies the preallocated length (in gigabytes) of the transaction log (default=1)");
         System.err.println("                    [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
@@ -338,6 +340,7 @@ final public class MessageLogger {
         final CmdLineParser.Option writerWaitStrategyOption = parser.addStringOption('w', "writerWaitStrategy");
         final CmdLineParser.Option detachedMessageSerializationOption = parser.addBooleanOption('t', "detachedMessageSerialization");
         final CmdLineParser.Option logModeOption = parser.addStringOption('m', "logMode");
+        final CmdLineParser.Option logLocationOption = parser.addStringOption('w', "logLocation");
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");
         final CmdLineParser.Option pageSizeOption = parser.addIntegerOption('p', "pageSize");
@@ -363,6 +366,7 @@ final public class MessageLogger {
 //                props.setProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
 //                props.setProperty(RogLog.PROP_DETACHED_MESSAGE_SERIALIZATION, ((Boolean)parser.getOptionValue(detachedMessageSerializationOption, false)) ? "false" : "true");
                 props.setProperty(RogMessageLog.PROP_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(flushOnCommitOption, false)) ? "true" : "false");
+                props.setProperty(RogMessageLog.PROP_LOG_LOCATION, (String)parser.getOptionValue(logLocationOption, "."));
                 props.setProperty(RogMessageLog.PROP_LOG_MODE, (String)parser.getOptionValue(logModeOption, "rw"));
                 props.setProperty(RogMessageLog.PROP_INITIAL_LOG_LENGTH, String.valueOf(parser.getOptionValue(initialLogLengthOption, 1)));
                 props.setProperty(RogMessageLog.PROP_ZERO_OUT_INITIAL, ((Boolean)parser.getOptionValue(zeroOutInitialOption, false)) ? "true" : "false");
@@ -378,6 +382,7 @@ final public class MessageLogger {
 //                System.out.println("***** ......publisherClaimStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY));
 //                System.out.println("***** ......writerWaitStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY));
 //                System.out.println("***** ......detachedMessageSerialization=" + props.getProperty(RogMessageLog.PROP_DETACHED_MESSAGE_SERIALIZATION));
+                System.out.println("***** ...logLocation=" + props.getProperty(RogMessageLog.PROP_LOG_LOCATION));
                 System.out.println("***** ...logMode=" + props.getProperty(RogMessageLog.PROP_LOG_MODE));
                 System.out.println("***** ...initialLogLength=" + props.getProperty(RogMessageLog.PROP_INITIAL_LOG_LENGTH));
                 System.out.println("***** ...zeroOutInitial=" + props.getProperty(RogMessageLog.PROP_ZERO_OUT_INITIAL));

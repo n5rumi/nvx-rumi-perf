@@ -76,6 +76,11 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         DecimalFormat dfmt = new DecimalFormat("#,###");
         System.out.println("[RdmaStreamingSender] Message size:" + _messageSize);
         System.out.println("[RdmaStreamingSender] Test count:" + dfmt.format(_testCount));
+        System.out.println("[RdmaStreamingSender] Test rate:" + dfmt.format(_testRate));
+        System.out.println("[RdmaStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
+        System.out.println("[RdmaStreamingSender] One way latency:" + _oneWay);
+        System.out.println("[RdmaStreamingSender] Interval summaries:" + _intervalSummaries);
+        System.out.println("[RdmaStreamingSender] Write latencies to file:" + _writeToFile);
 
         // establish connection
         System.out.println("[RdmaStreamingSender] Establishing link...");

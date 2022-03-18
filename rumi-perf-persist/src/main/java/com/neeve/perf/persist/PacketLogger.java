@@ -70,7 +70,7 @@ final public class PacketLogger {
                 _postWarmupCount++;
             }
             final long current = System.nanoTime();
-            if (!_warmupCompleted && current - _start > 5000000000L) { // 5 second warmup
+            if (!_warmupCompleted && current - _start > 1000000000L) { // 1 second warmup
                 System.out.println("Warm up complete.");
                 _postWarmupStart = current;
                 _warmupCompleted = true;
@@ -133,7 +133,8 @@ final public class PacketLogger {
 
     final private PktRecoveryLog _log;
 
-    PacketLogger(final int initialLogLength,
+    PacketLogger(final String logLocation,
+                 final int initialLogLength,
                  final boolean zeroOutInitial,
                  final int pageSize,
                  final int readBufferSize,
@@ -143,7 +144,7 @@ final public class PacketLogger {
         // create log
         System.out.println("Creating log...");
         long ts = System.nanoTime();
-        _log = PktRecoveryLog.create(".", "perf.log")
+        _log = PktRecoveryLog.create(logLocation, "perf.log")
                              .setOpenMode(PktRecoveryLog.FileOpenMode.rw)
                              .setInitialLength(initialLogLength * 1024l * 1024l * 1024l)
                              .setZeroOutInitial(zeroOutInitial)
@@ -167,7 +168,6 @@ final public class PacketLogger {
         final FileOutputStream fos = new FileOutputStream(new File(filename));
         final DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
         for (int k = 0; k < count; k++) {
-            dos.writeInt(k);
             dos.writeInt(latencies[k]);
         }
         dos.flush();
@@ -197,9 +197,6 @@ final public class PacketLogger {
             int di = 0;
             final long nanosPerMsg = rate > 0 ? (1000000000l / rate) : 0;
             long next = start + nanosPerMsg;
-            boolean warmUpCompleted = false;
-            int postWarmUpCount = 0;
-            long postWarmUpStart = 0;
             long numToFlush = flushAfter <= 0 ? Long.MAX_VALUE : flushAfter;
             int numFlushes = 0;
             while (i < count) {
@@ -222,14 +219,6 @@ final public class PacketLogger {
                     next += nanosPerMsg;
                     di++;
                     i++;
-                    if (warmUpCompleted) {
-                        postWarmUpCount++;
-                    }
-                }
-                if (!warmUpCompleted && current - start > 5000000000L) { // 5 second warmup
-                    System.out.println("Warm up complete.");
-                    postWarmUpStart = current;
-                    warmUpCompleted = true;
                 }
                 if (current - istart > 1000000000L) { // every 1 second
                     final int effectiveRate = (int)((di * 1000000000L) / (current - istart));
@@ -240,8 +229,8 @@ final public class PacketLogger {
             }
             _log.flush(sync ? PktRecoveryLog.FLG_SYNC : 0);
             final long current = System.nanoTime();
-            final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
-            System.out.println("Done (Written=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
+            final int overallRate = (int)((count * 1000000000L) / (current - start));
+            System.out.println("Done (Written=" + i + " Rate=" + overallRate + ")");
             if (recordWriteTimes) {
                 try {
                     // packet populate times
@@ -416,6 +405,8 @@ final public class PacketLogger {
     private static void printUsage() {
         System.err.println("Usage PacketLogger");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println("  [{-l, --logLocation} the directory where to create the log]");
+        System.err.println("    Specifies the directory where the log should be created (default=\".\")");
         System.err.println("  [{-i, --initialLogLength} the preallocated length of the log]");
         System.err.println("    Specifies the preallocated length (in gigabytes) of the log (default=1)");
         System.err.println("  [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
@@ -468,6 +459,7 @@ final public class PacketLogger {
     // entry point
     final public static void main(final String[] args) throws Exception {
         final CmdLineParser parser = new CmdLineParser();
+        final CmdLineParser.Option logLocationOption = parser.addStringOption('l', "logLocation");
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");
         final CmdLineParser.Option activateODSSubheaderOption = parser.addBooleanOption('v', "activateODSSubheader");
@@ -496,7 +488,8 @@ final public class PacketLogger {
                     System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
                     UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(affinityStr));
                 }
-                new PacketLogger((Integer)parser.getOptionValue(initialLogLengthOption, 1),
+                new PacketLogger((String)parser.getOptionValue(logLocationOption, "."), 
+                                 (Integer)parser.getOptionValue(initialLogLengthOption, 1),
                                  (Boolean)parser.getOptionValue(zeroOutInitialOption, false),
                                  (Integer)parser.getOptionValue(pageSizeOption, 4096),
                                  (Integer)parser.getOptionValue(readBufferSizeOption, 8192),

@@ -16,9 +16,9 @@
             <dependencies>
                 <dependency>
                     <groupId>com.neeve</groupId>
-                    <artifactId>nvx-native</artifactId>
+                    <artifactId>nvx-rumi-native</artifactId>
                     <classifier>linux-x86-64</classifier>
-                    <version>${nvx.native.version}</version>
+                    <version>${nvx.rumi.native.version}</version>
                 </dependency>
             </dependencies>
 
@@ -52,9 +52,9 @@
             <dependencies>
                 <dependency>
                     <groupId>com.neeve</groupId>
-                    <artifactId>nvx-native</artifactId>
+                    <artifactId>nvx-rumi-native</artifactId>
                     <classifier>osx-x86-64</classifier>
-                    <version>${nvx.native.version}</version>
+                    <version>${nvx.rumi.native.version}</version>
                 </dependency>
             </dependencies>
 
