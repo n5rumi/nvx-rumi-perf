@@ -1,0 +1,109 @@
+<?xml version="1.0"?>
+<model xmlns="http://www.neeveresearch.com/schema/x-ddl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <env>
+        <!-- Global platform configurations -->
+        <nv>
+            <optimizefor>latency</optimizefor>
+            <enablecpuaffinitymasks>true</enablecpuaffinitymasks>
+            <aep.trace>config</aep.trace>
+        </nv>
+
+        <!-- App configuration -->
+        <driver>
+            <sendRate>100000</sendRate>
+            <sendCount>10000000</sendCount>
+        </driver>
+    </env>
+
+    <busProviders>
+        <provider name="local" providerClass="com.neeve.perf.aep.engine.driver.local.LocalProvider" />
+    </busProviders>
+
+    <buses>
+        <bus name="processor" descriptor="local://.">
+            <channels>
+                <channel name="client" id="1"/>
+            </channels>
+        </bus>
+    </buses>
+
+    <apps>
+        <app name="processor" mainClass="">
+            <messaging>
+                <factories>
+                    <factory name="com.neeve.perf.aep.messages.MessageFactory"/>
+                </factories>
+                <bus name="processor">
+                    <channels>
+                        <channel name="client" join="true"/>
+                    </channels>
+                    <detachedSend enabled="false"/>
+                </bus>
+            </messaging>
+
+            <inboundEventMultiplexing type="FreeThreadedSerialized">
+                <queueDepth>32</queueDepth>
+                <queueDrainerCpuAffinityMask>${processor.muxaffinity::[2]}</queueDrainerCpuAffinityMask>
+            </inboundEventMultiplexing>
+
+            <storage enabled="false">
+                <factories>
+                    <factory name="com.neeve.perf.aep.messages.MessageFactory"/>
+                </factories>
+
+                <clustering enabled="true">
+                    <localIfAddr>${processor.replicator.localifaddr::192.168.2.13}</localIfAddr>
+                    <localPort>${processor.replicator.localport::12000}</localPort>
+                </clustering>
+
+                <persistenceQuorum>1</persistenceQuorum>
+                <persistence enabled="true">
+                    <storeRoot>${processor.tlog.root::rdat}</storeRoot>
+                    <detachedPersist enabled="false"/>
+                    <flushOnCommit>true</flushOnCommit>
+                    <autoFlushSize>0</autoFlushSize>
+                    <initialLogLength>20</initialLogLength>
+                    <pageSize>4096</pageSize>
+                    <zeroOutInitial>true</zeroOutInitial>
+                    <flushUsingMappedMemory>true</flushUsingMappedMemory>
+                </persistence>
+            </storage>
+
+            <replicationPolicy>Asynchronous</replicationPolicy>
+            <setSupportMetadata>false</setSupportMetadata>
+            <setOutboundSequenceNumbers>false</setOutboundSequenceNumbers>
+        </app>
+    </apps>
+
+    <profiles>
+        <profile name="sm">
+            <env>
+                <processor.tlog.root>/work/nvme1n1/trade</processor.tlog.root>
+                <processor.replicator.localifaddr>100.101.102.10</processor.replicator.localifaddr>
+                <processor.replicator.localport>12000</processor.replicator.localport>
+            </env>
+        </profile>
+        <profile name="n5">
+            <env>
+                <processor.tlog.root>/root/work/rumi/rumi-trade/tlog</processor.tlog.root>
+                <processor.replicator.localifaddr>192.168.1.13</processor.replicator.localifaddr>
+                <processor.replicator.localport>12000</processor.replicator.localport>
+            </env>
+        </profile>
+        <profile name="primary">
+            <env>
+                <processor.role>Primary</processor.role>
+                <processor.mainaffinity>[1]</processor.mainaffinity>
+                <processor.muxaffinity>[3]</processor.muxaffinity>
+                <driver.sendAffinity>[2]</driver.sendAffinity>
+            </env>
+        </profile>
+        <profile name="backup">
+            <env>
+                <processor.role>Backup</processor.role>
+                <processor.mainaffinity>[1]</processor.mainaffinity>
+                <processor.muxaffinity>[3]</processor.muxaffinity>
+            </env>
+        </profile>
+    </profiles>
+</model>

@@ -25,7 +25,7 @@
 
 <model xmlns="http://www.neeveresearch.com/schema/x-adml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" namespace="com.neeve.perf.aep.messages" defaultFactoryId="1">
     <factories>
-        <factory name="Factory" id="1"/>
+        <factory name="MessageFactory" id="1"/>
     </factories>
 
     <messages>

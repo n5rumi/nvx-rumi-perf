@@ -61,7 +61,7 @@ final class Configurer {
         final MessageBusDescriptor busDescriptor = configureMessageBus(appName);
 
         // register message view factory
-        MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.aep.messages.Factory");
+        MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.aep.messages.MessageFactory");
 
         // prepare channel config
         // ...... messages channel
