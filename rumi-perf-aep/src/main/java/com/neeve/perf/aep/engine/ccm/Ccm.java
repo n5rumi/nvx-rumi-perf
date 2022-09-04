@@ -21,6 +21,12 @@
  */
 package com.neeve.perf.aep.engine.ccm;
 
+import java.util.Arrays;
+import java.util.HashSet;
+
+import com.neeve.aep.AepEngineDescriptor;
+import com.neeve.aep.AepEventDispatcher;
+import com.neeve.aep.annotations.EventHandler;
 import com.neeve.config.Config;
 import com.neeve.emx.EmxFactory;
 import com.neeve.emx.EmxNwLnkAcceptor;
@@ -32,6 +38,11 @@ import com.neeve.emx.IEmxNwLnkClientEndpoint;
 import com.neeve.emx.IEmxNwLnkServerEndpoint;
 import com.neeve.emx.IEmxNwLnkPeerEndpoint;
 import com.neeve.event.IEventHandler;
+import com.neeve.event.IEventMultiplexer;
+import com.neeve.event.EventMultiplexerFreeThreadedSerialized;
+import com.neeve.event.EventMultiplexerFreeThreadedSerialized;
+import com.neeve.event.EventMultiplexerPassThrough;
+import com.neeve.event.EventMultiplexerSingleThreaded;
 import com.neeve.io.IOBuffer;
 import com.neeve.io.IIOBufferBackedEntity;
 import com.neeve.ods.StoreDescriptor;
@@ -55,7 +66,7 @@ import com.neeve.util.UtlProc;
 import com.neeve.util.UtlThread;
 import com.neeve.util.UtlTime;
 
-final class Ccm implements IEventHandler {
+final class Ccm {
     abstract private class Replicator {
         protected String _descriptor;
 
@@ -170,14 +181,41 @@ final class Ccm implements IEventHandler {
         }
     }
 
+    final private class MultiplexEventHandler implements IEventHandler {
+        @Override
+        final public void onEvent(final com.neeve.event.Event event) {
+            _multiplexer.multiplexEvent(event, 0);
+        }
+    }
+
+    final private class DispatchEventHandler implements IEventHandler {
+        @Override
+        final public void onEvent(final com.neeve.event.Event event) {
+            switch (event.getType()) {
+                case SmaEventTypes.MESSAGE:
+                    onMessage((Message)(((MessageEvent)event).getMessageView()));
+                    break;
+
+                default:
+                    break;
+            }
+//            _dispatcher.onEvent(event);
+        }
+    }
+
     final private static String APP_NAME = "processor";
     final private Processor _processor;
     final private boolean _primary;
     final private long _mainAffinity;
+    final private AepEngineDescriptor _engineDescriptor;
     final private StoreDescriptor _storeDescriptor;
     final private MessageBusDescriptor _busDescriptor;
     final private RogMessageLog _log;
     final private RdmaReplicator _replicator;
+    final private MultiplexEventHandler _multiplexEventHandler;
+    final private DispatchEventHandler _dispatchEventHandler;
+    final private IEventMultiplexer _multiplexer;
+    final private AepEventDispatcher _dispatcher;
     private MessageBusBinding _binding;
     private MessageChannel _channel;
     private IRogMessage _inMessage;
@@ -194,6 +232,7 @@ final class Ccm implements IEventHandler {
         // load descriptors
         _storeDescriptor = StoreDescriptor.exists(APP_NAME) ? StoreDescriptor.load(APP_NAME) : null;
         _busDescriptor = MessageBusDescriptor.load(APP_NAME, APP_NAME);
+        _engineDescriptor = AepEngineDescriptor.load(APP_NAME);
         
         // register factories
         MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.aep.messages.MessageFactory"); 
@@ -214,13 +253,45 @@ final class Ccm implements IEventHandler {
         else {
             _replicator = null;
         }
+
+        // create the dispatcher
+        _dispatcher = AepEventDispatcher.create(new HashSet<Object>(Arrays.asList(new Object[] { this })), null);
+
+        // create the event handlers
+        _multiplexEventHandler = new MultiplexEventHandler();
+        _dispatchEventHandler = new DispatchEventHandler();
+
+        // create and open the multiplexer
+        switch (_engineDescriptor.getEventMultiplexerType()) {
+            case FreeThreadedSerialized:
+                _multiplexer = EventMultiplexerFreeThreadedSerialized.create(_engineDescriptor.getName(),
+                                                                             _engineDescriptor.getAdministrative(),
+                                                                             _dispatchEventHandler,
+                                                                             _engineDescriptor.getEventMultiplexerProperties());
+                break;
+
+            case DedicatedThreaded:
+                _multiplexer = EventMultiplexerSingleThreaded.create(_engineDescriptor.getName(),
+                                                                     _engineDescriptor.getAdministrative(),
+                                                                     _dispatchEventHandler,
+                                                                     _engineDescriptor.getEventMultiplexerProperties());
+                break;
+
+            default:
+                _multiplexer = EventMultiplexerPassThrough.create(_engineDescriptor.getName(),
+                                                                  _engineDescriptor.getAdministrative(),
+                                                                  _dispatchEventHandler,
+                                                                  _engineDescriptor.getEventMultiplexerProperties());
+
+        }
+        _multiplexer.open();
     }
 
     final private void checkAndStartMessaging() {
         try {
             if (_primary) {
                 System.out.println("Starting messaging...");
-                _binding = MessageBusBindingFactory.getInstance().createBinding(APP_NAME, _busDescriptor, this);
+                _binding = MessageBusBindingFactory.getInstance().createBinding(APP_NAME, _busDescriptor, _multiplexEventHandler);
                 (_channel = _binding.getMessageChannel("client")).join(0);
                 _binding.start();
             }
@@ -259,13 +330,14 @@ final class Ccm implements IEventHandler {
         }
     }
 
-    final private void onMessage(final IRogMessage message) {
+    @EventHandler
+    final public void onMessage(final Message message) {
         try {
             // store inMessage
             _inMessage = message;
 
             // dispatch
-            _processor.handleMessage((Message)message);
+            _processor.handleMessage(message);
 
             // commit
             commit();
@@ -300,20 +372,5 @@ final class Ccm implements IEventHandler {
 
     final void sendMessage(final IRogMessage message) {
         _outMessage = message;
-    }
-
-    /**
-     * Messaging event handler
-     */
-    @Override
-    final public void onEvent(final com.neeve.event.Event event) {
-        switch (event.getType()) {
-            case SmaEventTypes.MESSAGE:
-                onMessage((IRogMessage)(((MessageEvent)event).getMessageView()));
-                break;
-
-            default:
-                break;
-        }
     }
 }

@@ -33,13 +33,16 @@ import com.neeve.aep.AepMessageSender;
 import com.neeve.aep.annotations.EventHandler;
 import com.neeve.config.Config;
 import com.neeve.config.VMConfigurer;
+import com.neeve.event.IEventHandler;
 import com.neeve.perf.aep.engine.LatencyRecorder;
 import com.neeve.perf.aep.messages.Event;
 import com.neeve.perf.aep.messages.Message;
+import com.neeve.sma.event.MessageEvent;
+import com.neeve.sma.event.SmaEventTypes;
 import com.neeve.util.UtlTailoring;
 import com.neeve.util.UtlTime;
 
-final public class Processor {
+final public class Processor implements IEventHandler {
     final private AepMessageSender _messageSender;
     final private AepEngine _engine;
 
@@ -51,15 +54,24 @@ final public class Processor {
         engineDescriptor.setHAPolicy(AepEngine.HAPolicy.EventSourcing);
         _engine = AepEngine.create(engineDescriptor, 
                                    null,
-                                   new HashSet<Object>(Arrays.asList(new Object[] { this })), 
-                                   null, 
+                                   //new HashSet<Object>(Arrays.asList(new Object[] { this })), 
+                                   new HashSet<Object>(Arrays.asList(new Object[] { })), 
+                                   this,
+                                   //null, 
                                    new HashSet<AepMessageSender>(Arrays.asList(new AepMessageSender[] { _messageSender })), 
                                    null);
     }
 
+    final private void run() throws Exception {
+        // start engine
+        _engine.start();
 
-    @EventHandler
-    final public void onMessage(final Message message) throws Exception {
+        // block and wait. the remainder of the app is driven by inbound messages
+        Thread.sleep(Long.MAX_VALUE);
+    }
+
+    //@EventHandler
+    final private void onMessage(final Message message) throws Exception {
         // record w2b
         final long ts1 = UtlTime.now();
         LatencyRecorder.recordW2b(ts1 - message.getPostWireTs());
@@ -78,12 +90,21 @@ final public class Processor {
         LatencyRecorder.recordS(UtlTime.now() - ts3);
     }
 
-    final private void run() throws Exception {
-        // start engine
-        _engine.start();
+    @Override
+    final public void onEvent(final com.neeve.event.Event event) {
+        try {
+            switch (event.getType()) {
+                case SmaEventTypes.MESSAGE:
+                    onMessage((Message)(((MessageEvent)event).getMessageView()));
+                    break;
 
-        // block and wait. the remainder of the app is driven by inbound messages
-        Thread.sleep(Long.MAX_VALUE);
+                default:
+                    break;
+            }
+        }
+        catch (Throwable e) {
+            throw new RuntimeException(e);
+        }
     }
 
     final public static void main(final String args[]) {

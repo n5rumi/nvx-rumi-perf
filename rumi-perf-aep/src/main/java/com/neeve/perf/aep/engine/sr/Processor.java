@@ -68,6 +68,14 @@ final public class Processor {
         };
     }
 
+    final private void run() throws Exception {
+        // start engine
+        _engine.start();
+
+        // block and wait. the remainder of the app is driven by inbound messages
+        Thread.sleep(Long.MAX_VALUE);
+    }
+
     @EventHandler
     final public void onMessage(final Message message, final Repository repository) throws Exception {
         // record w2b
@@ -86,14 +94,6 @@ final public class Processor {
         event.setPostWireTs(message.getPostWireTs());
         _messageSender.sendMessage(1, event);
         LatencyRecorder.recordS(UtlTime.now() - ts3);
-    }
-
-    final private void run() throws Exception {
-        // start engine
-        _engine.start();
-
-        // block and wait. the remainder of the app is driven by inbound messages
-        Thread.sleep(Long.MAX_VALUE);
     }
 
     final public static void main(final String args[]) {
