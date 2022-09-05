@@ -21,9 +21,6 @@
  */
 package com.neeve.perf.sma;
 
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
-
 import com.neeve.event.IEventHandler;
 import com.neeve.sma.MessageBusBinding;
 import com.neeve.sma.MessageBusBindingFactory;
