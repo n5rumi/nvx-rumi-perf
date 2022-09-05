@@ -38,6 +38,8 @@ import com.neeve.rog.IRogMessageLogger;
 import com.neeve.rog.log.RogMessageLog;
 import com.neeve.rog.log.RogLogReader;
 import com.neeve.sma.MessageViewFactoryRegistry;
+import com.neeve.util.UtlConstants;
+import com.neeve.util.UtlThread;
 
 final public class MessageLogger {
     final private class MessageReceiver implements IRogMessageLogger.IMessageReceiver {
@@ -140,7 +142,7 @@ final public class MessageLogger {
                     final long t0 = recordWriteTimes ? System.nanoTime() : 0l;
                     _logger.log(message, commitEnd);
                     if (recordWriteTimes) writeTimes[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
-                    if (syncOnCommit) {
+                    if (commitEnd && syncOnCommit) {
                         long t1 = recordWriteTimes ? System.nanoTime() : 0l;
                         _logger.flush(syncOnCommit);
                         if (recordWriteTimes) flushTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
@@ -281,54 +283,62 @@ final public class MessageLogger {
     }
 
     private static void printUsage() {
-        System.err.println("Usage MessageLogger [{-d, --detached} detached]");
-        System.err.println("                      Switches detached writes (concurrent write in a separate thread) on or off (default=false)");
-        System.err.println("                    [{-q, --queueDepth} queue depth for detached writes]");
-        System.err.println("                      Specifies the queue depth for detached writes (default=1024)");
-        System.err.println("                      <This option only applies to detached writes>");
-        System.err.println("                    [{-l, --publisherClaimStrategy} disruptor publisher claim strategy for detached writes]");
-        System.err.println("                      Specifies the disruptor publisher claim strategy. Valid values are SingleThreaded | MultiThreaded | MultiThreadedSufficientCores (default=MultiThreadedSufficientCores)");
-        System.err.println("                      <This option only applies to detached writes>");
-        System.err.println("                    [{-w, --writerWaitStrategy} disruptor writer wait strategy for detached writes]");
-        System.err.println("                      Specifies the disruptor writer claim strategy. Valid values are Sleeping | Yielding | Blocking | BusySpin (default=Yielding)");
-        System.err.println("                      <This option only applies to detached writes>");
-        System.err.println("                    [{-t, --detachedMessageSerialization} specifies whether message serialization occurs in detached thread]");
-        System.err.println("                      Specifies whether message serialization to packet form occurs in the detached writer thread (default=false)");
-        System.err.println("                      <This option only applies to detached writes>");
-        System.err.println("                    [{-f, --flushOnCommit} whether to flush the transaction log on every commit]");
-        System.err.println("                      Specifies whether the in memory cached entries of the log are forcibly flushed on every commit (default=false)");
-        System.err.println("                      <Note: A flush does not imply sync>");
-        System.err.println("                    [{-o, --logMode} the transaction log open mode]");
-        System.err.println("                      Specifies the mode to open the transaction log in, Valid values are 'rw', 'rws' and 'rwd' (default='rw')");
-        System.err.println("                    [{-w, --logLocation} the directory where to create the log]");
-        System.err.println("                      Specifies the directory where the log should be created (default=\".\")");
-        System.err.println("                    [{-i, --initialLogLength} the preallocated length of the transaction log]");
-        System.err.println("                      Specifies the preallocated length (in gigabytes) of the transaction log (default=1)");
-        System.err.println("                    [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
-        System.err.println("                      Specifies whether to zero out the preallocated length of the transaction log (default=false)");
-        System.err.println("                    [{-p, --pageSize} specifies the disk subsystem page size]");
-        System.err.println("                      Specifies (in bytes) the page size to use when reading/writing from/to disk (default=8192)");
-        System.err.println("                    [{-b, --readBufferSize} specifies the log read buffer size]");
-        System.err.println("                      Specifies, in bytes, the log's read buffer size (default=8192)");
-        System.err.println("                    [{-a, --writeBufferSize} specifies the log write buffer size]");
-        System.err.println("                      Specifies, in bytes, the log's write buffer size (default=8192)");
-        System.err.println("                    [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped region of the log");
-        System.err.println("                      Specifies whether to use a memory mapped region of the log to perform flush operations (default=false)");
-        System.err.println("                    [{-n, --numPerCommit} number of writes per commit]");
-        System.err.println("                      Number of writes per commit (default=1)");
-        System.err.println("                    [{-y, --syncOnCommit} force sync on every commit]");
-        System.err.println("                      Forcibly sync to disk on each commit (default=false)");
-        System.err.println("                    [{-c, --count} number of messages to persist]");
-        System.err.println("                      Number of messages to persist (default=10,000,000)");
-        System.err.println("                    [{-r, --rate} write rate]");
-        System.err.println("                      Rate at which to persist messages (default=-1 (unlimited))");
-        System.err.println("                    [{-q, --wtime} record write times");
-        System.err.println("                      Records how long it takes to write each message to the log (default=false)");
-        System.err.println("                    [{-e, --prepareForRandomRead} prepares the received message for random access on read");
-        System.err.println("                      Invokes pojo() on message read to prepare it for random read (default=false)");
-        System.err.println("                    [{-g, --deserializeOnRead} deserialize the contents of a read message");
-        System.err.println("                      Deserializes the contents of a read message to local variables in the receiver code (default=false)");
-        System.err.println("                    [{-h, --help} print this help string]");
+        System.err.println("Usage MessageLogger");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-w, --logLocation} the directory where to create the log]");
+        System.err.println("   Specifies the directory where the log should be created (default=\".\")");
+        System.err.println(" [{-o, --logMode} the transaction log open mode]");
+        System.err.println("   Specifies the mode to open the transaction log in, Valid values are 'rw', 'rws' and 'rwd' (default='rw')");
+        System.err.println(" [{-i, --initialLogLength} the preallocated length of the transaction log]");
+        System.err.println("   Specifies the preallocated length (in gigabytes) of the transaction log (default=1)");
+        System.err.println(" [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
+        System.err.println("   Specifies whether to zero out the preallocated length of the transaction log (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped region of the log");
+        System.err.println("   Specifies whether to use a memory mapped region of the log to perform flush operations (default=false)");
+        System.err.println(" [{-a, --writeBufferSize} specifies the log write buffer size]");
+        System.err.println("   Specifies, in bytes, the log's write buffer size (default=8192)");
+        System.err.println(" [{-f, --flushOnCommit} whether to flush the transaction log on every commit]");
+        System.err.println("   Specifies whether the in memory cached entries of the log are forcibly flushed on every commit (default=false)");
+        System.err.println("   <Note: A flush does not imply sync>");
+        System.err.println(" [{-n, --numPerCommit} number of writes per commit]");
+        System.err.println("   Number of writes per commit (default=1)");
+        System.err.println(" [{-y, --syncOnCommit} force sync on every commit]");
+        System.err.println("   Forcibly sync to disk on each commit (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-d, --detached} detached]");
+        System.err.println("   Switches detached writes (concurrent write in a separate thread) on or off (default=false)");
+        System.err.println(" [{-q, --queueDepth} queue depth for detached writes]");
+        System.err.println("   Specifies the queue depth for detached writes (default=1024)");
+        System.err.println("   <This option only applies to detached writes>");
+        System.err.println(" [{-l, --publisherClaimStrategy} disruptor publisher claim strategy for detached writes]");
+        System.err.println("   Specifies the disruptor publisher claim strategy. Valid values are SingleThreaded | MultiThreaded | MultiThreadedSufficientCores (default=MultiThreadedSufficientCores)");
+        System.err.println("   <This option only applies to detached writes>");
+        System.err.println(" [{-w, --writerWaitStrategy} disruptor writer wait strategy for detached writes]");
+        System.err.println("   Specifies the disruptor writer claim strategy. Valid values are Sleeping | Yielding | Blocking | BusySpin (default=Yielding)");
+        System.err.println("   <This option only applies to detached writes>");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-b, --readBufferSize} specifies the log read buffer size]");
+        System.err.println("   Specifies, in bytes, the log's read buffer size (default=8192)");
+        System.err.println(" [{-p, --pageSize} specifies the disk subsystem page size]");
+        System.err.println("   Specifies (in bytes) the page size to use when reading/writing from/to disk (default=8192)");
+        System.err.println(" [{-e, --prepareForRandomRead} prepares the received message for random access on read");
+        System.err.println("   Invokes pojo() on message read to prepare it for random read (default=false)");
+        System.err.println(" [{-g, --deserializeOnRead} deserialize the contents of a read message");
+        System.err.println("   Deserializes the contents of a read message to local variables in the receiver code (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-c, --count} number of messages to persist]");
+        System.err.println("   Number of messages to persist (default=10,000,000)");
+        System.err.println(" [{-r, --rate} write rate]");
+        System.err.println("   Rate at which to persist messages (default=-1 (unlimited))");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-q, --wtime} record write times");
+        System.err.println("   Records how long it takes to write each message to the log (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-j, --affinity} CPU affinity of the write/read thread");
+        System.err.println("   Sets the CPU affinity of the thread performing the read/write (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-h, --help} print this help string]");
     }
 
     // entry point
@@ -338,7 +348,6 @@ final public class MessageLogger {
         final CmdLineParser.Option queueDepthOption = parser.addIntegerOption('q', "queueDepth");
         final CmdLineParser.Option publisherClaimStrategyOption = parser.addStringOption('l', "publisherClaimStrategy");
         final CmdLineParser.Option writerWaitStrategyOption = parser.addStringOption('w', "writerWaitStrategy");
-        final CmdLineParser.Option detachedMessageSerializationOption = parser.addBooleanOption('t', "detachedMessageSerialization");
         final CmdLineParser.Option logModeOption = parser.addStringOption('m', "logMode");
         final CmdLineParser.Option logLocationOption = parser.addStringOption('w', "logLocation");
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
@@ -355,16 +364,22 @@ final public class MessageLogger {
         final CmdLineParser.Option recordWriteTimesOption = parser.addBooleanOption('q', "wtime");
         final CmdLineParser.Option prepareForRandomReadOption = parser.addBooleanOption('e', "prepareForRandomRead");
         final CmdLineParser.Option deserializeOnReadOption = parser.addBooleanOption('g', "deserializeOnRead");
+        final CmdLineParser.Option affinityOption = parser.addStringOption('j', "affinity");
         final CmdLineParser.Option helpOption = parser.addBooleanOption('h', "help");
         try {
             parser.parse(args);
             if (!((Boolean)parser.getOptionValue(helpOption, false))) {
+                final String affinityStr = (String)parser.getOptionValue(affinityOption , null);
+                if (affinityStr != null) {
+                    System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+                    UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(affinityStr));
+                }
+
                 final Properties props = new Properties();
-//                props.setProperty(RogLog.PROP_DETACHED, ((Boolean)parser.getOptionValue(detachedOption, false)) ? "true" : "false");
-//                props.setProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(queueDepthOption, 1024)));
-//                props.setProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY, (String)parser.getOptionValue(publisherClaimStrategyOption, "SingleThreaded"));
-//                props.setProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
-//                props.setProperty(RogLog.PROP_DETACHED_MESSAGE_SERIALIZATION, ((Boolean)parser.getOptionValue(detachedMessageSerializationOption, false)) ? "false" : "true");
+                props.setProperty(RogMessageLog.PROP_DETACHED, ((Boolean)parser.getOptionValue(detachedOption, false)) ? "true" : "false");
+                props.setProperty(RogMessageLog.PROP_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(queueDepthOption, 1024)));
+                props.setProperty(RogMessageLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY, (String)parser.getOptionValue(publisherClaimStrategyOption, "SingleThreaded"));
+                props.setProperty(RogMessageLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
                 props.setProperty(RogMessageLog.PROP_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(flushOnCommitOption, false)) ? "true" : "false");
                 props.setProperty(RogMessageLog.PROP_LOG_LOCATION, (String)parser.getOptionValue(logLocationOption, "."));
                 props.setProperty(RogMessageLog.PROP_LOG_MODE, (String)parser.getOptionValue(logModeOption, "rw"));
@@ -377,11 +392,10 @@ final public class MessageLogger {
 
                 System.out.println("");
                 System.out.println("***** Parameters");
-//                System.out.println("***** ...detached=" + props.getProperty(RogMessageLog.PROP_DETACHED));
-//                System.out.println("***** ......queueDepth=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_DEPTH));
-//                System.out.println("***** ......publisherClaimStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY));
-//                System.out.println("***** ......writerWaitStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY));
-//                System.out.println("***** ......detachedMessageSerialization=" + props.getProperty(RogMessageLog.PROP_DETACHED_MESSAGE_SERIALIZATION));
+                System.out.println("***** ...detached=" + props.getProperty(RogMessageLog.PROP_DETACHED));
+                System.out.println("***** ......queueDepth=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_DEPTH));
+                System.out.println("***** ......publisherClaimStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY));
+                System.out.println("***** ......writerWaitStrategy=" + props.getProperty(RogMessageLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY));
                 System.out.println("***** ...logLocation=" + props.getProperty(RogMessageLog.PROP_LOG_LOCATION));
                 System.out.println("***** ...logMode=" + props.getProperty(RogMessageLog.PROP_LOG_MODE));
                 System.out.println("***** ...initialLogLength=" + props.getProperty(RogMessageLog.PROP_INITIAL_LOG_LENGTH));
