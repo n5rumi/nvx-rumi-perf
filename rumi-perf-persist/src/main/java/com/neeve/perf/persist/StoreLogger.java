@@ -350,7 +350,7 @@ final public class StoreLogger {
     }
 
     private static void printUsage() {
-        System.err.println("Usage StoreLogger [{-d, --detached} detached]");
+        System.err.println("Usage StoreLogger");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-o, --logMode} the transaction log open mode]");
         System.err.println("   Specifies the mode to open the transaction log in, Valid values are 'rw', 'rws' and 'rwd' (default='rw')");
