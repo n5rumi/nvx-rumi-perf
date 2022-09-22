@@ -117,12 +117,10 @@ final public class MessageLogger {
                              final int rate,
                              final int numPerCommit,
                              final boolean syncOnCommit,
-                             final boolean recordWriteTimes,
+                             final boolean recordTimes,
                              final long nanoTimeOverhead) {
         System.out.println("Writing...");
-        final int[] writeTimes = recordWriteTimes ? new int[count] : null;
-        final int[] flushTimes = recordWriteTimes ? new int[count] : null;
-        final int[] totalTimes = recordWriteTimes ? new int[count] : null;
+        final int[] times = recordTimes ? new int[count] : null;
         try {
             int i = 1;
             final long start = System.nanoTime();
@@ -133,21 +131,14 @@ final public class MessageLogger {
             boolean warmUpCompleted = false;
             int postWarmUpCount = 0;
             long postWarmUpStart = 0;
-            int numFlushes = 0;
             final IRogMessage message = createMessage();
             while (i < count) {
                 final long current = System.nanoTime();
                 if (current >= next) {
                     final boolean commitEnd = (i % numPerCommit) == 0;
-                    final long t0 = recordWriteTimes ? System.nanoTime() : 0l;
-                    _logger.log(message, commitEnd);
-                    if (recordWriteTimes) writeTimes[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
-                    if (commitEnd && syncOnCommit) {
-                        long t1 = recordWriteTimes ? System.nanoTime() : 0l;
-                        _logger.flush(syncOnCommit);
-                        if (recordWriteTimes) flushTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
-                    }
-                    if (recordWriteTimes) totalTimes[i] = (int)(System.nanoTime() - t0 - (syncOnCommit ? 3 : 2) * nanoTimeOverhead);
+                    final long t0 = recordTimes ? System.nanoTime() : 0l;
+                    _logger.log(message, false, commitEnd, commitEnd && syncOnCommit);
+                    if (recordTimes) times[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
                     next += nanosPerMsg;
                     di++;
                     i++;
@@ -171,39 +162,15 @@ final public class MessageLogger {
             final long current = System.nanoTime();
             final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
             System.out.println("Done (Written=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
-            if (recordWriteTimes) {
+            if (recordTimes) {
                 try {
-                    // write times
-                    System.out.println("Writing write times...");
-                    FileOutputStream fos = new FileOutputStream(new File("writetimes.bin"));
+                    // times
+                    System.out.println("Writing times...");
+                    FileOutputStream fos = new FileOutputStream(new File("times.bin"));
                     DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
                     for (int k = 0; k < count; k++) {
                         dos.writeInt(k);
-                        dos.writeInt(writeTimes[k]);
-                    }
-                    dos.flush();
-                    dos.close();
-
-                    // flush times
-                    if (numFlushes > 0) {
-                        System.out.println("Writing flush times...");
-                        fos = new FileOutputStream(new File("flushtimes.bin"));
-                        dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                        for (int k = 0; k < numFlushes; k++) {
-                            dos.writeInt(k);
-                            dos.writeInt(flushTimes[k]);
-                        }
-                        dos.flush();
-                        dos.close();
-                    }
-
-                    // total times
-                    System.out.println("Total times...");
-                    fos = new FileOutputStream(new File("totaltimes.bin"));
-                    dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                    for (int k = 0; k < count; k++) {
-                        dos.writeInt(k);
-                        dos.writeInt(totalTimes[k]);
+                        dos.writeInt(times[k]);
                     }
                     dos.flush();
                     dos.close();
@@ -239,7 +206,7 @@ final public class MessageLogger {
                            final boolean syncOnCommit,
                            final boolean prepareForRandomRead,
                            final boolean deserializeOnRead,
-                           final boolean recordWriteTimes) throws Exception {
+                           final boolean recordTimes) throws Exception {
         try {
             // calculate nanoTime overhead
             long nanoTimeOverhead = 0l;
@@ -266,7 +233,7 @@ final public class MessageLogger {
             }
 
             // write
-            write(count, rate, numPerCommit, syncOnCommit, recordWriteTimes, nanoTimeOverhead);
+            write(count, rate, numPerCommit, syncOnCommit, recordTimes, nanoTimeOverhead);
 
             // spacer
             System.out.println("");
@@ -332,7 +299,7 @@ final public class MessageLogger {
         System.err.println(" [{-r, --rate} write rate]");
         System.err.println("   Rate at which to persist messages (default=-1 (unlimited))");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println(" [{-q, --wtime} record write times");
+        System.err.println(" [{-q, --time} record write times");
         System.err.println("   Records how long it takes to write each message to the log (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-j, --affinity} CPU affinity of the write/read thread");
@@ -361,7 +328,7 @@ final public class MessageLogger {
         final CmdLineParser.Option syncOnCommitOption = parser.addBooleanOption('y', "syncOnCommit");
         final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
-        final CmdLineParser.Option recordWriteTimesOption = parser.addBooleanOption('q', "wtime");
+        final CmdLineParser.Option recordTimesOption = parser.addBooleanOption('q', "time");
         final CmdLineParser.Option prepareForRandomReadOption = parser.addBooleanOption('e', "prepareForRandomRead");
         final CmdLineParser.Option deserializeOnReadOption = parser.addBooleanOption('g', "deserializeOnRead");
         final CmdLineParser.Option affinityOption = parser.addStringOption('j', "affinity");
@@ -413,14 +380,14 @@ final public class MessageLogger {
                 System.out.println("***** ...rate=" + rate);
                 final int count = (Integer)parser.getOptionValue(countOption, 10000000);
                 System.out.println("***** ...count=" + count);
-                final boolean recordWriteTimes = ((Boolean)parser.getOptionValue(recordWriteTimesOption, false));
-                System.out.println("***** ...recordWriteTimes=" + recordWriteTimes);
+                final boolean recordTimes = ((Boolean)parser.getOptionValue(recordTimesOption, false));
+                System.out.println("***** ...recordTimes=" + recordTimes);
                 final boolean prepareForRandomRead = ((Boolean)parser.getOptionValue(prepareForRandomReadOption, false));
                 System.out.println("***** ...prepareForRandomRead=" + prepareForRandomRead);
                 final boolean deserializeOnRead = ((Boolean)parser.getOptionValue(deserializeOnReadOption, false));
                 System.out.println("***** ...deserializeOnRead=" + deserializeOnRead);
                 System.out.println("");
-                new MessageLogger(props).run(count, rate, numPerCommit, syncOnCommit, prepareForRandomRead, deserializeOnRead, recordWriteTimes);
+                new MessageLogger(props).run(count, rate, numPerCommit, syncOnCommit, prepareForRandomRead, deserializeOnRead, recordTimes);
             }
             else {
                 printUsage();

@@ -31,6 +31,7 @@ import java.util.Properties;
 
 import com.neeve.io.IOBuffer;
 import com.neeve.ods.IStoreBinding;
+import com.neeve.ods.StoreBinding;
 import com.neeve.ods.StoreCommitEntry;
 import com.neeve.perf.serialization.rumi.quark.Car;
 import com.neeve.perf.serialization.rumi.quark.serial.CarBenchmark;
@@ -168,30 +169,28 @@ final public class PacketLogger {
         return car;
     }
 
-    final private PktPacket createPacket(final boolean activateODSSubheader) {
-        final PktPacket packet = PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
-        if (activateODSSubheader) {
-            packet.getHeader().activateODSSubheader(false);
-        }
-        return packet;
+    final private PktPacket createPacket() {
+        return PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
     }
 
-    final private PktPacket populatePacket(final IRogMessage message, final PktPacket packet, final StoreCommitEntry commitEntry) {
+    final private PktPacket populatePacket(final IRogMessage message, final PktPacket packet, final boolean populateStorePacketMetadata) {
         message.serializeTo(packet);
-        if (commitEntry != null) {
-            commitEntry.init(IStoreBinding.Operation.Send,
-                             message.getOid(),
-                             message.getOfid(),
-                             message.getObjectType(),
-                             message.getTransactionId(),
-                             message.getStableTransactionId(),
-                             message.getCheckpointVersion(),
-                             message,
-                             packet,
-                             message.getContentEncodingType(),
-                             false,
-                             true);
+        if (populateStorePacketMetadata) {
+            StoreBinding.prepareStorePacketHeader(message,
+                                                  packet,
+                                                  IStoreBinding.Operation.Send,
+                                                  message.getOid(),
+                                                  message.getOfid(),
+                                                  message.getObjectType(),
+                                                  message.getTransactionId(),
+                                                  message.getStableTransactionId(),
+                                                  message.getCheckpointVersion(),
+                                                  message.getContentEncodingType(),
+                                                  false,
+                                                  true,
+                                                  null);
         }
+        packet.sync();
         return packet;
     }
 
@@ -209,18 +208,17 @@ final public class PacketLogger {
                              final int rate,
                              final boolean sync,
                              final boolean supportTailing,
-                             final boolean activateODSSubheader,
+                             final boolean populateStorePacketMetadata,
                              final int flushAfter,
-                             final boolean recordWriteTimes,
+                             final boolean recordTimes,
                              final long nanoTimeOverhead) {
         System.out.println("Writing...");
         final IRogMessage message = createMessage();
-        final PktPacket packet = createPacket(activateODSSubheader);
-        final StoreCommitEntry commitEntry = activateODSSubheader ? StoreCommitEntry.create() : null;
-        final int[] populateTimes = recordWriteTimes ? new int[count] : null;
-        final int[] writeTimes = recordWriteTimes ? new int[count] : null;
-        final int[] flushTimes = recordWriteTimes ? new int[count] : null;
-        final int[] totalTimes = recordWriteTimes ? new int[count] : null;
+        final PktPacket packet = createPacket();
+        final int[] populateTimes = recordTimes ? new int[count] : null;
+        final int[] writeTimes = recordTimes ? new int[count] : null;
+        final int[] flushTimes = recordTimes ? new int[count] : null;
+        final int[] totalTimes = recordTimes ? new int[count] : null;
         try {
             int i = 0;
             final long start = System.nanoTime();
@@ -233,20 +231,20 @@ final public class PacketLogger {
             while (i < count) {
                 final long current = System.nanoTime();
                 if (current >= next) {
-                    long t0 = recordWriteTimes ? System.nanoTime() : 0l;
-                    populatePacket(message, packet, commitEntry);
-                    if (recordWriteTimes) populateTimes[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
-                    long t1 = recordWriteTimes ? System.nanoTime() : 0l;
+                    long t0 = recordTimes ? System.nanoTime() : 0l;
+                    populatePacket(message, packet, populateStorePacketMetadata);
+                    if (recordTimes) populateTimes[i] = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
+                    long t1 = recordTimes ? System.nanoTime() : 0l;
                     _log.write(packet, sync ? PktRecoveryLog.FLG_SYNC : 0);
-                    if (recordWriteTimes) writeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
+                    if (recordTimes) writeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
                     if (--numToFlush == 0) {
-                        t1 = recordWriteTimes ? System.nanoTime() : 0l;
+                        t1 = recordTimes ? System.nanoTime() : 0l;
                         _log.flush(sync ? PktRecoveryLog.FLG_SYNC : 0);
-                        if (recordWriteTimes) flushTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
+                        if (recordTimes) flushTimes[numFlushes] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
                         numFlushes++;
                         numToFlush = flushAfter;
                     }
-                    if (recordWriteTimes) totalTimes[i] = (int)(System.nanoTime() - t0 - ((numToFlush == flushAfter) ? 5 : 4) * nanoTimeOverhead);
+                    if (recordTimes) totalTimes[i] = (numToFlush == flushAfter) ? ((populateTimes[i] + writeTimes[i] + flushTimes[numFlushes-1])) : (populateTimes[i] + writeTimes[i]);
                     next += nanosPerMsg;
                     di++;
                     i++;
@@ -262,7 +260,7 @@ final public class PacketLogger {
             final long current = System.nanoTime();
             final int overallRate = (int)((count * 1000000000L) / (current - start));
             System.out.println("Done (Written=" + i + " Rate=" + overallRate + ")");
-            if (recordWriteTimes) {
+            if (recordTimes) {
                 try {
                     // packet populate times
                     System.out.println("Writing packet populate times...");
@@ -352,11 +350,11 @@ final public class PacketLogger {
                            final boolean sync,
                            boolean supportTailing,
                            final boolean tail,
-                           final boolean activateODSSubheader,
+                           final boolean populateStorePacketMetadata,
                            final int flushAfter,
                            final boolean readUsingMappedMemory,
                            final boolean usePacketBufferReceiver,
-                           final boolean recordWriteTimes) {
+                           final boolean recordTimes) {
         // dump run parameters
         if (tail) {
             supportTailing = true;
@@ -368,11 +366,11 @@ final public class PacketLogger {
         System.out.println("*** ...sync=" + sync);
         System.out.println("*** ...supportTailing=" + supportTailing);
         System.out.println("*** ...tail=" + tail);
-        System.out.println("*** ...activateODSSubheader=" + activateODSSubheader);
+        System.out.println("*** ...populateStorePacketMetadata=" + populateStorePacketMetadata);
         System.out.println("*** ...flushAfter=" + flushAfter + " (0=disabled)");
         System.out.println("*** ...readUsingMappedMemory=" + readUsingMappedMemory);
         System.out.println("*** ...usePacketBufferReceiver=" + usePacketBufferReceiver);
-        System.out.println("*** ...recordWriteTimes=" + recordWriteTimes);
+        System.out.println("*** ...recordTimes=" + recordTimes);
         System.out.println("");
 
         // calculate nanoTime overhead
@@ -403,7 +401,7 @@ final public class PacketLogger {
             }
 
             // write
-            write(count, rate, sync, supportTailing, activateODSSubheader, flushAfter, recordWriteTimes, nanoTimeOverhead);
+            write(count, rate, sync, supportTailing, populateStorePacketMetadata, flushAfter, recordTimes, nanoTimeOverhead);
 
             // spacer
             System.out.println(""); 
@@ -441,8 +439,8 @@ final public class PacketLogger {
         System.err.println("  [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
         System.err.println("    Specifies whether to zero out the preallocated length of the log (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println("  [{-v, --activateODSSubheader} active ODS subheader in packets being written]");
-        System.err.println("    Activates ODS subheader in packets being written (default=false)");
+        System.err.println("  [{-v, --populateStorePacketMetadata} populate metadata in packets being written as done by ODS binding when storing/replicating packets]");
+        System.err.println("    Populate packet metadata in packets being written (default=false)");
         System.err.println("  [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped IO");
         System.err.println("    Specifies whether to use a memory mapped IO to perform flush operations (default=false)");
         System.err.println("  [{-d, --flushDirectFromPacket} whether to flush directly from packet or not");
@@ -473,7 +471,7 @@ final public class PacketLogger {
         System.err.println("  [{-r, --rate} packet write rate]");
         System.err.println("    Rate at which to write packets (default=-1 (unlimited))");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println("  [{-w, --wtime} record write times");
+        System.err.println("  [{-w, --time} record write times");
         System.err.println("    Records how long it takes to write each packet to the log (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println("  [{-j, --affinity} CPU affinity of the write/read thread");
@@ -489,7 +487,7 @@ final public class PacketLogger {
         final CmdLineParser.Option logLocationOption = parser.addStringOption('l', "logLocation");
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");
-        final CmdLineParser.Option activateODSSubheaderOption = parser.addBooleanOption('v', "activateODSSubheader");
+        final CmdLineParser.Option populateStorePacketMetadataOption = parser.addBooleanOption('v', "populateStorePacketMetadata");
         final CmdLineParser.Option flushUsingMappedMemoryOption = parser.addBooleanOption('m', "flushUsingMappedMemory");
         final CmdLineParser.Option flushDirectFromPacketOption = parser.addBooleanOption('d', "flushDirectFromPacket");
         final CmdLineParser.Option writeBufferSizeOption = parser.addIntegerOption('a', "writeBufferSize");
@@ -503,7 +501,7 @@ final public class PacketLogger {
         final CmdLineParser.Option tailOption = parser.addBooleanOption('x', "tail");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
         final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
-        final CmdLineParser.Option recordWriteTimesOption = parser.addBooleanOption('w', "wtime");
+        final CmdLineParser.Option recordTimesOption = parser.addBooleanOption('w', "time");
         final CmdLineParser.Option affinityOption = parser.addStringOption('j', "affinity");
         final CmdLineParser.Option helpOption = parser.addBooleanOption('h', "help");
         try {
@@ -526,11 +524,11 @@ final public class PacketLogger {
                                                                                                          (Boolean)parser.getOptionValue(syncOption, false),
                                                                                                          (Boolean)parser.getOptionValue(supportTailingOption, false),
                                                                                                          (Boolean)parser.getOptionValue(tailOption, false),
-                                                                                                         (Boolean)parser.getOptionValue(activateODSSubheaderOption, false),
+                                                                                                         (Boolean)parser.getOptionValue(populateStorePacketMetadataOption, false),
                                                                                                          (Integer)parser.getOptionValue(flushAfterOption, 0),
                                                                                                          (Boolean)parser.getOptionValue(readUsingMappedMemoryOption, false),
                                                                                                          (Boolean)parser.getOptionValue(usePacketBufferReceiverOption, false),
-                                                                                                         (Boolean)parser.getOptionValue(recordWriteTimesOption, false));
+                                                                                                         (Boolean)parser.getOptionValue(recordTimesOption, false));
             }
             else {
                 printUsage();

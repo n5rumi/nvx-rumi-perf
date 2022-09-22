@@ -32,6 +32,7 @@ import java.util.Properties;
 
 import com.neeve.io.IOBuffer;
 import com.neeve.ods.IStoreBinding;
+import com.neeve.ods.StoreBinding;
 import com.neeve.ods.StoreCommitEntry;
 import com.neeve.ods.StoreObjectFactoryRegistry;
 import com.neeve.perf.serialization.rumi.quark.Car;
@@ -63,17 +64,35 @@ final public class StoreLogger {
         return car;
     }
 
+    final private PktPacket populatePacket(final IRogMessage message, final PktPacket packet, final boolean commitEnd) {
+        message.serializeTo(packet);
+        StoreBinding.prepareStorePacketHeader(message,
+                                              packet,
+                                              IStoreBinding.Operation.Send,
+                                              message.getOid(),
+                                              message.getOfid(),
+                                              message.getObjectType(),
+                                              message.getTransactionId(),
+                                              message.getStableTransactionId(),
+                                              message.getCheckpointVersion(),
+                                              message.getContentEncodingType(),
+                                              false,
+                                              commitEnd,
+                                              null);
+        packet.sync();
+        return packet;
+    }
+
     final private void write(final int count,
                              final int rate,
                              final int numPerCommit,
                              final boolean syncOnCommit,
-                             final boolean recordWriteTimes,
+                             final boolean recordTimes,
                              final long nanoTimeOverhead) {
         System.out.println("Writing...");
-        final int[] prepTimes = recordWriteTimes ? new int[count] : null;
-        final int[] writeTimes = recordWriteTimes ? new int[count] : null;
-        final int[] flushTimes = recordWriteTimes ? new int[count] : null;
-        final int[] totalTimes = recordWriteTimes ? new int[count] : null;
+        final int[] populateTimes = recordTimes ? new int[count] : null;
+        final int[] writeTimes = recordTimes ? new int[count] : null;
+        final int[] totalTimes = recordTimes ? new int[count] : null;
         try {
             int i = 1;
             final long start = System.nanoTime();
@@ -84,7 +103,6 @@ final public class StoreLogger {
             boolean warmUpCompleted = false;
             int postWarmUpCount = 0;
             long postWarmUpStart = 0;
-            int numFlushes = 0;
             final StoreCommitEntry commitEntry = StoreCommitEntry.create();
             final PktPacket packet = PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
             final IRogMessage message = createMessage();
@@ -92,30 +110,13 @@ final public class StoreLogger {
                 final long current = System.nanoTime();
                 if (current >= next) {
                     final boolean commitEnd = (i % numPerCommit) == 0;
-                    final long t0 = recordWriteTimes ? System.nanoTime() : 0l;
-                    message.serializeTo(packet);
-                    commitEntry.init(IStoreBinding.Operation.Send,
-                                     message.getOid(),
-                                     message.getOfid(),
-                                     message.getObjectType(),
-                                     message.getTransactionId(),
-                                     message.getStableTransactionId(),
-                                     message.getCheckpointVersion(),
-                                     message,
-                                     packet,
-                                     message.getContentEncodingType(),
-                                     false,
-                                     commitEnd);
-                    final long t1 = recordWriteTimes ? System.nanoTime() : 0l;
-                    if (recordWriteTimes) prepTimes[i] = (int)(t1 - t0 - nanoTimeOverhead);
-                    _logger.writeCommitEntry(commitEntry, false, false);
-                    if (recordWriteTimes) writeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
-                    if (syncOnCommit) {
-                        final long t2 = recordWriteTimes ? System.nanoTime() : 0l;
-                        _logger.flush(syncOnCommit);
-                        if (recordWriteTimes) flushTimes[i] = (int)(System.nanoTime() - t2 - nanoTimeOverhead);
-                    }
-                    if (recordWriteTimes) totalTimes[i] = (int)(System.nanoTime() - t0 - (syncOnCommit ? 4 : 3) * nanoTimeOverhead);
+                    final long t0 = recordTimes ? System.nanoTime() : 0l;
+                    populatePacket(message, packet, commitEnd);
+                    final long t1 = recordTimes ? System.nanoTime() : 0l;
+                    if (recordTimes) populateTimes[i] = (int)(t1 - t0 - nanoTimeOverhead);
+                    _logger.writeCommitEntry(packet, commitEnd && syncOnCommit);
+                    if (recordTimes) writeTimes[i] = (int)(System.nanoTime() - t1 - nanoTimeOverhead);
+                    if (recordTimes) totalTimes[i] = populateTimes[i] + writeTimes[i];
                     next += nanosPerMsg;
                     di++;
                     i++;
@@ -139,15 +140,15 @@ final public class StoreLogger {
             final long current = System.nanoTime();
             final int overallRate = (int)((postWarmUpCount * 1000000000L) / (current - postWarmUpStart));
             System.out.println("Done (Written=" + i + " [Post Warmup=" + postWarmUpCount + "] Rate=" + overallRate + ")");
-            if (recordWriteTimes) {
+            if (recordTimes) {
                 try {
                     // prep times
                     System.out.println("Writing prep times...");
-                    FileOutputStream fos = new FileOutputStream(new File("preptimes.bin"));
+                    FileOutputStream fos = new FileOutputStream(new File("populatetimes.bin"));
                     DataOutputStream dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
                     for (int k = 0; k < count; k++) {
                         dos.writeInt(k);
-                        dos.writeInt(prepTimes[k]);
+                        dos.writeInt(populateTimes[k]);
                     }
                     dos.flush();
                     dos.close();
@@ -162,19 +163,6 @@ final public class StoreLogger {
                     }
                     dos.flush();
                     dos.close();
-
-                    // flush times
-                    if (numFlushes > 0) {
-                        System.out.println("Writing flush times...");
-                        fos = new FileOutputStream(new File("flushtimes.bin"));
-                        dos = new DataOutputStream(new BufferedOutputStream(fos, 8192));
-                        for (int k = 0; k < numFlushes; k++) {
-                            dos.writeInt(k);
-                            dos.writeInt(flushTimes[k]);
-                        }
-                        dos.flush();
-                        dos.close();
-                    }
 
                     // total times
                     System.out.println("Total times...");
@@ -301,7 +289,7 @@ final public class StoreLogger {
                            final int numPerCommit,
                            final boolean syncOnCommit,
                            final boolean useStoreReader,
-                           final boolean recordWriteTimes) throws Exception {
+                           final boolean recordTimes) throws Exception {
         try {
             // calculate nanoTime overhead
             long nanoTimeOverhead = 0l;
@@ -328,7 +316,7 @@ final public class StoreLogger {
             }
 
             // write
-            write(count, rate, numPerCommit, syncOnCommit, recordWriteTimes, nanoTimeOverhead);
+            write(count, rate, numPerCommit, syncOnCommit, recordTimes, nanoTimeOverhead);
 
             // spacer
             System.out.println("");
@@ -382,6 +370,9 @@ final public class StoreLogger {
         System.err.println(" [{-w, --writerWaitStrategy} disruptor writer wait strategy for detached writes]");
         System.err.println("   Specifies the disruptor writer claim strategy. Valid values are Sleeping | Yielding | Blocking | BusySpin (default=Yielding)");
         System.err.println("   <This option only applies to detached writes>");
+        System.err.println(" [{-x, --writerAffinity} disruptor writer thread affinity for detached writes]");
+        System.err.println("   Specifies the disruptor writer thread affinity. (default=[0])");
+        System.err.println("   <This option only applies to detached writes>");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-b, --readBufferSize} specifies the log read buffer size]");
         System.err.println("   Specifies, in bytes, the log's read buffer size (default=8192)");
@@ -397,7 +388,7 @@ final public class StoreLogger {
         System.err.println(" [{-r, --rate} write rate]");
         System.err.println("   Rate at which to persist messages (default=-1 (unlimited))");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println(" [{-q, --wtime} record write times");
+        System.err.println(" [{-q, --time} record write times");
         System.err.println("   Records how long it takes to write each message to the log (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-j, --affinity} CPU affinity of the write/read thread");
@@ -413,6 +404,7 @@ final public class StoreLogger {
         final CmdLineParser.Option queueDepthOption = parser.addIntegerOption('q', "queueDepth");
         final CmdLineParser.Option publisherClaimStrategyOption = parser.addStringOption('l', "publisherClaimStrategy");
         final CmdLineParser.Option writerWaitStrategyOption = parser.addStringOption('w', "writerWaitStrategy");
+        final CmdLineParser.Option writerAffinityOption = parser.addStringOption('x', "writerAffinity");
         final CmdLineParser.Option logModeOption = parser.addStringOption('m', "logMode");
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");
@@ -425,7 +417,7 @@ final public class StoreLogger {
         final CmdLineParser.Option syncOnCommitOption = parser.addBooleanOption('y', "syncOnCommit");
         final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
-        final CmdLineParser.Option recordWriteTimesOption = parser.addBooleanOption('q', "wtime");
+        final CmdLineParser.Option recordTimesOption = parser.addBooleanOption('q', "time");
         final CmdLineParser.Option lazyDeserializeOption = parser.addBooleanOption('k', "lazyDeserialize");
         final CmdLineParser.Option useStoreReaderOption = parser.addBooleanOption('u', "useStoreReader");
         final CmdLineParser.Option affinityOption = parser.addStringOption('j', "affinity");
@@ -444,6 +436,7 @@ final public class StoreLogger {
                 props.setProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(queueDepthOption, 1024)));
                 props.setProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY, (String)parser.getOptionValue(publisherClaimStrategyOption, "SingleThreaded"));
                 props.setProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
+                props.setProperty(RogLog.PROP_DETACHED_QUEUE_DRAINER_CPU_AFFINITIZATION_MASK, (String)parser.getOptionValue(writerAffinityOption, "[0]"));
                 props.setProperty(RogLog.PROP_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(flushOnCommitOption, false)) ? "true" : "false");
                 props.setProperty(RogLog.PROP_LOG_MODE, (String)parser.getOptionValue(logModeOption, "rw"));
                 props.setProperty(RogLog.PROP_INITIAL_LOG_LENGTH, String.valueOf(parser.getOptionValue(initialLogLengthOption, 1)));
@@ -459,6 +452,7 @@ final public class StoreLogger {
                 System.out.println("***** ......queueDepth=" + props.getProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH));
                 System.out.println("***** ......publisherClaimStrategy=" + props.getProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY));
                 System.out.println("***** ......writerWaitStrategy=" + props.getProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY));
+                System.out.println("***** ......writerAffinity=" + props.getProperty(RogLog.PROP_DETACHED_QUEUE_DRAINER_CPU_AFFINITIZATION_MASK));
                 System.out.println("***** ...flushOnCommit=" + props.getProperty(RogLog.PROP_FLUSH_ON_COMMIT));
                 System.out.println("***** ...logMode=" + props.getProperty(RogLog.PROP_LOG_MODE));
                 System.out.println("***** ...initialLogLength=" + props.getProperty(RogLog.PROP_INITIAL_LOG_LENGTH));
@@ -479,10 +473,10 @@ final public class StoreLogger {
                 System.out.println("***** ...numPerCommit=" + numPerCommit);
                 final boolean syncOnCommit = ((Boolean)parser.getOptionValue(syncOnCommitOption, false));
                 System.out.println("***** ...syncOnCommit=" + syncOnCommit);
-                final boolean recordWriteTimes = ((Boolean)parser.getOptionValue(recordWriteTimesOption, false));
-                System.out.println("***** ...recordWriteTimes=" + recordWriteTimes);
+                final boolean recordTimes = ((Boolean)parser.getOptionValue(recordTimesOption, false));
+                System.out.println("***** ...recordTimes=" + recordTimes);
                 System.out.println("");
-                new StoreLogger(props).run(count, rate, lazyDeserialize, numPerCommit, syncOnCommit, useStoreReader, recordWriteTimes);
+                new StoreLogger(props).run(count, rate, lazyDeserialize, numPerCommit, syncOnCommit, useStoreReader, recordTimes);
             }
             else {
                 printUsage();

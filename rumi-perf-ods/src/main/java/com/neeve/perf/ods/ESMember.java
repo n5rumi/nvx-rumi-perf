@@ -173,7 +173,7 @@ final public class ESMember extends Common {
         System.err.println(" [{-n, --numPerCommit} number of messages per commit]");
         System.err.println("   Number of messages per commit (default=1)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println(" [{-q, --wtime} record write times");
+        System.err.println(" [{-q, --time} record write times");
         System.err.println("   Records how long it takes to write each message to the log (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-j, --affinity} CPU affinity of the write/read thread");
@@ -208,6 +208,9 @@ final public class ESMember extends Common {
         System.err.println(" [{-w, --writerWaitStrategy} disruptor writer wait strategy for detached writes]");
         System.err.println("   Specifies the disruptor writer claim strategy. Valid values are Sleeping | Yielding | Blocking | BusySpin (default=Yielding)");
         System.err.println("   <This option only applies to detached writes>");
+        System.err.println(" [{-x, --writerAffinity} disruptor writer thread affinity for detached writes]");
+        System.err.println("   Specifies the disruptor writer thread affinity. (default=[0])");
+        System.err.println("   <This option only applies to detached writes>");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-b, --readBufferSize} specifies the log read buffer size]");
         System.err.println("   Specifies, in bytes, the log's read buffer size (default=8192)");
@@ -229,12 +232,13 @@ final public class ESMember extends Common {
         final CmdLineParser.Option queueDepthOption = parser.addIntegerOption('q', "queueDepth");
         final CmdLineParser.Option publisherClaimStrategyOption = parser.addStringOption('l', "publisherClaimStrategy");
         final CmdLineParser.Option writerWaitStrategyOption = parser.addStringOption('w', "writerWaitStrategy");
+        final CmdLineParser.Option writerAffinityOption = parser.addStringOption('x', "writerAffinity");
         final CmdLineParser.Option readBufferSizeOption = parser.addIntegerOption('b', "readBufferSize");
         final CmdLineParser.Option pageSizeOption = parser.addIntegerOption('p', "pageSize");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
         final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
         final CmdLineParser.Option numPerCommitOption = parser.addIntegerOption('n', "numPerCommit");
-        final CmdLineParser.Option recordTimesOption = parser.addBooleanOption('q', "wtime");
+        final CmdLineParser.Option recordTimesOption = parser.addBooleanOption('q', "time");
         final CmdLineParser.Option affinityOption = parser.addStringOption('j', "affinity");
         final CmdLineParser.Option helpOption = parser.addBooleanOption('h', "help");
         try {
@@ -257,12 +261,13 @@ final public class ESMember extends Common {
                 persisterProps.setProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(queueDepthOption, 1024)));
                 persisterProps.setProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY, (String)parser.getOptionValue(publisherClaimStrategyOption, "SingleThreaded"));
                 persisterProps.setProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
+                persisterProps.setProperty(RogLog.PROP_DETACHED_QUEUE_DRAINER_CPU_AFFINITIZATION_MASK, (String)parser.getOptionValue(writerAffinityOption, "[0]"));
                 persisterProps.setProperty(RogLog.PROP_READ_BUFFER_SIZE, String.valueOf(parser.getOptionValue(readBufferSizeOption, 8192)));
                 persisterProps.setProperty(RogLog.PROP_PAGE_SIZE, String.valueOf(parser.getOptionValue(pageSizeOption, 4096)));
 
                 System.out.println("");
                 System.out.println("***** Parameters");
-                System.out.println("***** ......Runner {");
+                System.out.println("***** ...Runner {");
                 final int count = (Integer)parser.getOptionValue(countOption, 10000000);
                 System.out.println("***** ......count=" + count);
                 final int rate = (Integer)parser.getOptionValue(rateOption, -1);
@@ -283,6 +288,7 @@ final public class ESMember extends Common {
                 System.out.println("***** .........queueDepth=" + persisterProps.getProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH));
                 System.out.println("***** .........publisherClaimStrategy=" + persisterProps.getProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY));
                 System.out.println("***** .........writerWaitStrategy=" + persisterProps.getProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY));
+                System.out.println("***** .........writerAffinity=" + persisterProps.getProperty(RogLog.PROP_DETACHED_QUEUE_DRAINER_CPU_AFFINITIZATION_MASK));
                 System.out.println("***** ......readBufferSize=" + persisterProps.getProperty(RogLog.PROP_READ_BUFFER_SIZE));
                 System.out.println("***** ......pageSize=" + persisterProps.getProperty(RogLog.PROP_PAGE_SIZE));
                 System.out.println("***** ...}");
