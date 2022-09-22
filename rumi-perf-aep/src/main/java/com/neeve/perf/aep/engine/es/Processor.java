@@ -27,6 +27,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 
+import jargs.gnu.CmdLineParser;
+
 import com.neeve.aep.AepEngine;
 import com.neeve.aep.AepEngineDescriptor;
 import com.neeve.aep.AepMessageSender;
@@ -107,8 +109,23 @@ final public class Processor implements IEventHandler {
         }
     }
 
+    final private static void printUsage() {
+        System.err.println("Usage Processor");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-t, --telemtry} Enable telemetry]");
+        System.err.println("   If specified, then the processor launches an embedded Rumi server to collect and push application telemtry. (default=false)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-h, --help} print this help string]");
+    }
+
     final public static void main(final String args[]) {
+        final CmdLineParser parser = new CmdLineParser();
+        final CmdLineParser.Option telemtryOption = parser.addBooleanOption('t', "telemtry");
         try {
+            // parse
+            parser.parse(args);
+            final boolean enableTelemetry = (Boolean)parser.getOptionValue(telemtryOption, false);
+            
             // load config
             VMConfigurer.configure(new File(Paths.get(Config.getRootDirectory().toString(), "conf", "config.xml").toString()), UtlTailoring.ENV_SUBSTITUTION_RESOLVER);
             Config.initializeEnvironment();

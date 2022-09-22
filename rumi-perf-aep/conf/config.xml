@@ -75,6 +75,12 @@
         </app>
     </apps>
 
+    <servers>
+        <server name="processor">
+            <heartbeats enabled="true" interval="1"/>
+        </server>
+    </servers>
+
     <profiles>
         <profile name="sm">
             <env>

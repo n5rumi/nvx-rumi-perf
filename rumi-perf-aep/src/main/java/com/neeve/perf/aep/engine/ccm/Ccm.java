@@ -103,7 +103,7 @@ final class Ccm {
         private EmxNwLnk _link;
 
         SocketReplicator(final StoreReplicatorDescriptor descriptor) {
-            _descriptor = "tcp://" + descriptor.getProperty(StoreReplicator.PROP_STORE_REPLICATOR_LOCALIFADDR) + ":" + descriptor.getProperty(StoreReplicator.PROP_STORE_REPLICATOR_LOCALPORT, "0");
+            _descriptor = "tcp://" + descriptor.getProperty(StoreReplicatorDescriptor.PROP_STORE_REPLICATOR_LOCALIFADDR) + ":" + descriptor.getProperty(StoreReplicatorDescriptor.PROP_STORE_REPLICATOR_LOCALPORT, "0");
         }
 
         final private EmxNwLnk prepare(final EmxNwLnk link) throws Exception {
@@ -147,7 +147,7 @@ final class Ccm {
         private IEmxNwLnkPeerEndpoint _pep;
 
         RdmaReplicator(final StoreReplicatorDescriptor descriptor) {
-            _descriptor = "rdma://" + descriptor.getProperty(StoreReplicator.PROP_STORE_REPLICATOR_LOCALIFADDR) + ":" + descriptor.getProperty(StoreReplicator.PROP_STORE_REPLICATOR_LOCALPORT, "0");
+            _descriptor = "rdma://" + descriptor.getProperty(StoreReplicatorDescriptor.PROP_STORE_REPLICATOR_LOCALIFADDR) + ":" + descriptor.getProperty(StoreReplicatorDescriptor.PROP_STORE_REPLICATOR_LOCALPORT, "0");
         }
 
         final private void connect() throws Exception {
@@ -305,7 +305,7 @@ final class Ccm {
         try {
             // log
             if (_log != null) {
-                _log.log(_inMessage, true);
+                _log.log(_inMessage, true, true);
             }
 
             // if primary, replicate and send outbound message
