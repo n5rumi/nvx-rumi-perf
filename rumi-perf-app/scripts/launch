@@ -1,0 +1,12 @@
+assume upgrade has run
+
+launch the processor-1p xvm
+wait until the processor-1 app in the processor-1p xvm is appstartdone
+
+launch the processor-1s xvm
+wait until the processor-1 app in the processor-1s xvm is appstartdone
+
+launch the driver-1 xvm
+wait until the driver-1 app in the driver-1 xvm is appstartdone
+
+

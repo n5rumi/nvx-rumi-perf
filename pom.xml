@@ -36,6 +36,7 @@
 
     <modules>
         <module>rumi-perf-common</module>
+        <module>rumi-perf-time</module>
         <module>rumi-perf-models</module>
         <module>rumi-perf-serialization</module>
         <module>rumi-perf-link</module>
@@ -43,7 +44,7 @@
         <module>rumi-perf-persist</module>
         <module>rumi-perf-ods</module>
         <module>rumi-perf-aep</module>
-        <module>rumi-perf-time</module>
+        <module>rumi-perf-app</module>
     </modules>
 
     <dependencies>

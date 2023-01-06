@@ -1,0 +1,3 @@
+provision all xvms
+deploy to all xvms fully provided
+configure all xvms
