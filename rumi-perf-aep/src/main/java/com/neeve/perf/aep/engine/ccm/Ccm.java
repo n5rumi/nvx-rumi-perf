@@ -191,15 +191,7 @@ final class Ccm {
     final private class DispatchEventHandler implements IEventHandler {
         @Override
         final public void onEvent(final com.neeve.event.Event event) {
-            switch (event.getType()) {
-                case SmaEventTypes.MESSAGE:
-                    onMessage((Message)(((MessageEvent)event).getMessageView()));
-                    break;
-
-                default:
-                    break;
-            }
-//            _dispatcher.onEvent(event);
+            _dispatcher.onEvent(event);
         }
     }
 
@@ -262,6 +254,7 @@ final class Ccm {
         _dispatchEventHandler = new DispatchEventHandler();
 
         // create and open the multiplexer
+        System.out.println("Multiplexer type is '" + _engineDescriptor.getEventMultiplexerType() + "'.");
         switch (_engineDescriptor.getEventMultiplexerType()) {
             case FreeThreadedSerialized:
                 _multiplexer = EventMultiplexerFreeThreadedSerialized.create(_engineDescriptor.getName(),

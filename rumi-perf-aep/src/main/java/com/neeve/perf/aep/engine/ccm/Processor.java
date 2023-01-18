@@ -40,21 +40,13 @@ final public class Processor {
     }
 
     final void handleMessage(final Message message) throws Exception {
-        // record w2b
-        final long ts1 = UtlTime.now();
-        LatencyRecorder.recordW2b(ts1 - message.getPostWireTs());
-
         // prepare outbound event
         final Event event = Event.create();
         final Event.Serializer serializer = event.serializer(1024);
         serializer.key("key").count(1).done();
-        final long ts2 = UtlTime.now();
-        LatencyRecorder.recordB(ts2 - ts1);
 
         // send outbound
-        final long ts3 = UtlTime.now();
         _ccm.sendMessage(event);
-        LatencyRecorder.recordS(UtlTime.now() - ts3);
     }
 
     final private void run() throws Exception {

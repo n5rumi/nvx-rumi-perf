@@ -36,6 +36,7 @@ import com.neeve.perf.aep.messages.MessageFactory;
 import com.neeve.sma.MessageBusDescriptor;
 import com.neeve.sma.MessageChannel;
 import com.neeve.sma.MessageChannelDescriptor;
+import com.neeve.sma.MessageLatencyManager;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.SmaException;
 import com.neeve.sma.impl.MessageBusBindingBase;
@@ -66,11 +67,18 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
     }
 
     final void send(final MessageView view) throws SmaException {
+        final long preWireTs = UtlTime.now();
+
         // this is where the message would be sent out on the outbound transport
 
         // update stats
+        view.setPostWireSendTs(preWireTs);
+        view.setPreWireTs(preWireTs);
+        if (MessageLatencyManager.captureMsgLatencyStats && latencyManager != null) latencyManager.update(view, MessageLatencyManager.MessagingDirection.Outbound);
+
+        // update w2w latency
         try {
-            LatencyRecorder.recordW2w(UtlTime.now() - view.getPostWireTs());
+            LatencyRecorder.recordW2w(view.getPreWireTs() - view.getPostWireTs());
             if (++totalReceived == sendCount) {
                 try {
                     LatencyRecorder.stop();
