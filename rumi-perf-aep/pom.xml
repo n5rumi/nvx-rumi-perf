@@ -2,13 +2,17 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>rumi-perf-aep</artifactId>
     <packaging>jar</packaging>
-    <name>AEP</name>
+    <name>Trade Execution System</name>
 
     <parent>
         <groupId>com.neeve</groupId>
         <artifactId>rumi-perf-parent</artifactId>
         <version>4.0-SNAPSHOT</version>
     </parent>
+
+    <properties>
+        <nvx.robin.version>3.0.13</nvx.robin.version>
+    </properties>
 
     <dependencies>
         <dependency>
@@ -54,6 +58,33 @@
                             <modelFile>${project.basedir}/src/main/models/com/neeve/perf/aep/messages/model.xml</modelFile>
                             <encodingType>Quark</encodingType>
                         </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.neeve</groupId>
+                <artifactId>nvx-robin-maven-plugin</artifactId>
+                <version>${nvx.robin.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.neeve</groupId>
+                        <artifactId>nvx-robin</artifactId>
+                        <version>${nvx.robin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>com.neeve</groupId>
+                        <artifactId>nvx-rumi</artifactId>
+                        <version>${nvx.rumi.version}</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <id>Xar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>xar</goal>
+                        </goals>
                     </execution>
                 </executions>
             </plugin>
