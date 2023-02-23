@@ -33,27 +33,19 @@ import com.neeve.aep.AepEngine;
 import com.neeve.aep.AepEngineDescriptor;
 import com.neeve.aep.AepMessageSender;
 import com.neeve.aep.annotations.EventHandler;
-import com.neeve.aep.event.AepChannelUpEvent;
 import com.neeve.config.Config;
 import com.neeve.config.VMConfigurer;
-import com.neeve.event.IEventHandler;
-import com.neeve.perf.aep.engine.LatencyRecorder;
 import com.neeve.perf.aep.messages.Event;
 import com.neeve.perf.aep.messages.Message;
-import com.neeve.sma.MessageChannel;
-import com.neeve.sma.event.MessageEvent;
-import com.neeve.sma.event.SmaEventTypes;
 import com.neeve.server.embedded.EmbeddedXVM;
 import com.neeve.server.config.SrvConfigDescriptor;
-import com.neeve.server.app.annotations.AppEventHandlerAccessor;
 import com.neeve.server.app.annotations.AppHAPolicy;
 import com.neeve.server.app.annotations.AppInjectionPoint;
 import com.neeve.util.UtlTailoring;
 import com.neeve.util.UtlTime;
 
 @AppHAPolicy(value = AepEngine.HAPolicy.EventSourcing)
-final public class Processor implements IEventHandler {
-    private MessageChannel _channel;
+final public class Processor {
     private AepEngine _engine;
     private AepMessageSender _messageSender;
     final private boolean _recordLatencies; 
@@ -67,12 +59,6 @@ final public class Processor implements IEventHandler {
     }
 
     @EventHandler
-    final public void onChannelUp(final AepChannelUpEvent event) throws Exception {
-        System.out.println("**** CHANNEL UP " + event + " ********");
-        _channel = event.getMessageChannel();
-    }
-
-    @EventHandler
     final public void onMessage(final Message message) throws Exception {
         // prepare outbound event
         final Event event = Event.create();
@@ -81,18 +67,8 @@ final public class Processor implements IEventHandler {
 
         // send outbound
         event.setPostWireTs(message.getPostWireTs());
-        //_engine.sendMessage(_channel, event);
-
-        _channel.sendMessage(message, MessageChannel.ALREADY_SYNCD | MessageChannel.SENDER_ALREADY_RESOLVED | MessageChannel.SNO_ALREADY_RESOLVED | MessageChannel.KEY_ALREADY_RESOLVED | MessageChannel.KEY_ALREADY_VALIDATED);
-        event.dispose();
-
-        //_messageSender.sendMessage(1, event);
+        _messageSender.sendMessage(1, event);
     }
-
-    //@AppEventHandlerAccessor
-    //final public IEventHandler getEventHandler() {
-    //    return this;
-    //}
 
 	@AppInjectionPoint
 	final public void setEngine(AepEngine engine) {
@@ -103,23 +79,6 @@ final public class Processor implements IEventHandler {
 	final public void setMessageSender(AepMessageSender messageSender) {
 		_messageSender = messageSender;
 	}
-
-    @Override
-    final public void onEvent(final com.neeve.event.Event event) {
-        try {
-            switch (event.getType()) {
-                case SmaEventTypes.MESSAGE:
-                    onMessage((Message)(((MessageEvent)event).getMessageView()));
-                    break;
-
-                default:
-                    break;
-            }
-        }
-        catch (Throwable e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     final private static void printUsage() {
         System.err.println("Usage Processor");
@@ -140,8 +99,6 @@ final public class Processor implements IEventHandler {
             
             // load config
             VMConfigurer.configure(new File(Paths.get(Config.getRootDirectory().toString(), "conf", "config.xml").toString()), UtlTailoring.ENV_SUBSTITUTION_RESOLVER);
-            Config.allowDuplicateEnvironmentInitialization(launchInServer);
-            Config.initializeEnvironment();
 
             // how we start the app depends on whether telemtry is enabled or not
             if (launchInServer) {
@@ -149,51 +106,28 @@ final public class Processor implements IEventHandler {
                 SrvConfigDescriptor serverDescriptor = SrvConfigDescriptor.load("processor-1a");
                 EmbeddedXVM server = EmbeddedXVM.create(serverDescriptor);
                 server.start();
-
-                /*
-                serverDescriptor = SrvConfigDescriptor.load("vwap-engine-1a");
-                server = EmbeddedXVM.create(serverDescriptor);
-                server.start();
-
-                serverDescriptor = SrvConfigDescriptor.load("position-keeper-1a");
-                server = EmbeddedXVM.create(serverDescriptor);
-                server.start();
-
-                serverDescriptor = SrvConfigDescriptor.load("pre-trade-limit-calculator-1a");
-                server = EmbeddedXVM.create(serverDescriptor);
-                server.start();
-
-                serverDescriptor = SrvConfigDescriptor.load("exposure-monitor-1a");
-                server = EmbeddedXVM.create(serverDescriptor);
-                server.start();
-
-                serverDescriptor = SrvConfigDescriptor.load("mog-gateway-1a");
-                server = EmbeddedXVM.create(serverDescriptor);
-                server.start();
-                */
             }
             else {
+                // initialize environment
+                Config.initializeEnvironment();
+
                 // create processor
                 final Processor processor = new Processor(true);
 
-                // load the processor's engine descriptor
+                // create the engine
+                final AepMessageSender sender = AepMessageSender.create();
                 final AepEngineDescriptor engineDescriptor = AepEngineDescriptor.load("processor");
                 engineDescriptor.setHAPolicy(AepEngine.HAPolicy.EventSourcing);
-
-                // inject sender
-                processor.setMessageSender(AepMessageSender.create());
-
-                // create the engine
                 final AepEngine engine = AepEngine.create(engineDescriptor, 
                                                           null,
                                                           new HashSet<Object>(Arrays.asList(new Object[] {processor})), 
-                                                          //processor,
                                                           null,
-                                                          //new HashSet<AepMessageSender>(Arrays.asList(new AepMessageSender[] { processor._messageSender })), 
-                                                          null,
+                                                          new HashSet<AepMessageSender>(Arrays.asList(new AepMessageSender[] { sender })), 
                                                           null);
 
-                // inject engine
+
+                // prepare the processor
+                processor.setMessageSender(sender);
                 processor.setEngine(engine);
 
                 // start engine

@@ -126,7 +126,7 @@ public class Sender implements IEventHandler {
         _keyCount = Config.getValue("perf.aep.keyCount", 1000);
         _sendCount = Config.getValue("perf.aep.sendCount", 10000);
         _sendRate = Config.getValue("perf.aep.sendRate", 1000);
-        _tracer = Tracer.create("sender", Tracer.Level.INFO);
+        _tracer = Tracer.get("sender");
         _random = new Random(System.currentTimeMillis());
         _keys = new String[_keyCount];
         for (int i = 0; i < _keys.length ; i++) {

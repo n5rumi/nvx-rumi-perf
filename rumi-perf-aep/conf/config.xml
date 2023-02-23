@@ -1,13 +1,6 @@
 <?xml version="1.0"?>
 <model xmlns="http://www.neeveresearch.com/schema/x-ddl" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
     <env>
-        <!-- Global platform configurations -->
-        <nv>
-            <optimizefor>latency</optimizefor>
-            <enablecpuaffinitymasks>true</enablecpuaffinitymasks>
-            <aep.trace>config</aep.trace>
-        </nv>
-
         <!-- App configuration -->
         <driver>
             <sendRate>100000</sendRate>
@@ -28,7 +21,7 @@
     </buses>
 
     <apps>
-        <app name="processor" displayName="Order Manager" mainClass="com.neeve.perf.aep.engine.es.Processor">
+        <app name="processor" mainClass="com.neeve.perf.aep.engine.es.Processor">
             <messaging>
                 <factories>
                     <factory name="com.neeve.perf.aep.messages.MessageFactory"/>
@@ -54,8 +47,8 @@
                 </factories>
 
                 <clustering enabled="true">
-                    <localIfAddr>${CLUSTER_REPLICATOR_LOCALIFADDR::192.168.2.12}</localIfAddr>
-                    <localPort>${CLUSTER_REPLICATOR_LOCALIFPORT::12000}</localPort>
+                    <localIfAddr>${CLUSTER_REPLICATOR_LOCALIFADDR::0.0.0.0}</localIfAddr>
+                    <localPort>${CLUSTER_REPLICATOR_LOCALIFPORT::0}</localPort>
                 </clustering>
 
                 <persistenceQuorum>1</persistenceQuorum>
@@ -75,26 +68,6 @@
             <setSupportMetadata>false</setSupportMetadata>
             <setOutboundSequenceNumbers>false</setOutboundSequenceNumbers>
             <captureTransactionLatencyStats>false</captureTransactionLatencyStats>
-        </app>
-
-        <app name="vwap-engine" displayName="VWAP Engine" mainClass="com.neeve.perf.aep.engine.es.Processor">
-            <storage enabled="false"/>
-        </app>
-
-        <app name="position-keeper" displayName="Position Keeper" mainClass="com.neeve.perf.aep.engine.es.Processor">
-            <storage enabled="false"/>
-        </app>
-
-        <app name="pre-trade-limit-calculator" displayName="Pre Trade Limit Calculator" mainClass="com.neeve.perf.aep.engine.es.Processor">
-            <storage enabled="false"/>
-        </app>
-
-        <app name="exposure-monitor" displayName="Exposure Monitor" mainClass="com.neeve.perf.aep.engine.es.Processor">
-            <storage enabled="false"/>
-        </app>
-
-        <app name="mog-gateway" displayName="Middle Office Gateway" mainClass="com.neeve.perf.aep.engine.es.Processor">
-            <storage enabled="false"/>
         </app>
     </apps>
 
@@ -119,57 +92,15 @@
             </server>
         </templates>
 
-        <server name="processor-1a" displayName="Order Manager Server" template="server-template">
+        <server name="processor-1a" template="server-template">
             <heartbeats enabled="true" interval="1"/>
             <apps>
                 <app name="processor" autoStart="true"/>
             </apps>
         </server>
-
-        <server name="vwap-engine-1a" displayName="VWAP Engine Server" template="server-template">
-            <heartbeats enabled="true" interval="1"/>
-            <apps>
-                <app name="vwap-engine" autoStart="true"/>
-            </apps>
-        </server>
-
-        <server name="position-keeper-1a" displayName="Position Keeper Server" template="server-template">
-            <heartbeats enabled="true" interval="1"/>
-            <apps>
-                <app name="position-keeper" autoStart="true"/>
-            </apps>
-        </server>
-
-        <server name="pre-trade-limit-calculator-1a" displayName="Pre Trade Limit Server" template="server-template">
-            <heartbeats enabled="true" interval="1"/>
-            <apps>
-                <app name="pre-trade-limit-calculator" autoStart="true"/>
-            </apps>
-        </server>
-
-        <server name="exposure-monitor-1a" displayName="Exposure Monitor Server" template="server-template">
-            <heartbeats enabled="true" interval="1"/>
-            <apps>
-                <app name="exposure-monitor" autoStart="true"/>
-            </apps>
-        </server>
-
-        <server name="mog-gateway-1a" displayName="Middle Office Gateway Server" template="server-template">
-            <heartbeats enabled="true" interval="1"/>
-            <apps>
-                <app name="mog-gateway" autoStart="true"/>
-            </apps>
-        </server>
     </servers>
 
     <profiles>
-        <profile name="sm">
-            <env>
-                <TLOG_LOCATION>/work/nvme1n1/trade</TLOG_LOCATION>
-                <CLUSTER_DISCOVERY_LOCALIFADDR>100.101.102.10</CLUSTER_DISCOVERY_LOCALIFADDR>
-                <CLUSTER_REPLICATOR_LOCALIFPORT>12000</CLUSTER_REPLICATOR_LOCALIFPORT>
-            </env>
-        </profile>
         <profile name="n5">
             <activation>
                 <properties>
