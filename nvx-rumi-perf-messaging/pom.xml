@@ -2,7 +2,7 @@
     <modelVersion>4.0.0</modelVersion>
     <artifactId>nvx-rumi-perf-messaging</artifactId>
     <packaging>jar</packaging>
-    <name>SMA</name>
+    <name>Messaging</name>
 
     <parent>
         <groupId>com.neeve</groupId>
