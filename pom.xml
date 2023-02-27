@@ -40,7 +40,7 @@
         <module>nvx-rumi-perf-models</module>
         <module>nvx-rumi-perf-serialization</module>
         <module>nvx-rumi-perf-link</module>
-        <module>nvx-rumi-perf-sma</module>
+        <module>nvx-rumi-perf-messaging</module>
         <module>nvx-rumi-perf-persist</module>
         <module>nvx-rumi-perf-ods</module>
         <module>nvx-rumi-perf-aep</module>
