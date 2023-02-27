@@ -42,7 +42,7 @@
         <module>nvx-rumi-perf-link</module>
         <module>nvx-rumi-perf-messaging</module>
         <module>nvx-rumi-perf-persistence</module>
-        <module>nvx-rumi-perf-ods</module>
+        <module>nvx-rumi-perf-storage</module>
         <module>nvx-rumi-perf-aep</module>
     </modules>
 

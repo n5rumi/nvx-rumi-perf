@@ -1,8 +1,8 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <artifactId>nvx-rumi-perf-ods</artifactId>
+    <artifactId>nvx-rumi-perf-storage</artifactId>
     <packaging>jar</packaging>
-    <name>ODS</name>
+    <name>Storage</name>
 
     <parent>
         <groupId>com.neeve</groupId>
