@@ -1,32 +1,27 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <artifactId>rumi-perf-persist</artifactId>
+    <artifactId>nvx-rumi-perf-time</artifactId>
     <packaging>jar</packaging>
-    <name>Persistence</name>
+    <name>Time</name>
 
     <parent>
         <groupId>com.neeve</groupId>
-        <artifactId>rumi-perf-parent</artifactId>
+        <artifactId>nvx-rumi-perf-parent</artifactId>
         <version>4.0-SNAPSHOT</version>
     </parent>
-
-    <dependencies>
-        <dependency>
-            <groupId>com.neeve</groupId>
-            <artifactId>rumi-perf-common</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>com.neeve</groupId>
-            <artifactId>rumi-perf-serialization</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-    </dependencies>
 
     <profiles>
         <profile>
             <id>linux-x86-64</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.neeve</groupId>
+                    <artifactId>nvx-rumi-native</artifactId>
+                    <classifier>linux-x86-64</classifier>
+                    <version>${nvx.rumi.native.version}</version>
+                </dependency>
+            </dependencies>
+
             <build>
                 <plugins>
                     <plugin>
@@ -54,6 +49,15 @@
         </profile>
         <profile>
             <id>osx-x86-64</id>
+            <dependencies>
+                <dependency>
+                    <groupId>com.neeve</groupId>
+                    <artifactId>nvx-rumi-native</artifactId>
+                    <classifier>osx-x86-64</classifier>
+                    <version>${nvx.rumi.native.version}</version>
+                </dependency>
+            </dependencies>
+
             <build>
                 <plugins>
                     <plugin>

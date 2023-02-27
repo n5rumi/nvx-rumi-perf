@@ -1,7 +1,7 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.neeve</groupId>
-    <artifactId>rumi-perf-parent</artifactId>
+    <artifactId>nvx-rumi-perf-parent</artifactId>
     <packaging>pom</packaging>
     <version>4.0-SNAPSHOT</version>
     <name>Performance Parent</name>
@@ -35,15 +35,15 @@
     </properties>
 
     <modules>
-        <module>rumi-perf-common</module>
-        <module>rumi-perf-time</module>
-        <module>rumi-perf-models</module>
-        <module>rumi-perf-serialization</module>
-        <module>rumi-perf-link</module>
-        <module>rumi-perf-sma</module>
-        <module>rumi-perf-persist</module>
-        <module>rumi-perf-ods</module>
-        <module>rumi-perf-aep</module>
+        <module>nvx-rumi-perf-common</module>
+        <module>nvx-rumi-perf-time</module>
+        <module>nvx-rumi-perf-models</module>
+        <module>nvx-rumi-perf-serialization</module>
+        <module>nvx-rumi-perf-link</module>
+        <module>nvx-rumi-perf-sma</module>
+        <module>nvx-rumi-perf-persist</module>
+        <module>nvx-rumi-perf-ods</module>
+        <module>nvx-rumi-perf-aep</module>
     </modules>
 
     <dependencies>

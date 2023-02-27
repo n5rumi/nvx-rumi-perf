@@ -1,14 +1,95 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <artifactId>rumi-perf-time</artifactId>
+    <artifactId>nvx-rumi-perf-aep</artifactId>
     <packaging>jar</packaging>
-    <name>Time</name>
+    <name>Trade Execution System</name>
 
     <parent>
         <groupId>com.neeve</groupId>
-        <artifactId>rumi-perf-parent</artifactId>
+        <artifactId>nvx-rumi-perf-parent</artifactId>
         <version>4.0-SNAPSHOT</version>
     </parent>
+
+    <properties>
+        <nvx.robin.version>3.0.13</nvx.robin.version>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.9</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>com.neeve</groupId>
+                <artifactId>nvx-rumi-adm-maven-plugin</artifactId>
+                <version>${nvx.rumi.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.neeve</groupId>
+                        <artifactId>nvx-rumi</artifactId>
+                        <version>${nvx.rumi.version}</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <id>State</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>adm-generate</goal>
+                        </goals>
+                        <configuration>
+                            <modelFile>${project.basedir}/src/main/models/com/neeve/perf/aep/engine/state/model.xml</modelFile>
+                            <encodingType>Quark</encodingType>
+                        </configuration>
+                    </execution>
+
+                    <execution>
+                        <id>Messages</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>adm-generate</goal>
+                        </goals>
+                        <configuration>
+                            <modelFile>${project.basedir}/src/main/models/com/neeve/perf/aep/messages/model.xml</modelFile>
+                            <encodingType>Quark</encodingType>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.neeve</groupId>
+                <artifactId>nvx-robin-maven-plugin</artifactId>
+                <version>${nvx.robin.version}</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>com.neeve</groupId>
+                        <artifactId>nvx-robin</artifactId>
+                        <version>${nvx.robin.version}</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>com.neeve</groupId>
+                        <artifactId>nvx-rumi</artifactId>
+                        <version>${nvx.rumi.version}</version>
+                    </dependency>
+                </dependencies>
+                <executions>
+                    <execution>
+                        <id>Xar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>xar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 
     <profiles>
         <profile>
