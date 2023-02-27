@@ -1,6 +1,0 @@
-assume launch has run
-stop the driver-1 app in the driver-1 xvm
-stop the processor-1 app in the processor-1s xvm
-stop the processor-1 app in the processor-1p xvm
-shutdown
-
