@@ -9,12 +9,12 @@
     <parent>
         <groupId>com.neeve</groupId>
         <artifactId>nvx-os-parent</artifactId>
-        <version>1.0</version>
+        <version>1.1-SNAPSHOT</version>
     </parent>
 
     <organization>
-        <name>Neeve Research, LLC</name>
-        <url>http://www.neeveresearch.com</url>
+        <name>N5 Technologies, Inc</name>
+        <url>http://www.rumidata.io</url>
     </organization>
 
     <licenses>
