@@ -58,7 +58,7 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
                     int messageBoundary = 0;
                     for (int i = 0; i < count; i++) {
                         if (latencyRecorder != null) {
-                            latencyRecorder.record((int)((ts - iobuf.getLong(messageBoundary)) / 2));
+                            latencyRecorder.record((int)((ts - iobuf.getLong(messageBoundary)) / (oneWay ? 2 : 1)));
                         }
                         messageBoundary += messageSize;
                     }
@@ -100,6 +100,9 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
 
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", description = "Whether to output incremental throughput stats")
     private boolean stats;
+
+    @Option(shortForm = 'o', longForm = "oneWayLatency", description = "whether to calculate one-way latency values")
+    private boolean oneWay;
 
     private void stats(final int numSent,
                        final int deltaNumSent,

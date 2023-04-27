@@ -46,7 +46,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'r', longForm = "rate", defaultValue = "10000", description = "The rate at which to send messages")
     private int _testRate;
 
-    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
+    @Option(shortForm = 'a', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
     private String _cpuAffinityMask;
 
     @Option(shortForm = 'o', longForm = "oneWayLatency", description = "whether to calculate one-way latency values")
