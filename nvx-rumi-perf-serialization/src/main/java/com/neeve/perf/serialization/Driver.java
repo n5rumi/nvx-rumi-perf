@@ -73,16 +73,7 @@ public class Driver extends AnnotatedCommand {
     @Override
     public void execute() {
         Provider provider;
-        if (providerStr.equalsIgnoreCase("google.protobuf")) {
-            provider = new com.neeve.perf.serialization.google.protobuf.CarBenchmark();
-        }
-        else if (providerStr.equalsIgnoreCase("google.protobuf.xcompat")) {
-            provider = new com.neeve.perf.serialization.google.protobuf.xcompat.CarBenchmark();
-        }
-        else if (providerStr.equalsIgnoreCase("sbe")) {
-            provider = new com.neeve.perf.serialization.sbe.CarBenchmark();
-        }
-        else if (providerStr.equalsIgnoreCase("rumi.quark") || providerStr.equalsIgnoreCase("rumi.quark.serial")) {
+        if (providerStr.equalsIgnoreCase("rumi.quark") || providerStr.equalsIgnoreCase("rumi.quark.serial")) {
             provider = new com.neeve.perf.serialization.rumi.quark.serial.CarBenchmark();
         }
         else if (providerStr.equalsIgnoreCase("rumi.quark.random")) {
@@ -93,9 +84,6 @@ public class Driver extends AnnotatedCommand {
         }
         else if (providerStr.equalsIgnoreCase("rumi.protobuf.random")) {
             provider = new com.neeve.perf.serialization.rumi.protobuf.random.CarBenchmark();
-        }
-        else if (providerStr.equalsIgnoreCase("avro")) {
-            provider = new com.neeve.perf.serialization.avro.CarBenchmark();
         }
         else {
             throw new IllegalArgumentException("invalid serialization provider '" + providerStr + "'");
