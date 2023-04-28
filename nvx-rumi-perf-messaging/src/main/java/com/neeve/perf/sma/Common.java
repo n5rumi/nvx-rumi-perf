@@ -50,6 +50,9 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
     @Option(shortForm = 'q', longForm = "qos", defaultValue = "Guaranteed", description = "the delivery QOS")
     MessageChannel.Qos qos;
 
+    @Option(shortForm = 'e', longForm = "encoding", defaultValue = "xbuf2", description = "the encoding type")
+    String encoding;
+
     protected MessageBusBinding binding;
     protected MessageChannel channel;
 
@@ -63,8 +66,8 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
             final MessageChannelDescriptor channelDescriptor = MessageChannelDescriptor.create("default", busDescriptor);
             busDescriptor.addChannel(channelDescriptor);
             busDescriptor.save((String)null);
-            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.sma.messages.MessageFactory());
-            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.messages.MessageFactory());
+            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.serialization.rumi.quark.CarFactory());
+            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.serialization.rumi.protobuf.CarFactory());
         }
         catch (SmaException e) {
             throw new RuntimeException(e);
