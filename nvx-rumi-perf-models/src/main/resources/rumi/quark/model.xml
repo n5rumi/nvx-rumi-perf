@@ -48,18 +48,19 @@
 
     <messages>
         <message name="Car" id="5" factoryid="1">
-            <field name="serialNumber" type="Integer" pinned="true" id="1"/>
-            <field name="modelYear" type="Short" pinned="true" id="1"/>
-            <field name="available" type="BooleanType" pinned="true" id="1"/>
-            <field name="code" type="Code" pinned="true" id="1"/>
-            <field name="vehicleCode" type="String" length="6" pinned="true" id="1"/>
-            <field name="someNumbers" type="Integer[]" id="5"/>
-            <field name="extras" type="OptionalExtras[]" id="7"/>
-            <field name="engine" type="Engine" id="8"/>
-            <field name="fuelFigure" type="FuelFigure[]" id="9"/>
-            <field name="performanceFigure" type="PerformanceFigure[]" id="10"/>
-            <field name="manufacturer" type="String" id="11"/>
-            <field name="model" type="String" id="12"/>
+            <field name="timestamp" type="Long" id="1"/>
+            <field name="serialNumber" type="Integer" pinned="true" id="2"/>
+            <field name="modelYear" type="Short" pinned="true" id="2"/>
+            <field name="available" type="BooleanType" pinned="true" id="2"/>
+            <field name="code" type="Code" pinned="true" id="2"/>
+            <field name="vehicleCode" type="String" length="6" pinned="true" id="2"/>
+            <field name="someNumbers" type="Integer[]" id="3"/>
+            <field name="extras" type="OptionalExtras[]" id="4"/>
+            <field name="engine" type="Engine" id="5"/>
+            <field name="fuelFigure" type="FuelFigure[]" id="6"/>
+            <field name="performanceFigure" type="PerformanceFigure[]" id="7"/>
+            <field name="manufacturer" type="String" id="8"/>
+            <field name="model" type="String" id="9"/>
         </message>
     </messages>
 

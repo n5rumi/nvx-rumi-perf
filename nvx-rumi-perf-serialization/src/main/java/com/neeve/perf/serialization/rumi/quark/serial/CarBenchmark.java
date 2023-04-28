@@ -30,17 +30,25 @@ import com.neeve.lang.XIntSequence;
 import com.neeve.lang.XStringDeserializer;
 import com.neeve.perf.serialization.Provider;
 import com.neeve.perf.serialization.rumi.quark.*;
+import com.neeve.sma.MessageView;
+import com.neeve.util.UtlTime;
 
-public class CarBenchmark implements Provider {
+public class CarBenchmark implements Provider<Car> {
     final public static class CarDeserializationCallback implements Car.Deserializer.Callback {
         final private byte[] tempBuffer = new byte[128];
         final private int[] tempIntBuffer = new int[128];
         final private EngineDeserializationCallback engineDeserializationCallback = new EngineDeserializationCallback();
         final private FuelFigureDeserializationCallback fuelFigureDeserializationCallback = new FuelFigureDeserializationCallback();
         final private PerformanceFigureDeserializationCallback performanceFigureDeserializationCallback = new PerformanceFigureDeserializationCallback();
+        long ts;
 
         @Override
-        public void handleBlock1(Car.Block1Deserializer val) {
+        public void handleTimestamp(long val) {
+            ts = val;
+        }
+
+        @Override
+        public void handleBlock2(Car.Block2Deserializer val) {
             val.getSerialNumber();
             val.getModelYear();
             val.getAvailable();
@@ -143,14 +151,13 @@ public class CarBenchmark implements Provider {
         decodeLength = serializeTo(decodeBuffer);
     }
 
-    final public static int serializeTo(final Car.Serializer carSerializer, final IOBuffer buffer) {
+    final public static int serializeTo(final Car.Serializer carSerializer) {
         Engine.Serializer engineSerializer;
         PerformanceFigure.Serializer performanceFigureSerializer;
         FuelFigure.Serializer fuelFigureSerializer;
         Acceleration.Serializer accelerationSerializer;
 
-        carSerializer.init(buffer)
-            .block1()
+        carSerializer.block2()
             .code(Code.A)
             .modelYear((short)2005)
             .serialNumber(12345)
@@ -223,12 +230,24 @@ public class CarBenchmark implements Provider {
                .done();
     }
 
-    private int serializeTo(final IOBuffer buffer) {
+    final public static int serializeTo(final Car.Serializer carSerializer, final IOBuffer buffer) {
+        return serializeTo(carSerializer.init(buffer));
+    }
+
+    final private int serializeTo(final IOBuffer buffer) {
         return serializeTo(carSerializer, buffer);
     }
 
-    private void deserializeFrom(final IOBuffer buffer, final int len) {
+    final private int serializeTo(final Car car) {
+        return serializeTo(car.serializer(1024).timestamp(UtlTime.now()));
+    }
+
+    final private void deserializeFrom(final IOBuffer buffer, final int len) {
         carDeserializer.init(buffer, 0, len).run(cb);
+    }
+
+    final private void deserializeFrom(final Car car) {
+        car.deserializer().run(cb);
     }
 
     @Override
@@ -237,7 +256,21 @@ public class CarBenchmark implements Provider {
     }
 
     @Override
+    public Car create(final boolean encode) {
+        final Car car = Car.create();
+        if (encode) {
+            encode(car);
+        }
+        return car;
+    }
+
+    @Override
     public void prepareToEncode() {
+    }
+
+    @Override
+    public void encode(final Car car) {
+        encodedLength = serializeTo(car);
     }
 
     @Override
@@ -259,6 +292,11 @@ public class CarBenchmark implements Provider {
     }
 
     @Override
+    public void decode(final Car car) {
+        deserializeFrom(car);
+    }
+
+    @Override
     public void decode() {
         deserializeFrom(decodeBuffer, decodeLength);
     }
@@ -270,5 +308,20 @@ public class CarBenchmark implements Provider {
 
     @Override
     public void postDecode() {
+    }
+
+    @Override
+    public long dispose(final MessageView view) {
+        final Car car = (Car)view;
+        try {
+            // note: the act of getting the timestamp will deserialize the entire payload
+            //       if present i.e. of sender was configured to operate with encode=true
+            cb.ts = 0l;
+            decode(car);
+            return cb.ts;
+        }
+        finally { 
+            car.dispose();
+        }
     }
 }
