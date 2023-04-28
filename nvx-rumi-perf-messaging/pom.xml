@@ -16,37 +16,19 @@
             <artifactId>nvx-rumi-perf-common</artifactId>
             <version>${project.version}</version>
         </dependency>
-    </dependencies>
 
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>com.neeve</groupId>
-                <artifactId>nvx-rumi-adm-maven-plugin</artifactId>
-                <version>${nvx.rumi.version}</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.neeve</groupId>
-                        <artifactId>nvx-rumi</artifactId>
-                        <version>${nvx.rumi.version}</version>
-                    </dependency>
-                </dependencies>
-                <executions>
-                    <execution>
-                        <id>Messages</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>adm-generate</goal>
-                        </goals>
-                        <configuration>
-                            <modelFile>${basedir}/src/main/models/com/neeve/perf/sma/messages/messages.xml</modelFile>
-                            <encodingType>Quark</encodingType>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-        </plugins>
-    </build>
+        <dependency>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-rumi-perf-models</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-rumi-perf-serialization</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
 
     <profiles>
         <profile>

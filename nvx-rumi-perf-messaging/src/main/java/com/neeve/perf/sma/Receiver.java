@@ -25,8 +25,7 @@ import java.text.NumberFormat;
 
 import com.neeve.config.Config;
 import com.neeve.event.Event;
-import com.neeve.messages.BytesMessage;
-import com.neeve.perf.sma.messages.Message;
+import com.neeve.perf.serialization.CarFactory;
 import com.neeve.sma.MessageLatencyManager;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.event.MessageBusBindingFailedEvent;
@@ -68,20 +67,25 @@ final public class Receiver extends Common {
     /*
      * Private scope members
      */
-    final private Stats stats = new Stats();
+    final private CarFactory carFactory;
+    final private Stats stats;
     private MessageLatencyManager latencyManager;
     private boolean done = false;
 
     /*
      * Constructor
      */
-    public Receiver() {}
+    public Receiver() {
+        carFactory = new CarFactory(encoding);
+        stats = new Stats();
+    }
 
     @Override
     final protected void doRun() throws Exception {
         done = false;
         System.out.println("SMA Streaming Receiver");
         System.out.println("  Bus....................." + busDescriptorString);
+        System.out.println("  Encoding................" + encoding);
         System.out.println("  Receive Count..........." + count);
         System.out.println("  Key....................." + channelKey);
         System.out.println("  Filter.................." + channelFilter);
@@ -183,20 +187,10 @@ final public class Receiver extends Common {
     @Override
     final public void onEvent(final Event event) {
         if (event instanceof MessageEvent) {
-            final MessageView view = ((MessageEvent)event).getMessageView();
-            if (view instanceof Message) {
-                final Message message = (Message)(view);
-                processMessage(message.getMessageSequenceNumber(),
-                               message.getTs(),
-                               UtlTime.now());
-                if (MessageLatencyManager.captureMsgLatencyStats && latencyManager != null) latencyManager.update(message, MessageLatencyManager.MessagingDirection.Inbound);
-            }
-            else if (view instanceof BytesMessage) {
-                processMessage(0l, 0l, UtlTime.now());
-            }
-            else {
-                System.out.println("Received unknown message [" + view.getClass() + "]");
-            }
+            final MessageView message = ((MessageEvent)event).getMessageView();
+            processMessage(message.getMessageSequenceNumber(),
+                           carFactory.disposeCar(message),
+                           UtlTime.now());
         }
         else if (event instanceof MessageBusBindingFailedEvent) {
             System.out.println("Binding failure [" + ((MessageBusBindingFailedEvent)event).getCause() + "]");

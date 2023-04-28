@@ -36,7 +36,7 @@ import com.lmax.disruptor.dsl.ProducerType;
 import com.neeve.config.Config;
 import com.neeve.event.Event;
 import com.neeve.event.IEventHandler;
-import com.neeve.perf.sma.messages.Message;
+import com.neeve.perf.serialization.CarFactory;
 import com.neeve.sma.MessageChannel;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.SmaException;
@@ -62,6 +62,7 @@ final public class Sender extends Common implements IEventHandler {
 
             final void reset() {
                 channel = null;
+                message.dispose();
                 message = null;
             }
         };
@@ -78,7 +79,7 @@ final public class Sender extends Common implements IEventHandler {
                                       final long sequence,
                                       final boolean endOfBatch) throws Exception {
                 try {
-                    event.channel.sendMessage(event.message, 50);
+                    Sender.this.sendMessage(event.message, event.channel);
                 }
                 catch (Throwable e) {
                     e.printStackTrace();
@@ -93,7 +94,9 @@ final public class Sender extends Common implements IEventHandler {
             final private long affinity;
             final private Runnable r;
 
-            SenderThread(final String name, final Runnable r, final long affinity) {
+            SenderThread(final String name, 
+                         final Runnable r,
+                         final long affinity) {
                 this.affinity = affinity;
                 this.r = r;
                 setDaemon(true);
@@ -118,10 +121,9 @@ final public class Sender extends Common implements IEventHandler {
         final private Disruptor<CarrierEvent> disruptor;
         final private RingBuffer<CarrierEvent> ringBuffer;
         final private MessageChannel channel;
-        final private Message message;
         private SenderThread senderThread;
 
-        DetachedSender(final int id, final MessageChannel channel, final byte[][] messageDataArrays) {
+        DetachedSender(final int id, final MessageChannel channel) {
             // store id
             this.id = id;
 
@@ -137,15 +139,12 @@ final public class Sender extends Common implements IEventHandler {
             // store the channel
             this.channel = channel;
 
-            // create the message
-            this.message = createMessage(messageDataArrays);
-
             // start the disruptor
             this.disruptor.start();
         }
 
         final void sendMessage() {
-            message.setTs(UtlTime.now());
+            final MessageView message = carFactory.createCar(populate);
             final long sequence = ringBuffer.next();
             final CarrierEvent carrierEvent = ringBuffer.get(sequence);
             carrierEvent.channel = channel;
@@ -157,40 +156,33 @@ final public class Sender extends Common implements IEventHandler {
     /*
      * Configuration options
      */
-    @Option(shortForm = 'r', longForm = "rate", required = true, defaultValue = "-1", description = "The send rate. If less than 1 then unlimited")
-    private int rate;
     @Option(shortForm = 't', longForm = "senders", required = false, defaultValue = "1", description = "The number of sender threads to use")
     private int numSenders;
+    @Option(shortForm = 'r', longForm = "rate", required = true, defaultValue = "-1", description = "The send rate. If less than 1 then unlimited")
+    private int rate;
     @Option(shortForm = 'i', longForm = "size", required = false, defaultValue = "256", description = "the message data size.")
     private int size;
-
+    @Option(shortForm = 'p', longForm = "populate", defaultValue = "true", description = "populate outbound messages with full content (otherwise only timestamp is sent)")
+    boolean populate;
     /*
      * Private scope members
      */
-    final private List<DetachedSender> detachedSenders = new ArrayList<DetachedSender>();
-    final private Random random = new Random(System.currentTimeMillis());
-    private boolean done = false;
+    final private CarFactory carFactory;
+    final private List<DetachedSender> detachedSenders;
+    final private Random random;
+    private boolean done;
 
-    public Sender() {}
-
-    final private byte[][] prepareMessageDataArrays(final int size) {
-        byte[][] ret = new byte[size][];
-        for (int i = 0; i < size ; i++) {
-            ret[i] = new byte[i];
-        }
-        return ret;
+    public Sender() {
+        carFactory = new CarFactory(encoding);
+        detachedSenders = new ArrayList<DetachedSender>();
+        random = new Random(System.currentTimeMillis());
     }
 
-    final private Message createMessage(final byte[][] messageDataArrays) {
-        final Message message = Message.create();
-        final byte[] messageData = messageDataArrays[random.nextInt(messageDataArrays.length)];
-        if (messageData.length > 0) {
-            final Message.Serializer serializer = message.serializer(messageData.length * 2);
-            serializer.data(messageData).done();
-        }
-        return message;
+    final private void sendMessage(final MessageView message, final MessageChannel channel) throws SmaException {
+        channel.sendMessage(message, MessageChannel.ALREADY_SYNCD | MessageChannel.KEY_ALREADY_RESOLVED | MessageChannel.KEY_ALREADY_VALIDATED );
     }
 
+    @Override
     final public void onEvent(final Event event) {}
 
     final public void interrupt(Thread commandThread) {
@@ -209,6 +201,7 @@ final public class Sender extends Common implements IEventHandler {
         System.out.println("  Send Count.............." + (count >= 1 ? count : "Unlimited"));
         System.out.println("  Send Rate..............." + (rate >= 1 ? "" + rate : "Unlimited"));
         System.out.println("  Send Size..............." + size);
+        System.out.println("  Populate................" + populate);
         System.out.println("  Num Senders............." + numSenders);
         System.out.println("  Key....................." + channelKey);
         System.out.println("  Qos....................." + qos);
@@ -221,13 +214,10 @@ final public class Sender extends Common implements IEventHandler {
         // set affinity
         UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(Config.getValue("affinity.0", "0")));
 
-        // create the set of data arrays to be used in constructing messages
-        final byte[][] messageDataArrays = prepareMessageDataArrays(size);
-        
         // create detached senders
         if (detachedSend) {
             for (int i = 0 ; i < numSenders ; i++) {
-                detachedSenders.add(new DetachedSender(i+1, channel, messageDataArrays));
+                detachedSenders.add(new DetachedSender(i+1, channel));
             }
         }
 
@@ -247,12 +237,14 @@ final public class Sender extends Common implements IEventHandler {
                 detachedSenders.get(random.nextInt(detachedSenders.size())).sendMessage();
             }
             else {
-                final Message msg = createMessage(messageDataArrays);
-                msg.setTs(UtlTime.now());
-                channel.sendMessage(msg, 0);
-                msg.dispose();
+                final MessageView message = carFactory.createCar(populate);
+                try {
+                    sendMessage(message, channel);
+                }
+                finally { 
+                    message.dispose();
+                }
             }
-            // msg.dispose();
             di++;
             i++;
             if (current - istart > 1000) { // every 1 second
