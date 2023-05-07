@@ -59,9 +59,6 @@ public class BlockingStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'i', longForm = "intervalSummaries", description = "whether to output summarized stats on each interval")
     private boolean _intervalSummaries;
 
-    @Option(shortForm = 'f', longForm = "writeToFile", description = "whether to write latency values to a file")
-    private boolean _writeToFile;
-
     public void execute() throws Exception {
         // affinitize to CPU
         if (_cpuAffinityMask != null) {
@@ -82,7 +79,6 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         System.out.println("[BlockingStreamingSender] Test rate:" + dfmt.format(_testRate));
         System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
         System.out.println("[BlockingStreamingSender] Interval summaries:" + _intervalSummaries);
-        System.out.println("[BlockingStreamingSender] Write latencies to file:" + _writeToFile);
 
         // establish connection
         System.out.println("[BlockingStreamingSender] Establishing link...");
@@ -97,8 +93,8 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         final int messagesPerBuffer = (_bufferSize / _messageSize) + ((_bufferSize % _messageSize) > 0 ? 1 : 0);
         final IOBuffer writeBuffer = IOBuffer.create(_messageSize * messagesPerBuffer);
 
-        // calculate nanoTime overhead
-        System.out.println("[BlockingStreamingSender] Calculating nanoTime overhead...");
+        // calculate UtlTime.now() overhead
+        System.out.println("[BlockingStreamingSender] Calculating UtlTime.now() overhead...");
         long nanoTimeOverhead = 0l;
         long start = UtlTime.now();
         for (int i = 0; i < 100000000l; i++) {
@@ -123,12 +119,12 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         final int bufferRate = _testRate / messagesPerBuffer;
         final int bufferCount = _testCount / messagesPerBuffer;
         final long nanosPerMsg = bufferRate > 0 ? (1000000000l / bufferRate) : 0;
-        System.out.println("[BlockingStreamingSender] Running test (" + _testCount + " messages)...");
-        System.out.println("[BlockingStreamingSender] ...BufferSize=" + writeBuffer.getLength() + "(" + messagesPerBuffer + " msgs/buffer)");
+        System.out.println("[BlockingStreamingSender] Running test (" + dfmt.format(_testCount) + " messages)...");
+        System.out.println("[BlockingStreamingSender] ...BufferSize=" + writeBuffer.getLength() + " (" + messagesPerBuffer + " msgs/buffer)");
         System.out.println("[BlockingStreamingSender] ...BufferCount=" + dfmt.format(bufferCount));
         System.out.println("[BlockingStreamingSender] ...BufferRate=" + dfmt.format(bufferRate) + "/sec");
         long next = UtlTime.now() + nanosPerMsg;
-        lw.start(bufferRate, bufferCount, true, _writeToFile);
+        lw.start(bufferRate, bufferCount, _intervalSummaries, true);
         start = System.currentTimeMillis();
         while (numSent < _testCount) {
             ts1 = UtlTime.now();
@@ -150,12 +146,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         final long now = System.currentTimeMillis();
         final long overallRate = (numSent * 1000l) / (now - start);
         System.out.println("[BlockingStreamingSender] Sent " + dfmt.format(numSent) + " messages at " + dfmt.format(overallRate) + " msgs/sec.");
-        if (_writeToFile) {
-            System.out.println("[BlockingStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate write time stats).");
-        }
-        else {
-            System.out.println("[BlockingStreamingSender] Test complete.");
-        }
+        System.out.println("[BlockingStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate write time stats).");
     }
 
     public static void main(String args[]) throws Exception {

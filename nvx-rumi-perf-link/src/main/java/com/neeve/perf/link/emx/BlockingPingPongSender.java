@@ -56,9 +56,6 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'i', longForm = "intervalSummaries", description = "whether to output summarized stats on each interval")
     private boolean _intervalSummaries;
 
-    @Option(shortForm = 'f', longForm = "writeToFile", description = "whether to write latency values to a file")
-    private boolean _writeToFile;
-
     private void doPingPong(final EmxNwLnk link, final IOBuffer message) throws Exception {
         link.write(message, 0, _messageSize);
         int bytesRead = 0;
@@ -87,7 +84,6 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
         System.out.println("[BlockingStreamingSender] One way latency:" + _oneWay);
         System.out.println("[BlockingStreamingSender] Interval summaries:" + _intervalSummaries);
-        System.out.println("[BlockingStreamingSender] Write latencies to file:" + _writeToFile);
 
         // establish connection
         System.out.println("[BlockingPingPongSender] Establishing link...");
@@ -123,7 +119,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         long ts1, ts2;
         final long nanosPerMsg = _testRate > 0 ? (1000000000l / _testRate) : 0;
         long next = UtlTime.now() + nanosPerMsg;
-        lw.start(_testRate, _testCount, true, _writeToFile);
+        lw.start(_testRate, _testCount, _intervalSummaries, true);
         while (i < _testCount) {
             ts1 = UtlTime.now();
             if (ts1 >= next) {
@@ -137,18 +133,12 @@ public class BlockingPingPongSender extends AnnotatedCommand {
             }
         }
         lw.stop();
-        System.out.println("[BlockingPingPongSender] Test complete.");
 
         // close link
         link.close();
 
         // write stats
-        if (_writeToFile) {
-            System.out.println("[BlockingPingPongSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
-        }
-        else {
-            System.out.println("[BlockingPingPongSender] Test complete.");
-        }
+        System.out.println("[BlockingPingPongSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
     }
 
     public static void main(String args[]) throws Exception {
