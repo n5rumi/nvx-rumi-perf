@@ -65,7 +65,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
     public void execute() throws Exception {
         // affinitize to CPU
         if (_cpuAffinityMask != null) {
-            System.out.println("[RdmaStreamingSender] Affinitizing thread to CPU " + _cpuAffinityMask);
+            System.out.println("[BlockingStreamingSender] Affinitizing thread to CPU " + _cpuAffinityMask);
             UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
         }
 
@@ -74,15 +74,15 @@ public class BlockingStreamingSender extends AnnotatedCommand {
 
         // dump test parameters
         DecimalFormat dfmt = new DecimalFormat("#,###");
-        System.out.println("[RdmaStreamingSender] Descriptor:" + _descriptor);
-        System.out.println("[RdmaStreamingSender] Message size:" + _messageSize);
-        System.out.println("[RdmaStreamingSender] Buffer size:" + _bufferSize);
-        System.out.println("[RdmaStreamingSender] Test count:" + dfmt.format(_testCount));
-        System.out.println("[RdmaStreamingSender] Warmup time:" + _warmupTime + "s");
-        System.out.println("[RdmaStreamingSender] Test rate:" + dfmt.format(_testRate));
-        System.out.println("[RdmaStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
-        System.out.println("[RdmaStreamingSender] Interval summaries:" + _intervalSummaries);
-        System.out.println("[RdmaStreamingSender] Write latencies to file:" + _writeToFile);
+        System.out.println("[BlockingStreamingSender] Descriptor:" + _descriptor);
+        System.out.println("[BlockingStreamingSender] Message size:" + _messageSize);
+        System.out.println("[BlockingStreamingSender] Buffer size:" + _bufferSize);
+        System.out.println("[BlockingStreamingSender] Test count:" + dfmt.format(_testCount));
+        System.out.println("[BlockingStreamingSender] Warmup time:" + _warmupTime + "s");
+        System.out.println("[BlockingStreamingSender] Test rate:" + dfmt.format(_testRate));
+        System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
+        System.out.println("[BlockingStreamingSender] Interval summaries:" + _intervalSummaries);
+        System.out.println("[BlockingStreamingSender] Write latencies to file:" + _writeToFile);
 
         // establish connection
         System.out.println("[BlockingStreamingSender] Establishing link...");
@@ -151,10 +151,10 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         final long overallRate = (numSent * 1000l) / (now - start);
         System.out.println("[BlockingStreamingSender] Sent " + dfmt.format(numSent) + " messages at " + dfmt.format(overallRate) + " msgs/sec.");
         if (_writeToFile) {
-            System.out.println("[RdmaStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate write time stats).");
+            System.out.println("[BlockingStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate write time stats).");
         }
         else {
-            System.out.println("[RdmaStreamingSender] Test complete.");
+            System.out.println("[BlockingStreamingSender] Test complete.");
         }
     }
 

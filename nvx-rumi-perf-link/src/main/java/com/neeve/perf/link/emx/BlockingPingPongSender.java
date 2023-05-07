@@ -81,13 +81,13 @@ public class BlockingPingPongSender extends AnnotatedCommand {
 
         // dump test parameters
         DecimalFormat dfmt = new DecimalFormat("#,###");
-        System.out.println("[RdmaStreamingSender] Message size:" + _messageSize);
-        System.out.println("[RdmaStreamingSender] Test count:" + dfmt.format(_testCount));
-        System.out.println("[RdmaStreamingSender] Test rate:" + dfmt.format(_testRate));
-        System.out.println("[RdmaStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
-        System.out.println("[RdmaStreamingSender] One way latency:" + _oneWay);
-        System.out.println("[RdmaStreamingSender] Interval summaries:" + _intervalSummaries);
-        System.out.println("[RdmaStreamingSender] Write latencies to file:" + _writeToFile);
+        System.out.println("[BlockingStreamingSender] Message size:" + _messageSize);
+        System.out.println("[BlockingStreamingSender] Test count:" + dfmt.format(_testCount));
+        System.out.println("[BlockingStreamingSender] Test rate:" + dfmt.format(_testRate));
+        System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
+        System.out.println("[BlockingStreamingSender] One way latency:" + _oneWay);
+        System.out.println("[BlockingStreamingSender] Interval summaries:" + _intervalSummaries);
+        System.out.println("[BlockingStreamingSender] Write latencies to file:" + _writeToFile);
 
         // establish connection
         System.out.println("[BlockingPingPongSender] Establishing link...");
