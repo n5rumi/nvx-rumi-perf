@@ -229,16 +229,5 @@
                 </dependency>
             </dependencies>
         </profile>
-        <profile>
-            <id>osx-x86-64</id>
-            <dependencies>
-                <dependency>
-                    <groupId>com.neeve</groupId>
-                    <artifactId>nvx-rumi-native</artifactId>
-                    <classifier>osx-x86-64</classifier>
-                    <version>${nvx.rumi.native.version}</version>
-                </dependency>
-            </dependencies>
-        </profile>
     </profiles>
 </project>
