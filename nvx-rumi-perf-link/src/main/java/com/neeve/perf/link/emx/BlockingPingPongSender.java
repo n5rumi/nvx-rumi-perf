@@ -29,6 +29,7 @@ import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
 import com.neeve.stats.StatsLatencyWriter;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlConstants;
 import com.neeve.util.UtlThread;
 import com.neeve.util.UtlTime;
 
@@ -40,10 +41,10 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to ping pong")
     private int _messageSize;
 
-    @Option(shortForm = 'c', longForm = "count", defaultValue = "10000000", description = "The number of messages to send")
+    @Option(shortForm = 'c', longForm = "testCount", defaultValue = "10000000", description = "The number of messages to send")
     private int _testCount;
 
-    @Option(shortForm = 'r', longForm = "rate", defaultValue = "10000", description = "The rate at which to send messages")
+    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "10000", description = "The rate at which to send messages")
     private int _testRate;
 
     @Option(shortForm = 'a', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
@@ -152,6 +153,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
 
     public static void main(String args[]) throws Exception {
         try {
+            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
             BlockingPingPongSender sender = new BlockingPingPongSender();
             sender.run(args);
         }

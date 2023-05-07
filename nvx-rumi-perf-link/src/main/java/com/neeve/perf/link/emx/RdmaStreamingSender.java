@@ -105,6 +105,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
         // run test
         System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
+        System.out.println("[RdmaStreamingSender] ...BufferSize=" + writeBuffer.getLength());
         int i = 0;
         long ts1, ts2;
         final long nanosPerMsg = _testRate > 0 ? (1000000000l / _testRate) : 0;

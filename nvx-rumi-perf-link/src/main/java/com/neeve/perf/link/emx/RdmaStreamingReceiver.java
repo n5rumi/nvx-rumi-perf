@@ -37,6 +37,8 @@ public class RdmaStreamingReceiver extends AnnotatedCommand implements IEmxNwLnk
     @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
     private String _cpuAffinityMask;
 
+    private IOBuffer readBuffer = IOBuffer.create(1024);
+
     @Override
     final public void execute() throws Exception {
         // affinitize to CPU
@@ -54,12 +56,14 @@ public class RdmaStreamingReceiver extends AnnotatedCommand implements IEmxNwLnk
         final IEmxNwLnkPeerEndpoint pep = sep.accept();
 
         // receive
-        pep.read(this);
+        while (true) {
+            pep.read(this);
+        }
     }
 
     @Override
-    final public void onData(final long addr, final int offset, final int len) {
-        //System.out.println("Received a message (len=" + len + ")");
+    final public void onData(final long addr, final int offset, final int length) {
+        (readBuffer = IOBuffer.ensureCapacity(readBuffer, length, true)).putFrom(0, addr, offset, length);
     }
 
     public static void main(String args[]) throws Exception {
