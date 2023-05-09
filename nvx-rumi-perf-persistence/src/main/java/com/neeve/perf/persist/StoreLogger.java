@@ -103,7 +103,6 @@ final public class StoreLogger {
             boolean warmUpCompleted = false;
             int postWarmUpCount = 0;
             long postWarmUpStart = 0;
-            final StoreCommitEntry commitEntry = StoreCommitEntry.create();
             final PktPacket packet = PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
             final IRogMessage message = createMessage();
             while (i < count) {
