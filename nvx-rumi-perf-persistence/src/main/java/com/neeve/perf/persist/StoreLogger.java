@@ -32,6 +32,7 @@ import java.util.Properties;
 
 import com.neeve.io.IOBuffer;
 import com.neeve.ods.IStoreBinding;
+import com.neeve.ods.IStoreReader;
 import com.neeve.ods.StoreBinding;
 import com.neeve.ods.StoreCommitEntry;
 import com.neeve.ods.StoreObjectFactoryRegistry;
@@ -238,7 +239,7 @@ final public class StoreLogger {
         System.out.println("Reading...");
         try {
             long ts = System.nanoTime();
-            final RogLog.IterativeReader reader = _logger.iterativeReader(0);
+            final IStoreReader.IterativeReader reader = _logger.iterativeReader(0);
             System.out.println("Created reader in " + (((System.nanoTime() - ts)) / 1000l) + " us");
 
             int i = 0;
