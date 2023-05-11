@@ -125,6 +125,7 @@ public class NonBlockingStreamingReceiver extends AnnotatedCommand {
 
     private EmxNwLnkNonBlockingReader reader;
 
+    @Override
     public void execute() throws Exception {
         SystemProperties.dump();
         final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(_descriptor, new AcceptCallback());

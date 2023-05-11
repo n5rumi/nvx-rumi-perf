@@ -116,6 +116,7 @@ public class BlockingStreamingReceiver extends AnnotatedCommand {
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", required = true, description = "Whether to output incremental throughput stats")
     private boolean _stats;
 
+    @Override
     public void execute() throws Exception {
         SystemProperties.dump();
         final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(_descriptor, new AcceptCallback());

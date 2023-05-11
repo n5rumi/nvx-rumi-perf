@@ -62,6 +62,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'f', longForm = "dontWriteLatenciesToFile", description = "whether to suppress writing latency values to a file")
     private boolean _dontWriteLatenciesToFile;
 
+    @Override
     public void execute() throws Exception {
         // affinitize to CPU
         if (_cpuAffinityMask != null) {

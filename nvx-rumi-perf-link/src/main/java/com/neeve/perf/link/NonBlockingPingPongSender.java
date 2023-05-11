@@ -167,6 +167,7 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
         }
     }
 
+    @Override
     public void execute() throws Exception {
         // affinitize to CPU
         if (_writerCpuAffinityMask != null) {
@@ -249,10 +250,11 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
             }
             governor.blockToNext();
         }
+        final long stop = System.currentTimeMillis();
         waitForRoundTripsToComplete(numSent, cb);
         lw.stop();
         System.out.println("[NonBlockingPingPongSender] Test complete.");
-        if (_stats) stats(numSent, deltaNumSent, cb.numReceived, cb.deltaNumReceived, System.currentTimeMillis(), start, 0);
+        if (_stats) stats(numSent, deltaNumSent, cb.numReceived, cb.deltaNumReceived, stop, start, 0);
 
         // close link
         reader.stop();

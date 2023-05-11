@@ -69,6 +69,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         return;
     }
 
+    @Override
     public void execute() throws Exception {
         // affinitize to CPU
         if (_cpuAffinityMask != null) {
