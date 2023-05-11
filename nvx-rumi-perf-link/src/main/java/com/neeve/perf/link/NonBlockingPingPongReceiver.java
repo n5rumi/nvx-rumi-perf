@@ -149,13 +149,7 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
     }
 
     public static void main(String args[]) throws Exception {
-        try {
-            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            NonBlockingPingPongReceiver receiver = new NonBlockingPingPongReceiver();
-            receiver.run(args);
-        }
-        catch (Exception e) {
-            System.out.println("[NonBlockingPingPongReceiver] Received exception during benchmark run - " + e);
-        }
+        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        new NonBlockingPingPongReceiver().run(args);
     }
 }

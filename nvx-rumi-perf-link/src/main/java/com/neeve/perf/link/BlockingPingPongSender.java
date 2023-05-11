@@ -152,13 +152,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     }
 
     public static void main(String args[]) throws Exception {
-        try {
-            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            BlockingPingPongSender sender = new BlockingPingPongSender();
-            sender.run(args);
-        }
-        catch (Exception e) {
-            System.out.println("[BlockingPingPongSender] Received exception during benchmark run - " + e);
-        }
+        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        new BlockingPingPongSender().run(args);
     }
 }

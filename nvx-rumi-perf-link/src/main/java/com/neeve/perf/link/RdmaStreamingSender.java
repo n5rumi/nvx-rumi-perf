@@ -135,13 +135,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
     }
 
     public static void main(String args[]) throws Exception {
-        try {
-            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            RdmaStreamingSender sender = new RdmaStreamingSender();
-            sender.run(args);
-        }
-        catch (Exception e) {
-            System.out.println("[RdmaStreamingSLD_LIBRARY_PATH=/root/.nvx/native ender] Received exception during benchmark run - " + e);
-        }
+        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        new RdmaStreamingSender().run(args);
     }
 }

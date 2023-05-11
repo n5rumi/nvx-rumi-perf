@@ -68,13 +68,7 @@ public class RdmaStreamingReceiver extends AnnotatedCommand implements IEmxNwLnk
     }
 
     public static void main(String args[]) throws Exception {
-        try {
-            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            RdmaStreamingReceiver receiver = new RdmaStreamingReceiver();
-            receiver.run(args);
-        }
-        catch (Exception e) {
-            System.out.println("[RdmaStreamingReceiver] Received exception during benchmark run - " + e);
-        }
+        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        new RdmaStreamingReceiver().run(args);
     }
 }

@@ -160,13 +160,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
     }
 
     public static void main(String args[]) throws Exception {
-        try {
-            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            BlockingStreamingSender sender = new BlockingStreamingSender();
-            sender.run(args);
-        }
-        catch (Exception e) {
-            System.out.println("[BlockingStreamingSender] Received exception during benchmark run - " + e);
-        }
+        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        new BlockingStreamingSender().run(args);
     }
 }

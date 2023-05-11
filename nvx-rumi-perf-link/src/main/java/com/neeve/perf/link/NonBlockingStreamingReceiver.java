@@ -136,13 +136,7 @@ public class NonBlockingStreamingReceiver extends AnnotatedCommand {
     }
 
     public static void main(String args[]) throws Exception {
-        try {
-            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            NonBlockingStreamingReceiver receiver = new NonBlockingStreamingReceiver();
-            receiver.run(args);
-        }
-        catch (Exception e) {
-            System.out.println("[NonBlockingStreamingReceiver] Received exception during benchmark run - " + e);
-        }
+        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        new NonBlockingStreamingReceiver().run(args);
     }
 }
