@@ -56,8 +56,11 @@ public class BlockingStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
     private String _cpuAffinityMask;
 
-    @Option(shortForm = 'i', longForm = "intervalSummaries", description = "whether to output summarized stats on each interval")
-    private boolean _intervalSummaries;
+    @Option(shortForm = 'i', longForm = "printIntervalStats", description = "whether to output stats at periodic intervals instead of only at the end")
+    private boolean _printIntervalStats;
+
+    @Option(shortForm = 'f', longForm = "dontWriteLatenciesToFile", description = "whether to suppress writing latency values to a file")
+    private boolean _dontWriteLatenciesToFile;
 
     public void execute() throws Exception {
         // affinitize to CPU
@@ -78,7 +81,8 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         System.out.println("[BlockingStreamingSender] Warmup time:" + _warmupTime + "s");
         System.out.println("[BlockingStreamingSender] Test rate:" + dfmt.format(_testRate));
         System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
-        System.out.println("[BlockingStreamingSender] Interval summaries:" + _intervalSummaries);
+        System.out.println("[BlockingStreamingSender] Print interval stats:" + _printIntervalStats);
+        System.out.println("[BlockingStreamingSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
 
         // establish connection
         System.out.println("[BlockingStreamingSender] Establishing link...");
@@ -104,7 +108,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         System.out.println("[BlockingStreamingSender] ..." + nanoTimeOverhead + "ns");
 
         // create latency writer
-        final StatsLatencyWriter lw = new StatsLatencyWriter("latencies.write.bin");
+        final StatsLatencyWriter lw = new StatsLatencyWriter(_dontWriteLatenciesToFile ? null : "latencies.write.bin", _printIntervalStats);
 
         // warm up
         System.out.println("[BlockingStreamingSender] Warming up (" + _warmupTime + " seconds)...");
@@ -124,7 +128,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         System.out.println("[BlockingStreamingSender] ...BufferCount=" + dfmt.format(bufferCount));
         System.out.println("[BlockingStreamingSender] ...BufferRate=" + dfmt.format(bufferRate) + "/sec");
         long next = UtlTime.now() + nanosPerMsg;
-        lw.start(bufferRate, bufferCount, _intervalSummaries, true);
+        lw.start(bufferRate, bufferCount);
         start = System.currentTimeMillis();
         while (numSent < _testCount) {
             ts1 = UtlTime.now();
@@ -146,7 +150,12 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         final long now = System.currentTimeMillis();
         final long overallRate = (numSent * 1000l) / (now - start);
         System.out.println("[BlockingStreamingSender] Sent " + dfmt.format(numSent) + " messages at " + dfmt.format(overallRate) + " msgs/sec.");
-        System.out.println("[BlockingStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate write time stats).");
+        if (!_dontWriteLatenciesToFile) {
+            System.out.println("[BlockingStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate latency stats).");
+        }
+        else {
+            System.out.println("[BlockingStreamingSender] Test complete.");
+        }
     }
 
     public static void main(String args[]) throws Exception {

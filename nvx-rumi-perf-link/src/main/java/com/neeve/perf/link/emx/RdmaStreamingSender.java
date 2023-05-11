@@ -54,11 +54,11 @@ public class RdmaStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 'o', longForm = "oneWayLatency", description = "whether to calculate one-way latency values")
     private boolean _oneWay;
 
-    @Option(shortForm = 'i', longForm = "intervalSummaries", description = "whether to output summarized stats on each interval")
-    private boolean _intervalSummaries;
+    @Option(shortForm = 'i', longForm = "printIntervalStats", description = "whether to output stats at periodic intervals instead of only at the end")
+    private boolean _printIntervalStats;
 
-    @Option(shortForm = 'f', longForm = "writeToFile", description = "whether to write latency values to a file")
-    private boolean _writeToFile;
+    @Option(shortForm = 'f', longForm = "dontWriteLatenciesToFile", description = "whether to suppress writing latency values to a file")
+    private boolean _dontWriteLatenciesToFile;
 
     @Override
     final public void execute() throws Exception {
@@ -78,8 +78,8 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] Test rate:" + dfmt.format(_testRate));
         System.out.println("[RdmaStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
         System.out.println("[RdmaStreamingSender] One way latency:" + _oneWay);
-        System.out.println("[RdmaStreamingSender] Interval summaries:" + _intervalSummaries);
-        System.out.println("[RdmaStreamingSender] Write latencies to file:" + _writeToFile);
+        System.out.println("[RdmaStreamingSender] Print interval stats:" + _printIntervalStats);
+        System.out.println("[RdmaStreamingSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
 
         // establish connection
         System.out.println("[RdmaStreamingSender] Establishing link...");
@@ -101,7 +101,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] ..." + nanoTimeOverhead + "ns");
 
         // create latency writer
-        final StatsLatencyWriter lw = new StatsLatencyWriter("latencies.send.bin");
+        final StatsLatencyWriter lw = new StatsLatencyWriter(_dontWriteLatenciesToFile ? null : "latencies.send.bin", _printIntervalStats);
 
         // run test
         System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
@@ -110,7 +110,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         long ts1, ts2;
         final long nanosPerMsg = _testRate > 0 ? (1000000000l / _testRate) : 0;
         long next = UtlTime.now() + nanosPerMsg;
-        lw.start(_testRate, _testCount, true, _writeToFile);
+        lw.start(_testRate, _testCount);
         while (i < _testCount) {
             ts1 = UtlTime.now();
             if (ts1 >= next) {
@@ -126,7 +126,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         lw.stop();
 
         // done
-        if (_writeToFile) {
+        if (!_dontWriteLatenciesToFile) {
             System.out.println("[RdmaStreamingSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
         }
         else {

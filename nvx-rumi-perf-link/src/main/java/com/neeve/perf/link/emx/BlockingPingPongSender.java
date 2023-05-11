@@ -53,8 +53,11 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'o', longForm = "oneWayLatency", description = "whether to calculate one-way latency values")
     private boolean _oneWay;
 
-    @Option(shortForm = 'i', longForm = "intervalSummaries", description = "whether to output summarized stats on each interval")
-    private boolean _intervalSummaries;
+    @Option(shortForm = 'i', longForm = "printIntervalStats", description = "whether to output stats at periodic intervals instead of only at the end")
+    private boolean _printIntervalStats;
+
+    @Option(shortForm = 'f', longForm = "dontWriteLatenciesToFile", description = "whether to suppress writing latency values to a file")
+    private boolean _dontWriteLatenciesToFile;
 
     private void doPingPong(final EmxNwLnk link, final IOBuffer message) throws Exception {
         link.write(message, 0, _messageSize);
@@ -83,7 +86,8 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         System.out.println("[BlockingStreamingSender] Test rate:" + dfmt.format(_testRate));
         System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
         System.out.println("[BlockingStreamingSender] One way latency:" + _oneWay);
-        System.out.println("[BlockingStreamingSender] Interval summaries:" + _intervalSummaries);
+        System.out.println("[BlockingStreamingSender] Print interval stats:" + _printIntervalStats);
+        System.out.println("[BlockingStreamingSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
 
         // establish connection
         System.out.println("[BlockingPingPongSender] Establishing link...");
@@ -111,7 +115,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         System.out.println("[BlockingPingPongSender] ..." + nanoTimeOverhead + "ns");
 
         // create latency writer
-        final StatsLatencyWriter lw = new StatsLatencyWriter("latencies.send.bin");
+        final StatsLatencyWriter lw = new StatsLatencyWriter(_dontWriteLatenciesToFile ? null : "latencies.send.bin", _printIntervalStats);
 
         // run test
         System.out.println("[BlockingPingPongSender] Running test (" + _testCount + " messages)...");
@@ -119,7 +123,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         long ts1, ts2;
         final long nanosPerMsg = _testRate > 0 ? (1000000000l / _testRate) : 0;
         long next = UtlTime.now() + nanosPerMsg;
-        lw.start(_testRate, _testCount, _intervalSummaries, true);
+        lw.start(_testRate, _testCount);
         while (i < _testCount) {
             ts1 = UtlTime.now();
             if (ts1 >= next) {
@@ -137,8 +141,13 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         // close link
         link.close();
 
-        // write stats
-        System.out.println("[BlockingPingPongSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
+        // done
+        if (!_dontWriteLatenciesToFile) {
+            System.out.println("[BlockingPingPongSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
+        }
+        else {
+            System.out.println("[BlockingPingPongSender] Test complete.");
+        }
     }
 
     public static void main(String args[]) throws Exception {
