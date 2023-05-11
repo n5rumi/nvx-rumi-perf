@@ -19,7 +19,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.neeve.perf.link.emx;
+package com.neeve.perf.link;
 
 import com.neeve.emx.EmxNwLnkAcceptor;
 import com.neeve.emx.EmxNwLnkReader;
@@ -31,8 +31,8 @@ import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.util.UtlConstants;
 import com.neeve.util.UtlThread;
 
-@AnnotatedCommand.Command(keywords = "BlockingPingPongReceiver", description = "A blocking receiver to test ping pong performance using EMX links")
-public class BlockingPingPongReceiver extends AnnotatedCommand {
+@AnnotatedCommand.Command(keywords = "BlockingStreamingReceiver", description = "A blocking receiver to test streaming performance using EMX links")
+public class BlockingStreamingReceiver extends AnnotatedCommand {
     final private class AcceptCallback implements EmxNwLnkAcceptor.Callback {
         @Override
         final public void handleAcceptedLink(final EmxNwLnk link) {
@@ -44,52 +44,40 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
     }
 
     final private class ReadCallback implements EmxNwLnkReader.Callback {
-        final private IOBuffer message = IOBuffer.create(_messageSize);
         private long start;
         private long deltaStart;
         private int numRcvd;
         private int deltaNumRcvd;
 
         @Override
-        final public int handleReadData(final EmxNwLnk link, final IOBuffer iobuf, final int length) {
-            final int count = length / _messageSize; 
-            try {
-                if (count > 0) {
-                    // process
-                    int messageBoundary = 0;
-                    for (int i = 0; i < count; i++) {
-                        message.putLong(0, iobuf.getLong(messageBoundary));
-                        link.write(message, 0, _messageSize);
-                        messageBoundary += _messageSize;
-                    }
+        final public int handleReadData(final EmxNwLnk lnk, final IOBuffer iobuf, final int length) {
+            // get count received
+            final int count = length / _messageSize;
 
-                    // stats
-                    if (_stats) {
-                        final long now = System.currentTimeMillis(); 
-                        if (start == 0l) {
-                            start = deltaStart = now;
-                        }
-                        numRcvd += count;
-                        deltaNumRcvd += count;
-                        if (now - deltaStart >= 1000l) {
-                            final long deltaRate = (deltaNumRcvd * 1000l) / (now - deltaStart);
-                            final long overallRate = (numRcvd * 1000l) / (now - start);
-                            System.out.println("[BlockingPingPongReceiver] RATE [" + deltaRate + "," + overallRate + "]");
-                            deltaStart = now;
-                            deltaNumRcvd = 0;
-                        }
-                    }
+            // stats
+            if (_stats) {
+                final long now = System.currentTimeMillis();
+                if (start == 0l) {
+                    start = deltaStart = now;
+                }
+                numRcvd += count;
+                deltaNumRcvd += count;
+                if (now - deltaStart >= 1000l) {
+                    final long deltaRate = (deltaNumRcvd * 1000l) / (now - deltaStart);
+                    final long overallRate = (numRcvd * 1000l) / (now - start);
+                    System.out.println("[BlockingStreamingReceiver] RATE [" + deltaRate + "," + overallRate + "]");
+                    deltaStart = now;
+                    deltaNumRcvd = 0;
                 }
             }
-            catch (Throwable e) {
-                e.printStackTrace();
-            }
+
+            // done
             return _messageSize * count; 
         }
 
         @Override
         final public void handleLinkClosure(final EmxNwLnk lnk) {
-            System.out.println("[BlockingPingPongReceiver] Link closed by peer");
+            System.out.println("[BlockingStreamingReceiver] Link closed by peer");
         }
 
         @Override
@@ -119,10 +107,10 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&tcpnodelay=true")
     private String _descriptor;
 
-    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the the message being ping ponged")
+    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the messge being streamed")
     private int _messageSize;
 
-    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "the CPU(s) to affinitize the reading thread to")
+    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "the CPU() to affinitize the reading thread to")
     private String _cpuAffinityMask;
 
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", required = true, description = "Whether to output incremental throughput stats")
@@ -132,18 +120,17 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
         SystemProperties.dump();
         final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(_descriptor, new AcceptCallback());
         final EmxNwLnk link = acceptor.accept();
-        link.configureBlockingWrite(true);
         new ReaderThread(link).start();
     }
 
     public static void main(String args[]) throws Exception {
         try {
             System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            BlockingPingPongReceiver sender = new BlockingPingPongReceiver();
+            BlockingStreamingReceiver sender = new BlockingStreamingReceiver();
             sender.run(args);
         }
         catch (Exception e) {
-            System.out.println("[BlockingPingPongReceiver] Received exception during benchmark run - " + e);
+            System.out.println("[BlockingStreamingReceiver] Received exception during benchmark run - " + e);
         }
     }
 }

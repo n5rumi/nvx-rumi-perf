@@ -19,7 +19,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.neeve.perf.link.emx;
+package com.neeve.perf.link;
 
 import com.neeve.emx.EmxFactory;
 import com.neeve.emx.IEmxNwLnkServerEndpoint;

@@ -19,7 +19,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.neeve.perf.link.emx;
+package com.neeve.perf.link;
 
 import com.neeve.emx.EmxNwLnkAcceptor;
 import com.neeve.emx.EmxNwLnkReader;
@@ -28,15 +28,15 @@ import com.neeve.emx.EmxNwLnk;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlThread;
 
-@AnnotatedCommand.Command(keywords = "NonBlockingPingPongReceiver", description = "A non-blocking receiver to test ping pong performance using EMX links")
-public class NonBlockingPingPongReceiver extends AnnotatedCommand {
+@AnnotatedCommand.Command(keywords = "NonBlockingStreamingReceiver", description = "A non-blocking receiver to test streaming performance using EMX links")
+public class NonBlockingStreamingReceiver extends AnnotatedCommand {
     final private class AcceptCallback implements EmxNwLnkAcceptor.Callback {
         @Override
         final public void handleAcceptedLink(final EmxNwLnk link) {
             try {
                 System.out.println("Accepted a new connection");
-                link.configureBlockingWrite(true);
                 reader.addLink(link); 
             }
             catch (Throwable e) {
@@ -51,52 +51,40 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
     }
 
     final private class ReadCallback implements EmxNwLnkReader.Callback {
-        final private IOBuffer message = IOBuffer.create(messageSize);
         private long start;
         private long deltaStart;
         private int numRcvd;
         private int deltaNumRcvd;
 
         @Override
-        final public int handleReadData(final EmxNwLnk link, final IOBuffer iobuf, final int length) {
-            final int count = length / messageSize;
-            try {
-                if (count > 0) {
-                    // process
-                    int messageBoundary = 0;
-                    for (int i = 0; i < count; i++) {
-                        message.putLong(0, iobuf.getLong(messageBoundary));
-                        link.write(message, 0, messageSize);
-                        messageBoundary += messageSize;
-                    }
+        final public int handleReadData(final EmxNwLnk lnk, final IOBuffer iobuf, final int length) {
+            // get count received
+            final int count = length / _messageSize;
 
-                    // stats
-                    if (stats) {
-                        final long now = System.currentTimeMillis(); 
-                        if (start == 0l) {
-                            start = deltaStart = now;
-                        }
-                        numRcvd += count;
-                        deltaNumRcvd += count;
-                        if (now - deltaStart >= 1000l) {
-                            final long deltaRate = (deltaNumRcvd * 1000l) / (now - deltaStart);
-                            final long overallRate = (numRcvd * 1000l) / (now - start);
-                            System.out.println("[NonBlockingPingPongReceiver] RATE [" + deltaRate + "," + overallRate + "]");
-                            deltaStart = now;
-                            deltaNumRcvd = 0;
-                        }
-                    }
+            // stats
+            if (_stats) {
+                final long now = System.currentTimeMillis();
+                if (start == 0l) {
+                    start = deltaStart = now;
+                }
+                numRcvd += count;
+                deltaNumRcvd += count;
+                if (now - deltaStart >= 1000l) {
+                    final long deltaRate = (deltaNumRcvd * 1000l) / (now - deltaStart);
+                    final long overallRate = (numRcvd * 1000l) / (now - start);
+                    System.out.println("[NonBlockingStreamingReceiver] RATE [" + deltaRate + "," + overallRate + "]");
+                    deltaStart = now;
+                    deltaNumRcvd = 0;
                 }
             }
-            catch (Throwable e) {
-                e.printStackTrace();
-            }
-            return messageSize * count; 
+
+            // done
+            return _messageSize * count; 
         }
 
         @Override
         final public void handleLinkClosure(final EmxNwLnk lnk) {
-            System.out.println("[NonBlockingPingPongReceiver] Link closed by peer");
+            System.out.println("[NonBlockingStreamingReceiver] Link closed by peer");
         }
 
         @Override
@@ -105,31 +93,53 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
         }
     }
 
-    @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&tcpnodelay=true")
-    private String descriptor;
+    final private class ReaderThread extends Thread {
+        ReaderThread() throws Exception {
+            super(reader);
+        }
 
-    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message being ping ponged")
-    private int messageSize;
+        @Override
+        final public void run() {
+            // affinitize to CPU
+            if (_cpuAffinityMask != null) {
+                System.out.println("[NonBlockingStreamingReceiver] Affinitizing thread to CPU " + _cpuAffinityMask);
+                UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
+            }
+
+            // run
+            super.run();
+        }
+    }
+
+    @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&tcpnodelay=true")
+    private String _descriptor;
+
+    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message being streamed")
+    private int _messageSize;
+
+    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "the CPU() to affinitize the reading thread to")
+    private String _cpuAffinityMask;
 
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", required = true, description = "Whether to output incremental throughput stats")
-    private boolean stats;
+    private boolean _stats;
 
     private EmxNwLnkNonBlockingReader reader;
 
     public void execute() throws Exception {
         SystemProperties.dump();
-        final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(descriptor, new AcceptCallback());
-        new Thread(reader = EmxNwLnkNonBlockingReader.create(new ReadCallback())).start();
+        final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(_descriptor, new AcceptCallback());
+        this.reader = EmxNwLnkNonBlockingReader.create(new ReadCallback());
+        new ReaderThread().start();
         new Thread(acceptor).run();
     }
 
     public static void main(String args[]) throws Exception {
         try {
-            NonBlockingPingPongReceiver sender = new NonBlockingPingPongReceiver();
-            sender.run(args);
+            NonBlockingStreamingReceiver receiver = new NonBlockingStreamingReceiver();
+            receiver.run(args);
         }
         catch (Exception e) {
-            System.out.println("[NonBlockingPingPongReceiver] Received exception during benchmark run - " + e);
+            System.out.println("[NonBlockingStreamingReceiver] Received exception during benchmark run - " + e);
         }
     }
 }

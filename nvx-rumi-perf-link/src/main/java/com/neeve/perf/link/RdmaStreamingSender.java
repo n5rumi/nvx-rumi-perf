@@ -19,12 +19,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.neeve.perf.link.emx;
+package com.neeve.perf.link;
 
 import java.text.DecimalFormat;
 
-import com.neeve.emx.EmxNwLnkConnector;
-import com.neeve.emx.EmxNwLnk;
+import com.neeve.emx.EmxFactory;
+import com.neeve.emx.IEmxNwLnkClientEndpoint;
+import com.neeve.emx.IEmxNwLnkPeerEndpoint;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
 import com.neeve.stats.StatsLatencyWriter;
@@ -33,21 +34,21 @@ import com.neeve.util.UtlConstants;
 import com.neeve.util.UtlThread;
 import com.neeve.util.UtlTime;
 
-@AnnotatedCommand.Command(keywords = "BlockingPingPongSender", description = "A blocking sender to test ping pong performance using EMX links")
-public class BlockingPingPongSender extends AnnotatedCommand {
-    @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&localifaddr=192.168.1.8&localport=12000&tcpnodelay=true")
+@AnnotatedCommand.Command(keywords = "RdmaStreamingSender", description = "A blocking sender to test RDMA streaming sends")
+public class RdmaStreamingSender extends AnnotatedCommand {
+    @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. rdma://192.168.1.7:12000")
     private String _descriptor;
 
-    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to ping pong")
+    @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to stream")
     private int _messageSize;
 
-    @Option(shortForm = 'c', longForm = "testCount", defaultValue = "10000000", description = "The number of messages to send")
+    @Option(shortForm = 't', longForm = "testCount", defaultValue = "100000000", description = "The test count")
     private int _testCount;
 
-    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "10000", description = "The rate at which to send messages")
+    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "1000000", description = "The send rate")
     private int _testRate;
 
-    @Option(shortForm = 'a', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
+    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
     private String _cpuAffinityMask;
 
     @Option(shortForm = 'o', longForm = "oneWayLatency", description = "whether to calculate one-way latency values")
@@ -59,66 +60,52 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'f', longForm = "dontWriteLatenciesToFile", description = "whether to suppress writing latency values to a file")
     private boolean _dontWriteLatenciesToFile;
 
-    private void doPingPong(final EmxNwLnk link, final IOBuffer message) throws Exception {
-        link.write(message, 0, _messageSize);
-        int bytesRead = 0;
-        do {
-            bytesRead += link.read();
-        }
-        while (bytesRead < _messageSize);
-        return;
-    }
-
-    public void execute() throws Exception {
+    @Override
+    final public void execute() throws Exception {
         // affinitize to CPU
         if (_cpuAffinityMask != null) {
-            System.out.println("[BlockingPingPongSender] Affinitizing thread to CPU " + _cpuAffinityMask);
+            System.out.println("[RdmaStreamingSender] Affinitizing thread to CPU " + _cpuAffinityMask);
             UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
         }
 
-        // dump system props
+        // dump config props
         SystemProperties.dump();
 
         // dump test parameters
         DecimalFormat dfmt = new DecimalFormat("#,###");
-        System.out.println("[BlockingStreamingSender] Message size:" + _messageSize);
-        System.out.println("[BlockingStreamingSender] Test count:" + dfmt.format(_testCount));
-        System.out.println("[BlockingStreamingSender] Test rate:" + dfmt.format(_testRate));
-        System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
-        System.out.println("[BlockingStreamingSender] One way latency:" + _oneWay);
-        System.out.println("[BlockingStreamingSender] Print interval stats:" + _printIntervalStats);
-        System.out.println("[BlockingStreamingSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
+        System.out.println("[RdmaStreamingSender] Message size:" + _messageSize);
+        System.out.println("[RdmaStreamingSender] Test count:" + dfmt.format(_testCount));
+        System.out.println("[RdmaStreamingSender] Test rate:" + dfmt.format(_testRate));
+        System.out.println("[RdmaStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
+        System.out.println("[RdmaStreamingSender] One way latency:" + _oneWay);
+        System.out.println("[RdmaStreamingSender] Print interval stats:" + _printIntervalStats);
+        System.out.println("[RdmaStreamingSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
 
         // establish connection
-        System.out.println("[BlockingPingPongSender] Establishing link...");
-        final EmxNwLnkConnector connector = EmxNwLnkConnector.create(_descriptor);
-        final EmxNwLnk link = connector.connect();
+        System.out.println("[RdmaStreamingSender] Establishing link...");
+        final IEmxNwLnkClientEndpoint cep = EmxFactory.getInstance().createNwLnkClientEndpoint(EmxFactory.EmxImpl.UCX, _descriptor, null);
+        final IEmxNwLnkPeerEndpoint pep = cep.connect();
 
-        // configure the established link
-        System.out.println("[BlockingPingPongSender] Configuring link (message size=" + _messageSize + ")...");
-        final IOBuffer readBuffer = IOBuffer.create(_messageSize);
-        link.setReadBuffer(readBuffer, 0);
-        link.configureBlockingRead(true);
-        link.configureBlockingWrite(true);
-
-        // create the message
-        final IOBuffer message = IOBuffer.create(_messageSize);
+        // create the message write buffer
+        System.out.println("[RdmaStreamingSender] Creating write buffer...");
+        final IOBuffer writeBuffer = IOBuffer.create(_messageSize);
 
         // calculate nanoTime overhead
-        System.out.println("[BlockingPingPongSender] Calculating UtlTime.now() overhead...");
+        System.out.println("[RdmaStreamingSender] Calculating nanoTime overhead...");
         long nanoTimeOverhead = 0l;
         long start = UtlTime.now();
         for (int i = 0; i < 100000000l; i++) {
             UtlTime.now();
         }
         nanoTimeOverhead = (UtlTime.now() - start) / 100000000l;
-        System.out.println("[BlockingPingPongSender] ..." + nanoTimeOverhead + "ns");
+        System.out.println("[RdmaStreamingSender] ..." + nanoTimeOverhead + "ns");
 
         // create latency writer
         final StatsLatencyWriter lw = new StatsLatencyWriter(_dontWriteLatenciesToFile ? null : "latencies.send.bin", _printIntervalStats);
 
         // run test
-        System.out.println("[BlockingPingPongSender] Running test (" + _testCount + " messages)...");
+        System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
+        System.out.println("[RdmaStreamingSender] ...BufferSize=" + writeBuffer.getLength());
         int i = 0;
         long ts1, ts2;
         final long nanosPerMsg = _testRate > 0 ? (1000000000l / _testRate) : 0;
@@ -127,7 +114,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         while (i < _testCount) {
             ts1 = UtlTime.now();
             if (ts1 >= next) {
-                doPingPong(link, message);
+                pep.write(writeBuffer, 0, writeBuffer.getLength());
                 ts2 = UtlTime.now();
                 int latency = (int)(ts2 - ts1 - nanoTimeOverhead);
                 if (_oneWay) latency /= 2;
@@ -138,26 +125,23 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         }
         lw.stop();
 
-        // close link
-        link.close();
-
         // done
         if (!_dontWriteLatenciesToFile) {
-            System.out.println("[BlockingPingPongSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
+            System.out.println("[RdmaStreamingSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
         }
         else {
-            System.out.println("[BlockingPingPongSender] Test complete.");
+            System.out.println("[RdmaStreamingSender] Test complete.");
         }
     }
 
     public static void main(String args[]) throws Exception {
         try {
             System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-            BlockingPingPongSender sender = new BlockingPingPongSender();
+            RdmaStreamingSender sender = new RdmaStreamingSender();
             sender.run(args);
         }
         catch (Exception e) {
-            System.out.println("[BlockingPingPongSender] Received exception during benchmark run - " + e);
+            System.out.println("[RdmaStreamingSLD_LIBRARY_PATH=/root/.nvx/native ender] Received exception during benchmark run - " + e);
         }
     }
 }
