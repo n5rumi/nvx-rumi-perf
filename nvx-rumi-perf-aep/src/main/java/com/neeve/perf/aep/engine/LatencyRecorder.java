@@ -39,7 +39,7 @@ final public class LatencyRecorder {
     static {
         try {
             _leg = LegToRecord.valueOf(Config.getValue("processor.latencyLegToRecord", "w2w"));
-            _lw = new StatsLatencyWriter("latencies.bin", true);
+            _lw = new StatsLatencyWriter(_leg.toString(), "latencies.bin", true);
             long nanoTimeOverhead = 0l;
             long start = UtlTime.now();
             for (int i = 0; i < 100000000l; i++) {

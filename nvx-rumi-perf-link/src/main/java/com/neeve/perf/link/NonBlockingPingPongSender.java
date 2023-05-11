@@ -21,6 +21,8 @@
  */
 package com.neeve.perf.link;
 
+import java.text.DecimalFormat;
+
 import com.neeve.emx.EmxNwLnkConnector;
 import com.neeve.emx.EmxNwLnk;
 import com.neeve.emx.EmxNwLnkReader;
@@ -175,6 +177,19 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
         // dump system props
         SystemProperties.dump();
 
+        // dump test parameters
+        DecimalFormat dfmt = new DecimalFormat("#,###");
+        System.out.println("[NonBlockingPingPongSender] Descriptor:" + _descriptor);
+        System.out.println("[NonBlockingPingPongSender] Message size:" + _messageSize);
+        System.out.println("[NonBlockingPingPongSender] Test count:" + dfmt.format(_testCount));
+        System.out.println("[NonBlockingPingPongSender] Warmup time:" + _warmupTime + "s");
+        System.out.println("[NonBlockingPingPongSender] Test rate:" + dfmt.format(_testRate));
+        System.out.println("[NonBlockingPingPongSender] Writer CPU affinity mask:" + _writerCpuAffinityMask);
+        System.out.println("[NonBlockingPingPongSender] Reader CPU affinity mask:" + _readerCpuAffinityMask);
+        System.out.println("[NonBlockingPingPongSender] One Way Latency:" + _oneWay);
+        System.out.println("[NonBlockingPingPongSender] Print interval stats:" + _printIntervalStats);
+        System.out.println("[NonBlockingPingPongSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
+
         // establish connection
         System.out.println("[NonBlockingPingPongSender] Establishing link...");
         final EmxNwLnkConnector connector = EmxNwLnkConnector.create(_descriptor);
@@ -210,7 +225,7 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
         waitForRoundTripsToComplete(numSent, cb);
 
         // run test
-        System.out.println("[NonBlockingPingPongSender] Running test (rate=" + _testRate + ", count=" + _testCount + ")...");
+        System.out.println("[NonBlockingPingPongSender] Running test (rate=" + dfmt.format(_testRate) + ", count=" + dfmt.format(_testCount) + ")...");
         numSent = 0;
         cb.reset().setLatencyWriter(lw);
         governor = new UtlGovernor(_testRate);
