@@ -141,14 +141,14 @@ public class BlockingStreamingSender extends AnnotatedCommand {
                 numSent += messagesPerBuffer;
             }
         }
+        final long stop = System.currentTimeMillis();
         lw.stop();
 
         // close link
         link.close();
 
         // stats
-        final long now = System.currentTimeMillis();
-        final long overallRate = (numSent * 1000l) / (now - start);
+        final long overallRate = (numSent * 1000l) / (stop - start);
         System.out.println("[BlockingStreamingSender] Sent " + dfmt.format(numSent) + " messages at " + dfmt.format(overallRate) + " msgs/sec.");
         if (!_dontWriteLatenciesToFile) {
             System.out.println("[BlockingStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate latency stats).");
