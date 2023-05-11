@@ -115,7 +115,7 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'c', longForm = "testCount", defaultValue = "10000000", description = "The number of messages to send")
     private int _testCount;
 
-    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "0", description = "The rate at which to send messages")
+    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "1000", description = "The rate at which to send messages")
     private int _testRate;
 
     @Option(shortForm = 'w', longForm = "warmupTime", defaultValue = "2", description = "The warm up time, in seconds")

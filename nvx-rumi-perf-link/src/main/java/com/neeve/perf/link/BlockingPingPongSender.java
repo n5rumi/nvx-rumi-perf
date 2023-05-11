@@ -41,7 +41,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message to ping pong")
     private int _messageSize;
 
-    @Option(shortForm = 'c', longForm = "testCount", defaultValue = "10000000", description = "The number of messages to send")
+    @Option(shortForm = 'c', longForm = "testCount", defaultValue = "300000", description = "The number of messages to send")
     private int _testCount;
 
     @Option(shortForm = 'r', longForm = "testRate", defaultValue = "10000", description = "The rate at which to send messages")
