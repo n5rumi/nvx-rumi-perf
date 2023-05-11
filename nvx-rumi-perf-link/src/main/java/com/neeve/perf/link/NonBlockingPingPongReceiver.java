@@ -28,6 +28,8 @@ import com.neeve.emx.EmxNwLnk;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlConstants;
+import com.neeve.util.UtlThread;
 
 @AnnotatedCommand.Command(keywords = "NonBlockingPingPongReceiver", description = "A non-blocking receiver to test ping pong performance using EMX links")
 public class NonBlockingPingPongReceiver extends AnnotatedCommand {
@@ -105,11 +107,32 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
         }
     }
 
+    final private class ReaderThread extends Thread {
+        ReaderThread() throws Exception {
+            super(reader);
+        }
+
+        @Override
+        final public void run() {
+            // affinitize to CPU
+            if (_cpuAffinityMask != null) {
+                System.out.println("[NonBlockingStreamingReceiver] Affinitizing thread to CPU " + _cpuAffinityMask);
+                UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
+            }
+
+            // run
+            super.run();
+        }
+    }
+
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&tcpnodelay=true")
     private String _descriptor;
 
     @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message being ping ponged")
     private int _messageSize;
+
+    @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "the CPU() to affinitize the reading thread to")
+    private String _cpuAffinityMask;
 
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", required = true, description = "Whether to output incremental throughput stats")
     private boolean _stats;
@@ -120,14 +143,16 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
     public void execute() throws Exception {
         SystemProperties.dump();
         final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(_descriptor, new AcceptCallback());
-        new Thread(reader = EmxNwLnkNonBlockingReader.create(new ReadCallback())).start();
+        this.reader = EmxNwLnkNonBlockingReader.create(new ReadCallback());
+        new ReaderThread().start();
         new Thread(acceptor).run();
     }
 
     public static void main(String args[]) throws Exception {
         try {
-            NonBlockingPingPongReceiver sender = new NonBlockingPingPongReceiver();
-            sender.run(args);
+            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+            NonBlockingPingPongReceiver receiver = new NonBlockingPingPongReceiver();
+            receiver.run(args);
         }
         catch (Exception e) {
             System.out.println("[NonBlockingPingPongReceiver] Received exception during benchmark run - " + e);

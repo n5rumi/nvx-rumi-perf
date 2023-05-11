@@ -27,6 +27,7 @@ import com.neeve.emx.IEmxNwLnkPeerEndpoint;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlConstants;
 import com.neeve.util.UtlThread;
 
 @AnnotatedCommand.Command(keywords = "RdmaStreamingReceiver", description = "A blocking receiver to test RDMA streaming performance")
@@ -68,8 +69,9 @@ public class RdmaStreamingReceiver extends AnnotatedCommand implements IEmxNwLnk
 
     public static void main(String args[]) throws Exception {
         try {
-            RdmaStreamingReceiver sender = new RdmaStreamingReceiver();
-            sender.run(args);
+            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+            RdmaStreamingReceiver receiver = new RdmaStreamingReceiver();
+            receiver.run(args);
         }
         catch (Exception e) {
             System.out.println("[RdmaStreamingReceiver] Received exception during benchmark run - " + e);

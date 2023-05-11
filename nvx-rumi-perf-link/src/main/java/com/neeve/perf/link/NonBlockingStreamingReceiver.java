@@ -28,6 +28,7 @@ import com.neeve.emx.EmxNwLnk;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
+import com.neeve.util.UtlConstants;
 import com.neeve.util.UtlThread;
 
 @AnnotatedCommand.Command(keywords = "NonBlockingStreamingReceiver", description = "A non-blocking receiver to test streaming performance")
@@ -136,6 +137,7 @@ public class NonBlockingStreamingReceiver extends AnnotatedCommand {
 
     public static void main(String args[]) throws Exception {
         try {
+            System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
             NonBlockingStreamingReceiver receiver = new NonBlockingStreamingReceiver();
             receiver.run(args);
         }
