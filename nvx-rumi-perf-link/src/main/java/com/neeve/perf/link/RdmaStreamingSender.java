@@ -101,7 +101,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
         System.out.println("[RdmaStreamingSender] ..." + nanoTimeOverhead + "ns");
 
         // create latency writer
-        final StatsLatencyWriter lw = new StatsLatencyWriter(_dontWriteLatenciesToFile ? null : "latencies.send.bin", _printIntervalStats);
+        final StatsLatencyWriter lw = new StatsLatencyWriter("nw-write", _dontWriteLatenciesToFile ? null : "latencies.write.bin", _printIntervalStats);
 
         // run test
         System.out.println("[RdmaStreamingSender] Running test (" + _testCount + " messages)...");
@@ -127,7 +127,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
 
         // done
         if (!_dontWriteLatenciesToFile) {
-            System.out.println("[RdmaStreamingSender] Test complete (run rumi-reporter on latencies.send.bin to calculate latency stats).");
+            System.out.println("[RdmaStreamingSender] Test complete (run rumi-reporter on latencies.write.bin to calculate latency stats).");
         }
         else {
             System.out.println("[RdmaStreamingSender] Test complete.");

@@ -47,7 +47,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
     @Option(shortForm = 't', longForm = "testCount", defaultValue = "100000000", description = "The test count")
     private int _testCount;
 
-    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "0", description = "The send rate")
+    @Option(shortForm = 'r', longForm = "testRate", defaultValue = "10000000", description = "The send rate")
     private int _testRate;
 
     @Option(shortForm = 'w', longForm = "warmupTime", defaultValue = "2", description = "The warm up time, in seconds")
@@ -108,7 +108,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
         System.out.println("[BlockingStreamingSender] ..." + nanoTimeOverhead + "ns");
 
         // create latency writer
-        final StatsLatencyWriter lw = new StatsLatencyWriter(_dontWriteLatenciesToFile ? null : "latencies.write.bin", _printIntervalStats);
+        final StatsLatencyWriter lw = new StatsLatencyWriter("nw-write", _dontWriteLatenciesToFile ? null : "latencies.write.bin", _printIntervalStats);
 
         // warm up
         System.out.println("[BlockingStreamingSender] Warming up (" + _warmupTime + " seconds)...");

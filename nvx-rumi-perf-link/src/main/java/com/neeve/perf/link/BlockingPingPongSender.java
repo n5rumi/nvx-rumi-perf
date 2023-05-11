@@ -115,7 +115,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         System.out.println("[BlockingPingPongSender] ..." + nanoTimeOverhead + "ns");
 
         // create latency writer
-        final StatsLatencyWriter lw = new StatsLatencyWriter(_dontWriteLatenciesToFile ? null : "latencies.send.bin", _printIntervalStats);
+        final StatsLatencyWriter lw = new StatsLatencyWriter("nw-lat", _dontWriteLatenciesToFile ? null : "latencies.send.bin", _printIntervalStats);
 
         // run test
         System.out.println("[BlockingPingPongSender] Running test (" + _testCount + " messages)...");
