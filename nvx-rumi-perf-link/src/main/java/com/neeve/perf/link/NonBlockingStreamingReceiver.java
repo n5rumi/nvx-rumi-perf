@@ -30,7 +30,7 @@ import com.neeve.perf.common.SystemProperties;
 import com.neeve.tools.interactive.commands.AnnotatedCommand;
 import com.neeve.util.UtlThread;
 
-@AnnotatedCommand.Command(keywords = "NonBlockingStreamingReceiver", description = "A non-blocking receiver to test streaming performance using EMX links")
+@AnnotatedCommand.Command(keywords = "NonBlockingStreamingReceiver", description = "A non-blocking receiver to test streaming performance")
 public class NonBlockingStreamingReceiver extends AnnotatedCommand {
     final private class AcceptCallback implements EmxNwLnkAcceptor.Callback {
         @Override

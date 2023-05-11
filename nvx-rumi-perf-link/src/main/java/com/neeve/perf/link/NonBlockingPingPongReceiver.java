@@ -51,7 +51,7 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
     }
 
     final private class ReadCallback implements EmxNwLnkReader.Callback {
-        final private IOBuffer message = IOBuffer.create(messageSize);
+        final private IOBuffer message = IOBuffer.create(_messageSize);
         private long start;
         private long deltaStart;
         private int numRcvd;
@@ -59,19 +59,19 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
 
         @Override
         final public int handleReadData(final EmxNwLnk link, final IOBuffer iobuf, final int length) {
-            final int count = length / messageSize;
+            final int count = length / _messageSize;
             try {
                 if (count > 0) {
                     // process
                     int messageBoundary = 0;
                     for (int i = 0; i < count; i++) {
                         message.putLong(0, iobuf.getLong(messageBoundary));
-                        link.write(message, 0, messageSize);
-                        messageBoundary += messageSize;
+                        link.write(message, 0, _messageSize);
+                        messageBoundary += _messageSize;
                     }
 
                     // stats
-                    if (stats) {
+                    if (_stats) {
                         final long now = System.currentTimeMillis(); 
                         if (start == 0l) {
                             start = deltaStart = now;
@@ -91,7 +91,7 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
             catch (Throwable e) {
                 e.printStackTrace();
             }
-            return messageSize * count; 
+            return _messageSize * count; 
         }
 
         @Override
@@ -106,19 +106,19 @@ public class NonBlockingPingPongReceiver extends AnnotatedCommand {
     }
 
     @Option(shortForm = 'd', longForm = "descriptor", required = true, description = "The connection descriptor to use e.g. tcp://192.168.1.7:12000&tcpnodelay=true")
-    private String descriptor;
+    private String _descriptor;
 
     @Option(shortForm = 'm', longForm = "messageSize", defaultValue = "256", required = true, description = "The size of the message being ping ponged")
-    private int messageSize;
+    private int _messageSize;
 
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", required = true, description = "Whether to output incremental throughput stats")
-    private boolean stats;
+    private boolean _stats;
 
     private EmxNwLnkNonBlockingReader reader;
 
     public void execute() throws Exception {
         SystemProperties.dump();
-        final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(descriptor, new AcceptCallback());
+        final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(_descriptor, new AcceptCallback());
         new Thread(reader = EmxNwLnkNonBlockingReader.create(new ReadCallback())).start();
         new Thread(acceptor).run();
     }
