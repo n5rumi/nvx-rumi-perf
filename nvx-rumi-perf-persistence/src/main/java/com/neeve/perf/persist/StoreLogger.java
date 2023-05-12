@@ -58,13 +58,6 @@ final public class StoreLogger {
         StoreObjectFactoryRegistry.getInstance().registerObjectFactory("com.neeve.perf.serialization.rumi.quark.CarFactory");
     }
 
-    final private IRogMessage createMessage() {
-        final IOBuffer serializedCar = IOBuffer.create(1024);
-        final Car car = Car.create().deserializeFrom(serializedCar, 0, CarBenchmark.serializeTo(Car.Serializer.create(), serializedCar));
-        System.out.println("MESSAGE SERIALIZED SIZE IS " + car.getSerializedBufferLength());
-        return car;
-    }
-
     final private PktPacket populatePacket(final IRogMessage message, final PktPacket packet, final boolean commitEnd) {
         message.serializeTo(packet);
         StoreBinding.prepareStorePacketHeader(message,
@@ -104,8 +97,8 @@ final public class StoreLogger {
             boolean warmUpCompleted = false;
             int postWarmUpCount = 0;
             long postWarmUpStart = 0;
+            final IRogMessage message = (IRogMessage)new CarFactory("rumi.protobuf").createCar(true);
             final PktPacket packet = PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
-            final IRogMessage message = createMessage();
             while (i < count) {
                 final long current = System.nanoTime();
                 if (current >= next) {
@@ -347,15 +340,15 @@ final public class StoreLogger {
         System.err.println(" [{-z, --zeroOutInitial} zeroes out the preallocated length. only applies if --initialLength is specified and > 0]");
         System.err.println("   Specifies whether to zero out the preallocated length of the transaction log (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println(" [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped region of the log");
-        System.err.println("   Specifies whether to use a memory mapped region of the log to perform flush operations (default=false)");
         System.err.println(" [{-a, --writeBufferSize} specifies the log write buffer size]");
         System.err.println("   Specifies, in bytes, the log's write buffer size (default=8192)");
+        System.err.println(" [{-n, --numPerCommit} number of writes per commit]");
+        System.err.println("   Number of writes per commit (default=1)");
+        System.err.println(" [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped region of the log");
+        System.err.println("   Specifies whether to use a memory mapped region of the log to perform flush operations (default=false)");
         System.err.println(" [{-f, --flushOnCommit} whether to flush the transaction log on every commit]");
         System.err.println("   Specifies whether the in memory cached entries of the log are forcibly flushed on every commit (default=false)");
         System.err.println("   <Note: A flush does not imply sync>");
-        System.err.println(" [{-n, --numPerCommit} number of writes per commit]");
-        System.err.println("   Number of writes per commit (default=1)");
         System.err.println(" [{-y, --syncOnCommit} force sync on every commit]");
         System.err.println("   Forcibly sync to disk on each commit (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
