@@ -137,7 +137,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
                 next += nanosPerMsg;
             }
         }
-        lw.stop();
+        lw.close();
 
         // close link
         link.close();

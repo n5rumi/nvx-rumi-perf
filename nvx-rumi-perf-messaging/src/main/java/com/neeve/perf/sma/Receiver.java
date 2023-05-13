@@ -51,7 +51,7 @@ final public class Receiver extends Common {
                     final int latency = (int)(UtlTime.now() - message.getOriginTs());
                     _lw.write(latency);
                     if (++_numReceived == _testCount) {
-                        _lw.stop();
+                        _lw.close();
                         _done = true;
                     }
                     break;

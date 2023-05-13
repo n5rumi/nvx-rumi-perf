@@ -123,7 +123,7 @@ public class RdmaStreamingSender extends AnnotatedCommand {
                 next += nanosPerMsg;
             }
         }
-        lw.stop();
+        lw.close();
 
         // done
         if (!_dontWriteLatenciesToFile) {

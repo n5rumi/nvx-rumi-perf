@@ -252,7 +252,7 @@ public class NonBlockingPingPongSender extends AnnotatedCommand {
         }
         final long stop = System.currentTimeMillis();
         waitForRoundTripsToComplete(numSent, cb);
-        lw.stop();
+        lw.close();
         System.out.println("[NonBlockingPingPongSender] Test complete.");
         if (_stats) stats(numSent, deltaNumSent, cb.numReceived, cb.deltaNumReceived, stop, start, 0);
 

@@ -143,7 +143,7 @@ public class BlockingStreamingSender extends AnnotatedCommand {
             }
         }
         final long stop = System.currentTimeMillis();
-        lw.stop();
+        lw.close();
 
         // close link
         link.close();
