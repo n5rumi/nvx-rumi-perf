@@ -56,6 +56,14 @@ final public class StoreLogger {
         StoreObjectFactoryRegistry.getInstance().registerObjectFactory("com.neeve.perf.serialization.rumi.quark.CarFactory");
     }
 
+    final private IRogMessage createMessage() {
+        return (IRogMessage)new CarFactory("rumi.protobuf").createCar(true);
+    }
+
+    final private PktPacket createPacket() {
+        return PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
+    }
+
     final private PktPacket populatePacket(final IRogMessage message, final PktPacket packet, final boolean commitEnd) {
         message.serializeTo(packet);
         StoreBinding.prepareStorePacketHeader(message,
@@ -88,12 +96,19 @@ final public class StoreLogger {
                              final long nanoTimeOverhead,
                              final boolean noLatencyWrites,
                              final boolean printIntervalStats) throws Exception {
-        System.out.println("Writing...");
-        final IRogMessage message = (IRogMessage)new CarFactory("rumi.protobuf").createCar(true);
-        final PktPacket packet = PktFactory.getInstance().createPacket(PktBodyTypesBase.DATA);
+        // create and populate the source messsage
+        final IRogMessage message = createMessage();
+
+        // create the packet used to log the message to the store log
+        final PktPacket packet = createPacket();
+
+        // create latency writers
         final StatsLatencyWriter prepTimes = new StatsLatencyWriter("prep", noLatencyWrites ? null : "latencies.prep.bin", true, printIntervalStats, false);
         final StatsLatencyWriter writeTimes = new StatsLatencyWriter("write", noLatencyWrites ? null : "latencies.write.bin", false, printIntervalStats, false);
         final StatsLatencyWriter totalTimes = new StatsLatencyWriter("total", noLatencyWrites ? null : "latencies.total.bin", false, printIntervalStats, false);
+
+        // write
+        System.out.println("Writing...");
         int i = 1;
         final long start = System.nanoTime();
         final long nanosPerMsg = rate > 0 ? (1000000000l / rate) : 0;
@@ -140,6 +155,8 @@ final public class StoreLogger {
             }
         }
         final long stop = System.nanoTime();
+
+        // finish latency writing
         prepTimes.stop();
         writeTimes.stop();
         totalTimes.stop();
@@ -148,7 +165,7 @@ final public class StoreLogger {
         totalTimes.close(false);
         prepTimes.finish();
 
-        // throughput stats
+        // print throughput stats
         final int overallRate = (int)((postWarmupCount * 1000000000L) / (stop - postWarmupStart));
         System.out.println("Wrote " + _dfmt.format(postWarmupCount) + " @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
         System.out.println("Write complete (run rumi-reporter on latencies.*.bin to calculate latency stats)");
@@ -194,7 +211,7 @@ final public class StoreLogger {
         }
         final long current = System.nanoTime();
         final int overallRate = (int)((postWarmupCount * 1000000000L) / (current - postWarmupStart));
-        System.out.println("Read " + _dfmt.format(postWarmupCount) + " @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
+        System.out.println("Read " + _dfmt.format(postWarmupCount) + " messages @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
     }
 
     final private void readUsingStoreReader(final int count, final int warmupTime) throws Exception {
@@ -228,7 +245,7 @@ final public class StoreLogger {
         }
         final long current = System.nanoTime();
         final int overallRate = (int)((postWarmupCount * 1000000000L) / (current - postWarmupStart));
-        System.out.println("Read " + _dfmt.format(postWarmupCount) + " @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
+        System.out.println("Read " + _dfmt.format(postWarmupCount) + " messages @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
     }
 
     final private void run(final int count,
@@ -342,6 +359,7 @@ final public class StoreLogger {
     // entry point
     final public static void main(final String[] args) throws Exception {
         final CmdLineParser parser = new CmdLineParser();
+
         // log file related options
         final CmdLineParser.Option logModeOption = parser.addStringOption('o', "logMode");
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
@@ -367,9 +385,9 @@ final public class StoreLogger {
         final CmdLineParser.Option lazyDeserializeOption = parser.addBooleanOption('k', "lazyDeserialize");
 
         // test parameters
-        final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
         final CmdLineParser.Option warmupTimeOption = parser.addIntegerOption('t', "warmupTime");
+        final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
 
         // latency writer related options
         final CmdLineParser.Option noLatencyWritesOption = parser.addBooleanOption('a', "noLatencyWrites");
@@ -383,7 +401,7 @@ final public class StoreLogger {
         try {
             parser.parse(args);
             if (!((Boolean)parser.getOptionValue(helpOption, false))) {
-                // affinity
+                // affinitize
                 final String affinityStr = (String)parser.getOptionValue(affinityOption , null);
                 if (affinityStr != null) {
                     System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
