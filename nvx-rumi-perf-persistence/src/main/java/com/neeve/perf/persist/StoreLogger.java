@@ -53,7 +53,7 @@ final public class StoreLogger {
     }
 
     final private void registerFactories() throws Exception {
-        StoreObjectFactoryRegistry.getInstance().registerObjectFactory("com.neeve.perf.serialization.rumi.quark.CarFactory");
+        StoreObjectFactoryRegistry.getInstance().registerObjectFactory("com.neeve.perf.serialization.rumi.protobuf.CarFactory");
     }
 
     final private IRogMessage createMessage() {
@@ -306,13 +306,13 @@ final public class StoreLogger {
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-a, --writeBufferSize} specifies the log write buffer size]");
         System.err.println("   Specifies, in bytes, the log's write buffer size (default=8192)");
-        System.err.println(" [{-n, --numPerCommit} number of writes per commit]");
-        System.err.println("   Number of writes per commit (default=1)");
         System.err.println(" [{-m, --flushUsingMappedMemory} whether to flush using a memory mapped region of the log");
         System.err.println("   Specifies whether to use a memory mapped region of the log to perform flush operations (default=false)");
         System.err.println(" [{-f, --flushOnCommit} whether to flush the transaction log on every commit]");
         System.err.println("   Specifies whether the in memory cached entries of the log are forcibly flushed on every commit (default=false)");
         System.err.println("   <Note: A flush does not imply sync>");
+        System.err.println(" [{-n, --numPerCommit} number of writes per commit]");
+        System.err.println("   Number of writes per commit (default=1)");
         System.err.println(" [{-y, --syncOnCommit} force sync on every commit]");
         System.err.println("   Forcibly sync to disk on each commit (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
@@ -367,9 +367,9 @@ final public class StoreLogger {
 
         // write related options
         final CmdLineParser.Option writeBufferSizeOption = parser.addIntegerOption('a', "writeBufferSize");
-        final CmdLineParser.Option numPerCommitOption = parser.addIntegerOption('n', "numPerCommit");
         final CmdLineParser.Option flushUsingMappedMemoryOption = parser.addBooleanOption('m', "flushUsingMappedMemory");
         final CmdLineParser.Option flushOnCommitOption = parser.addBooleanOption('f', "flushOnCommit");
+        final CmdLineParser.Option numPerCommitOption = parser.addIntegerOption('n', "numPerCommit");
         final CmdLineParser.Option syncOnCommitOption = parser.addBooleanOption('y', "syncOnCommit");
 
         // detached write related options
@@ -410,19 +410,19 @@ final public class StoreLogger {
 
                 // prepare logger properties
                 final Properties props = new Properties();
+                props.setProperty(RogLog.PROP_LOG_MODE, (String)parser.getOptionValue(logModeOption, "rw"));
+                props.setProperty(RogLog.PROP_INITIAL_LOG_LENGTH, String.valueOf(parser.getOptionValue(initialLogLengthOption, 1)));
+                props.setProperty(RogLog.PROP_ZERO_OUT_INITIAL, ((Boolean)parser.getOptionValue(zeroOutInitialOption, false)) ? "true" : "false");
+                props.setProperty(RogLog.PROP_WRITE_BUFFER_SIZE, String.valueOf(parser.getOptionValue(writeBufferSizeOption, 8192)));
+                props.setProperty(RogLog.PROP_FLUSH_USING_MAPPED_MEMORY, ((Boolean)parser.getOptionValue(flushUsingMappedMemoryOption, false)) ? "true" : "false");
+                props.setProperty(RogLog.PROP_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(flushOnCommitOption, false)) ? "true" : "false");
                 props.setProperty(RogLog.PROP_DETACHED, ((Boolean)parser.getOptionValue(detachedOption, false)) ? "true" : "false");
                 props.setProperty(RogLog.PROP_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(queueDepthOption, 1024)));
                 props.setProperty(RogLog.PROP_DETACHED_QUEUE_OFFER_STRATEGY, (String)parser.getOptionValue(publisherClaimStrategyOption, "SingleThreaded"));
                 props.setProperty(RogLog.PROP_DETACHED_QUEUE_WAIT_STRATEGY, (String)parser.getOptionValue(writerWaitStrategyOption, "Yielding"));
                 props.setProperty(RogLog.PROP_DETACHED_QUEUE_DRAINER_CPU_AFFINITIZATION_MASK, (String)parser.getOptionValue(writerAffinityOption, "[0]"));
-                props.setProperty(RogLog.PROP_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(flushOnCommitOption, false)) ? "true" : "false");
-                props.setProperty(RogLog.PROP_LOG_MODE, (String)parser.getOptionValue(logModeOption, "rw"));
-                props.setProperty(RogLog.PROP_INITIAL_LOG_LENGTH, String.valueOf(parser.getOptionValue(initialLogLengthOption, 1)));
-                props.setProperty(RogLog.PROP_ZERO_OUT_INITIAL, ((Boolean)parser.getOptionValue(zeroOutInitialOption, false)) ? "true" : "false");
-                props.setProperty(RogLog.PROP_PAGE_SIZE, String.valueOf(parser.getOptionValue(pageSizeOption, 4096)));
                 props.setProperty(RogLog.PROP_READ_BUFFER_SIZE, String.valueOf(parser.getOptionValue(readBufferSizeOption, 8192)));
-                props.setProperty(RogLog.PROP_WRITE_BUFFER_SIZE, String.valueOf(parser.getOptionValue(writeBufferSizeOption, 8192)));
-                props.setProperty(RogLog.PROP_FLUSH_USING_MAPPED_MEMORY, ((Boolean)parser.getOptionValue(flushUsingMappedMemoryOption, false)) ? "true" : "false");
+                props.setProperty(RogLog.PROP_PAGE_SIZE, String.valueOf(parser.getOptionValue(pageSizeOption, 4096)));
 
                 // dump parameters
                 System.out.println("");
@@ -450,12 +450,12 @@ final public class StoreLogger {
                 final boolean lazyDeserialize = ((Boolean)parser.getOptionValue(lazyDeserializeOption, true));
                 System.out.println("***** ...lazyDeserialize=" + lazyDeserialize);
                 System.out.println("*****");
-                final int rate = (Integer)parser.getOptionValue(rateOption, 500000);
-                System.out.println("***** ...rate=" + rate);
                 final int count = (Integer)parser.getOptionValue(countOption, 15000000);
                 System.out.println("***** ...count=" + count);
                 final int warmupTime = (Integer)parser.getOptionValue(warmupTimeOption, 2);
                 System.out.println("***** ...warmupTime=" + warmupTime);
+                final int rate = (Integer)parser.getOptionValue(rateOption, 500000);
+                System.out.println("***** ...rate=" + rate);
                 System.out.println("*****");
                 final boolean noLatencyWrites = ((Boolean)parser.getOptionValue(noLatencyWritesOption, false));
                 System.out.println("***** ...noLatencyWrites=" + noLatencyWrites);
