@@ -151,7 +151,7 @@ final public class MessageLogger {
 
         final int overallRate = (int)((postWarmupCount * 1000000000L) / (stop - postWarmupStart));
         System.out.println("Wrote " + _dfmt.format(postWarmupCount) + " @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
-        System.out.println("Write complete (run rumi-reporter on latencies.*.bin to calculate latency stats)");
+        System.out.println("Write complete (run rumi-reporter on latencies.write.bin to calculate latency stats)");
     }
 
     final private void read(final int count, final int warmupTime) {
@@ -187,7 +187,14 @@ final public class MessageLogger {
             _logger.open();
 
             // write
-            write(count, warmupTime, rate, numPerCommit, syncOnCommit, nanoTimeOverhead, noLatencyWrites, printIntervalStats);
+            write(count, 
+                  warmupTime, 
+                  rate, 
+                  numPerCommit, 
+                  syncOnCommit, 
+                  nanoTimeOverhead, 
+                  noLatencyWrites, 
+                  printIntervalStats);
 
             // spacer
             System.out.println("");
@@ -200,6 +207,7 @@ final public class MessageLogger {
             e.printStackTrace();
         }
         finally {
+            System.out.println("Closing logger...");
             _logger.close();
         }
     }
@@ -207,7 +215,7 @@ final public class MessageLogger {
     private static void printUsage() {
         System.err.println("Usage MessageLogger");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println(" [{-w, --logLocation} the directory where to create the log]");
+        System.err.println(" [{-k, --logLocation} the directory where to create the log]");
         System.err.println("   Specifies the directory where the log should be created (default=\".\")");
         System.err.println(" [{-o, --logMode} the transaction log open mode]");
         System.err.println("   Specifies the mode to open the transaction log in, Valid values are 'rw', 'rws' and 'rwd' (default='rw')");
@@ -229,7 +237,7 @@ final public class MessageLogger {
         System.err.println("   Forcibly sync to disk on each commit (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-d, --detached} detached]");
-        System.err.println("   Switches detached writes (concurrent write in a separate thread) on or off (default=false)");
+        System.err.println("   Switches on detached writes (concurrent write in a separate thread) on or off (default=false)");
         System.err.println(" [{-q, --queueDepth} queue depth for detached writes]");
         System.err.println("   Specifies the queue depth for detached writes (default=1024)");
         System.err.println("   <This option only applies to detached writes>");
@@ -268,7 +276,7 @@ final public class MessageLogger {
         final CmdLineParser parser = new CmdLineParser();
 
         // log file related options
-        final CmdLineParser.Option logLocationOption = parser.addStringOption('w', "logLocation");
+        final CmdLineParser.Option logLocationOption = parser.addStringOption('k', "logLocation");
         final CmdLineParser.Option logModeOption = parser.addStringOption('m', "logMode");
         final CmdLineParser.Option initialLogLengthOption = parser.addIntegerOption('i', "initialLogLength");
         final CmdLineParser.Option zeroOutInitialOption = parser.addBooleanOption('z', "zeroOutInitial");

@@ -275,7 +275,14 @@ final public class StoreLogger {
             _logger.open();
 
             // write
-            write(count, warmupTime, rate, numPerCommit, syncOnCommit, nanoTimeOverhead, noLatencyWrites, printIntervalStats);
+            write(count, 
+                  warmupTime, 
+                  rate, 
+                  numPerCommit, 
+                  syncOnCommit, 
+                  nanoTimeOverhead, 
+                  noLatencyWrites, 
+                  printIntervalStats);
 
             // flush
             System.out.println("");
@@ -290,6 +297,7 @@ final public class StoreLogger {
             e.printStackTrace();
         }
         finally {
+            System.out.println("Closing logger...");
             _logger.close();
         }
     }
@@ -317,7 +325,7 @@ final public class StoreLogger {
         System.err.println("   Forcibly sync to disk on each commit (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-d, --detached} detached]");
-        System.err.println("   Switches detached writes (concurrent write in a separate thread) on or off (default=false)");
+        System.err.println("   Switches on detached writes (concurrent write in a separate thread) on or off (default=false)");
         System.err.println(" [{-q, --queueDepth} queue depth for detached writes]");
         System.err.println("   Specifies the queue depth for detached writes (default=1024)");
         System.err.println("   <This option only applies to detached writes>");
