@@ -34,7 +34,7 @@ import com.neeve.io.IOBuffer;
 import com.neeve.ods.StoreBindingFactory;
 import com.neeve.ods.StoreObjectFactoryRegistry;
 import com.neeve.perf.serialization.rumi.quark.Car;
-import com.neeve.perf.serialization.rumi.quark.CarFactory;
+import com.neeve.perf.serialization.rumi.quark.MessageFactory;
 import com.neeve.perf.serialization.rumi.quark.serial.CarBenchmark;
 import com.neeve.rog.IRogMessage;
 import com.neeve.rog.log.RogLog;
@@ -44,7 +44,7 @@ import com.neeve.util.UtlThread;
 
 final public class ESMember extends Common {
     static {
-        StoreObjectFactoryRegistry.getInstance().registerObjectFactory(new CarFactory());
+        StoreObjectFactoryRegistry.getInstance().registerObjectFactory(new MessageFactory());
     }
 
     ESMember(final Properties persisterProps) throws Exception {

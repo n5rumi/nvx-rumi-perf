@@ -32,7 +32,7 @@ import com.neeve.ods.IStoreReader;
 import com.neeve.ods.StoreBinding;
 import com.neeve.ods.StoreCommitEntry;
 import com.neeve.ods.StoreObjectFactoryRegistry;
-import com.neeve.perf.serialization.CarFactory;
+import com.neeve.perf.serialization.MessageFactory;
 import com.neeve.pkt.PktFactory;
 import com.neeve.pkt.PktPacket;
 import com.neeve.pkt.types.PktBodyTypesBase;
@@ -53,11 +53,11 @@ final public class StoreLogger {
     }
 
     final private void registerFactories() throws Exception {
-        StoreObjectFactoryRegistry.getInstance().registerObjectFactory("com.neeve.perf.serialization.rumi.protobuf.CarFactory");
+        StoreObjectFactoryRegistry.getInstance().registerObjectFactory("com.neeve.perf.serialization.rumi.protobuf.MessageFactory");
     }
 
     final private IRogMessage createMessage() {
-        return (IRogMessage)new CarFactory("rumi.protobuf").createCar(true);
+        return (IRogMessage)new MessageFactory("rumi.protobuf").createCar(true);
     }
 
     final private PktPacket createPacket() {

@@ -27,7 +27,7 @@ import java.text.DecimalFormat;
 import java.util.Properties;
 
 import com.neeve.io.IOBuffer;
-import com.neeve.perf.serialization.CarFactory;
+import com.neeve.perf.serialization.MessageFactory;
 import com.neeve.rog.IRogMessage;
 import com.neeve.rog.IRogMessageLogger;
 import com.neeve.rog.log.RogMessageLog;
@@ -85,11 +85,11 @@ final public class MessageLogger {
     }
 
     final private void registerFactories() throws Exception {
-        MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.serialization.rumi.protobuf.CarFactory");
+        MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.serialization.rumi.protobuf.MessageFactory");
     }
 
     final private IRogMessage createMessage() {
-        return (IRogMessage)new CarFactory("rumi.protobuf").createCar(true);
+        return (IRogMessage)new MessageFactory("rumi.protobuf").createCar(true);
     }
 
     final private void write(final int count,

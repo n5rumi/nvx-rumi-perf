@@ -28,7 +28,7 @@ import java.util.Properties;
 import com.neeve.io.IOBuffer;
 import com.neeve.ods.IStoreBinding;
 import com.neeve.ods.StoreBinding;
-import com.neeve.perf.serialization.CarFactory;
+import com.neeve.perf.serialization.MessageFactory;
 import com.neeve.pkt.PktFactory;
 import com.neeve.pkt.PktPacket;
 import com.neeve.pkt.log.PktRecoveryLog;
@@ -152,7 +152,7 @@ final public class PacketLogger {
     }
 
     final private IRogMessage createMessage() {
-        return (IRogMessage)new CarFactory("rumi.protobuf").createCar(true);
+        return (IRogMessage)new MessageFactory("rumi.protobuf").createCar(true);
     }
 
     final private PktPacket createPacket() {

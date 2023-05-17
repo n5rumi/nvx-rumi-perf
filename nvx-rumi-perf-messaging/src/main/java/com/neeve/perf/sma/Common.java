@@ -71,8 +71,8 @@ abstract class Common extends AnnotatedCommand implements IEventHandler {
             final MessageChannelDescriptor channelDescriptor = MessageChannelDescriptor.create("default", busDescriptor);
             busDescriptor.addChannel(channelDescriptor);
             busDescriptor.save((String)null);
-            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.serialization.rumi.quark.CarFactory());
-            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.serialization.rumi.protobuf.CarFactory());
+            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.serialization.rumi.quark.MessageFactory());
+            MessageViewFactoryRegistry.getInstance().registerMessageViewFactory(new com.neeve.perf.serialization.rumi.protobuf.MessageFactory());
         }
         catch (SmaException e) {
             throw new RuntimeException(e);
