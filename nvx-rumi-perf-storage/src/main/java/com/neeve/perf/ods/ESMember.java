@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.util.Properties;
 
 import com.neeve.io.IOBuffer;
+import com.neeve.ods.IStoreCommitCompletionEvent;
 import com.neeve.ods.StoreBindingFactory;
 import com.neeve.ods.StoreObjectFactoryRegistry;
 import com.neeve.perf.serialization.MessageFactory;
@@ -48,7 +49,7 @@ final public class ESMember extends Common {
     }
 
     final private void registerFactories() throws Exception {
-        MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.serialization.rumi.protobuf.MessageFactory");
+        StoreObjectFactoryRegistry.getInstance().registerObjectFactory(new com.neeve.perf.serialization.rumi.protobuf.MessageFactory());
     }
 
     final private IRogMessage[] createMessages(final int count) {
@@ -70,6 +71,9 @@ final public class ESMember extends Common {
         // create the commit batch
         final IRogMessage[] messages = createMessages(numPerCommit);
 
+        // create the completion event
+        final IStoreCommitCompletionEvent completionEvent = _store.createCommitCompletionEvent();
+        
         // create latency writer
         final StatsLatencyWriter lw = new StatsLatencyWriter("commit", noLatencyWrites ? null : "latencies.commit.bin", printIntervalStats);
 
@@ -88,7 +92,7 @@ final public class ESMember extends Common {
             if (current >= next) {
                 // commit
                 final long t0 = System.nanoTime();
-                _store.commit(i, i-1, messages, numPerCommit, null, 0);
+                _store.commit(i, i-1, messages, numPerCommit, completionEvent, 0).waitForCompletion();
                 final int commitTime = (int)(System.nanoTime() - t0 - nanoTimeOverhead);
 
                 // record times
@@ -291,7 +295,7 @@ final public class ESMember extends Common {
                 System.out.println("***** ......printIntervalStats=" + printIntervalStats);
                 System.out.println("***** ......affinity=" + affinityStr);
                 System.out.println("***** ...}");
-                System.out.println("***** ...Store Persister ");
+                System.out.println("***** ...Store Persister {");
                 System.out.println("***** ......logMode=" + persisterProps.getProperty(RogLog.PROP_LOG_MODE));
                 System.out.println("***** ......initialLogLength=" + persisterProps.getProperty(RogLog.PROP_INITIAL_LOG_LENGTH));
                 System.out.println("***** ......zeroOutInitial=" + persisterProps.getProperty(RogLog.PROP_ZERO_OUT_INITIAL));
