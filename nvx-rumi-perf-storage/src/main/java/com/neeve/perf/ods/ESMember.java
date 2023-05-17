@@ -51,14 +51,11 @@ final public class ESMember extends Common {
         MessageViewFactoryRegistry.getInstance().registerMessageViewFactory("com.neeve.perf.serialization.rumi.protobuf.MessageFactory");
     }
 
-    final private IRogMessage createMessage() {
-        return (IRogMessage)new MessageFactory("rumi.protobuf").createCar(true);
-    }
-
     final private IRogMessage[] createMessages(final int count) {
-        IRogMessage[] messages = new IRogMessage[count];
+        final MessageFactory factory = new MessageFactory("rumi.protobuf");
+        final IRogMessage[] messages = new IRogMessage[count];
         for (int i = 0; i < count ; i++) {
-            messages[i] = createMessage();
+            messages[i] = (IRogMessage)messageFactory.createCar(true);
         }
         return messages;
     }
