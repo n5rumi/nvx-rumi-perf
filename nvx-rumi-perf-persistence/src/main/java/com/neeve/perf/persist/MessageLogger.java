@@ -150,7 +150,7 @@ final public class MessageLogger {
         lw.close();
 
         final int overallRate = (int)((postWarmupCount * 1000000000L) / (stop - postWarmupStart));
-        System.out.println("Wrote " + _dfmt.format(postWarmupCount) + " @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
+        System.out.println("Wrote " + _dfmt.format(postWarmupCount) + " messages @ " + _dfmt.format(overallRate) + " msgs/sec post warmup.");
         System.out.println("Write complete (run rumi-reporter on latencies.write.bin to calculate latency stats)");
     }
 
