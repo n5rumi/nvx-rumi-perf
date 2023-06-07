@@ -50,8 +50,7 @@ import com.neeve.ods.StoreObjectFactoryRegistry;
 import com.neeve.ods.StorePersisterDescriptor;
 import com.neeve.ods.StoreReplicatorDescriptor;
 import com.neeve.ods.impl.StoreReplicator;
-import com.neeve.perf.aep.messages.Event;
-import com.neeve.perf.aep.messages.Message;
+import com.neeve.perf.serialization.rumi.quark.Car;
 import com.neeve.rog.IRogMessage;
 import com.neeve.rog.log.RogMessageLog;
 import com.neeve.sma.MessageBusBinding;
@@ -324,13 +323,13 @@ final class Ccm {
     }
 
     @EventHandler
-    final public void onMessage(final Message message) {
+    final public void onMessage(final Car inMessage) {
         try {
             // store inMessage
-            _inMessage = message;
+            _inMessage = inMessage;
 
             // dispatch
-            _processor.handleMessage(message);
+            _processor.handleMessage(inMessage);
 
             // commit
             commit();

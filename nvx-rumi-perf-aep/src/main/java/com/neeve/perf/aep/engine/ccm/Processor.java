@@ -26,27 +26,23 @@ import java.nio.file.Paths;
 
 import com.neeve.config.Config;
 import com.neeve.config.VMConfigurer;
-import com.neeve.perf.aep.engine.LatencyRecorder;
-import com.neeve.perf.aep.messages.Event;
-import com.neeve.perf.aep.messages.Message;
+import com.neeve.perf.serialization.MessageFactory;
+import com.neeve.perf.serialization.rumi.quark.Car;
+import com.neeve.rog.IRogMessage;
 import com.neeve.util.UtlTailoring;
 import com.neeve.util.UtlTime;
 
 final public class Processor {
+    final private MessageFactory _messageFactory;
     final private Ccm _ccm;
 
     Processor() throws Exception {
+        _messageFactory = new MessageFactory("rumi.quark");
         _ccm = new Ccm(this);
     }
 
-    final void handleMessage(final Message message) throws Exception {
-        // prepare outbound event
-        final Event event = Event.create();
-        final Event.Serializer serializer = event.serializer(1024);
-        serializer.key("key").count(1).done();
-
-        // send outbound
-        _ccm.sendMessage(event);
+    final void handleMessage(final Car inMessage) throws Exception {
+        _ccm.sendMessage((IRogMessage)_messageFactory.createCar(true));
     }
 
     final private void run() throws Exception {

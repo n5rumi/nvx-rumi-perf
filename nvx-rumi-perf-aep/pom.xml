@@ -16,9 +16,21 @@
 
     <dependencies>
         <dependency>
-            <groupId>org.apache.commons</groupId>
-            <artifactId>commons-lang3</artifactId>
-            <version>3.9</version>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-rumi-perf-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-rumi-perf-models</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-rumi-perf-serialization</artifactId>
+            <version>${project.version}</version>
         </dependency>
     </dependencies>
 
@@ -44,18 +56,6 @@
                         </goals>
                         <configuration>
                             <modelFile>${project.basedir}/src/main/models/com/neeve/perf/aep/engine/state/model.xml</modelFile>
-                            <encodingType>Quark</encodingType>
-                        </configuration>
-                    </execution>
-
-                    <execution>
-                        <id>Messages</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>adm-generate</goal>
-                        </goals>
-                        <configuration>
-                            <modelFile>${project.basedir}/src/main/models/com/neeve/perf/aep/messages/model.xml</modelFile>
                             <encodingType>Quark</encodingType>
                         </configuration>
                     </execution>

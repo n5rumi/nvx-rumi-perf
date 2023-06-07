@@ -31,9 +31,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
-import java.util.Random;
-
-import org.apache.commons.lang3.RandomStringUtils;
 
 import com.neeve.aep.AepEngineDescriptor;
 import com.neeve.aep.AepBusConnection;
@@ -41,13 +38,13 @@ import com.neeve.aep.event.AepBusBindingUpEvent;
 import com.neeve.config.Config;
 import com.neeve.event.Event;
 import com.neeve.event.IEventHandler;
-import com.neeve.perf.aep.messages.Message;
+import com.neeve.perf.serialization.MessageFactory;
+import com.neeve.rog.IRogMessage;
 import com.neeve.sma.MessageBusBinding;
 import com.neeve.sma.MessageBusDescriptor;
 import com.neeve.sma.MessageLatencyManager;
 import com.neeve.sma.MessageView;
 import com.neeve.sma.MessageViewTags;
-import com.neeve.trace.Tracer;
 import com.neeve.util.UtlGovernor;
 import com.neeve.util.UtlThrowable;
 import com.neeve.util.UtlTime;
@@ -112,51 +109,28 @@ public class Sender implements IEventHandler {
     final private int _keyCount;
     final private int _sendCount;
     final private int _sendRate;
-    final private Tracer _tracer;
-    final private String[] _keys;
-    final private Random _random;
-    final private MessageBusDescriptor _busDescriptor;
-    final private Map<String, AepEngineDescriptor.ChannelConfig> _channelsConfig;
-    final private Properties _props;
     final private LatencyRecorder _latencyRecorder;
 
-    private Sender(final MessageBusDescriptor busDescriptor,
-                   final Map<String, AepEngineDescriptor.ChannelConfig> channelsConfig,
-                   final Properties props) {
+    private Sender() {
         _keyCount = Config.getValue("perf.aep.keyCount", 1000);
         _sendCount = Config.getValue("perf.aep.sendCount", 10000);
         _sendRate = Config.getValue("perf.aep.sendRate", 1000);
-        _tracer = Tracer.get("sender");
-        _random = new Random(System.currentTimeMillis());
-        _keys = new String[_keyCount];
-        for (int i = 0; i < _keys.length ; i++) {
-            _keys[i] = RandomStringUtils.random(10, true, true);
-        }
-        _busDescriptor = busDescriptor;
-        _channelsConfig = channelsConfig;
-        _props = props;
         _latencyRecorder = new LatencyRecorder(_sendCount);
     }
 
-    final private Message createMessage() {
-        final Message message = Message.create();
-        final Message.Serializer serializer = message.serializer(1024);
-        serializer.key(_keys[_random.nextInt(_keyCount)]).done();
-        return message;
-    }
-
     final private void sendMessages(final AepBusConnection connection) throws Exception {
-        _tracer.log("Sending " + _sendCount + " messages at " + _sendRate + "/sec", Tracer.Level.INFO);
+        System.out.println("Sending " + _sendCount + " messages at " + _sendRate + "/sec");
+        final MessageFactory messageFactory = new MessageFactory("rumi.quark");
         final UtlGovernor sendGoverner = new UtlGovernor(_sendRate);
         int sent = 0;
         while (sent++ < _sendCount) {
-            final Message message = createMessage();
+            final IRogMessage message = (IRogMessage)messageFactory.createCar(false);
             try {
                 long pre = System.nanoTime();
                 connection.send(connection.getChannel("messages"), message, 0);
                 _latencyRecorder.updateS((int)(System.nanoTime() - pre));
                 if (sent % 10000 == 0) {
-                    _tracer.log("Sent " + sent + " messages", Tracer.Level.INFO);
+                    System.out.println("Sent " + sent + " messages");
                 }
             }
             finally { 
@@ -167,9 +141,11 @@ public class Sender implements IEventHandler {
         _latencyRecorder.writeLatencies();
     }
 
-    final private void run() throws Exception {
+    final private void run(final MessageBusDescriptor busDescriptor,
+                           final Map<String, AepEngineDescriptor.ChannelConfig> channelsConfig,
+                           final Properties props) throws Exception {
         // open the bus connection 
-        final AepBusConnection connection = AepBusConnection.create(APP_NAME, _busDescriptor, _channelsConfig, this, _props);
+        final AepBusConnection connection = AepBusConnection.create(APP_NAME, busDescriptor, channelsConfig, this, props);
         connection.open();
 
         // send messages
@@ -192,7 +168,7 @@ public class Sender implements IEventHandler {
             MessageBusDescriptor busDescriptor = Configurer.configure(APP_NAME, false, channelsConfig, props);
 
             // run
-            new Sender(busDescriptor, channelsConfig, props).run();
+            new Sender().run(busDescriptor, channelsConfig, props);
         }
         catch (Exception e) {
             e.printStackTrace();
