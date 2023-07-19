@@ -35,8 +35,8 @@ import com.neeve.aep.AepMessageSender;
 import com.neeve.aep.annotations.EventHandler;
 import com.neeve.config.Config;
 import com.neeve.config.VMConfigurer;
-import com.neeve.perf.serialization.MessageFactory;
-import com.neeve.perf.serialization.rumi.protobuf.Car;
+import com.neeve.perf.serialization.Driver;
+import com.neeve.perf.serialization.Provider;
 import com.neeve.rog.IRogMessage;
 import com.neeve.server.embedded.EmbeddedXVM;
 import com.neeve.server.config.SrvConfigDescriptor;
@@ -48,12 +48,21 @@ import com.neeve.util.UtlTime;
 
 @AppHAPolicy(value = AepEngine.HAPolicy.EventSourcing)
 final public class ESProcessor {
-    final private MessageFactory _messageFactory;
+    final private Provider<com.neeve.perf.serialization.rumi.protobuf.Car> _protobufProvider;
+    final private Provider<com.neeve.perf.serialization.rumi.quark.Car> _quarkProvider;
     private AepEngine _engine;
     private AepMessageSender _messageSender;
 
     private ESProcessor() {
-        _messageFactory = new MessageFactory(System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING));
+        final String encoding = System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING);
+        if (encoding.contains("quark")) {
+            _protobufProvider = null;
+            _quarkProvider = (Provider<com.neeve.perf.serialization.rumi.quark.Car>)Driver.getProvider(System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING));
+        }
+        else {
+            _quarkProvider = null;
+            _protobufProvider = (Provider<com.neeve.perf.serialization.rumi.protobuf.Car>)Driver.getProvider(System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING));
+        }
     }
 
 	@AppInjectionPoint
@@ -67,9 +76,25 @@ final public class ESProcessor {
 	}
 
     @EventHandler
-    final public void onMessage(final Car inMessage) throws Exception {
+    final public void onMessage(final com.neeve.perf.serialization.rumi.quark.Car inMessage) throws Exception {
+        // read inbound message
+        _quarkProvider.decode(inMessage);
+
         // prepare outbound message
-        final IRogMessage outMessage = (IRogMessage)_messageFactory.createCar(true);
+        final IRogMessage outMessage = _quarkProvider.create(true);
+
+        // send outbound
+        outMessage.setPostWireTs(inMessage.getPostWireTs());
+        _messageSender.sendMessage(1, outMessage);
+    }
+
+    @EventHandler
+    final public void onMessage(final com.neeve.perf.serialization.rumi.protobuf.Car inMessage) throws Exception {
+        // read inbound message
+        _protobufProvider.decode(inMessage);
+
+        // prepare outbound message
+        final IRogMessage outMessage = _protobufProvider.create(true);
 
         // send outbound
         outMessage.setPostWireTs(inMessage.getPostWireTs());

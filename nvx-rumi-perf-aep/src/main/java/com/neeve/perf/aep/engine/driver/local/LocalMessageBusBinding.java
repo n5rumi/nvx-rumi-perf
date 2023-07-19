@@ -105,7 +105,7 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
 
     @Override
     final protected void doOpen() throws SmaException {
-        _provider = Driver.getProvider(descriptor.getProviderConfig().getProperty("encoding", "xbuf2.serial"));
+        _provider = Driver.getProvider(descriptor.getProviderConfig().getProperty("encoding", null));
         _serializedMessage = IOBuffer.allocateMemoryBlock(1024, false);
         _serializedMessageLength = (((IRogMessage)_provider.create(true)).serializeTo(_serializedMessage, 0));
         _count = Integer.parseInt(descriptor.getProviderConfig().getProperty("count", "10000000"));
@@ -152,6 +152,7 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
         try {
             // dump params
             System.out.println("Driver Parameters {");
+            System.out.println("...Encoding=" + _provider.name());
             System.out.println("...Count=" + _count);
             System.out.println("...Warmup Time=" + _warmupTime);
             System.out.println("...Rate=" + _rate);
@@ -180,9 +181,9 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
                         final long now = UtlTime.now();
                         LocalMessageBusBinding.this.onMessage(channel,
                                                               LocalMessageBusBinding.this.wrap(packet,
-                                                                                               com.neeve.perf.serialization.rumi.protobuf.MessageFactory.VFID,
-                                                                                               com.neeve.perf.serialization.rumi.protobuf.MessageFactory.ID_Car,
-                                                                                               MessageView.ENCODING_TYPE_PROTOBUF,
+                                                                                               _provider.vfid(),
+                                                                                               _provider.otype(),
+                                                                                               _provider.encoding(),
                                                                                                _sender,
                                                                                                0,
                                                                                                0l,
