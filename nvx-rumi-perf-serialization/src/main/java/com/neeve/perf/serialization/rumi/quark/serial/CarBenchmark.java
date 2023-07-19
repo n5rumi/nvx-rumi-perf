@@ -256,6 +256,21 @@ public class CarBenchmark implements Provider<Car> {
     }
 
     @Override
+    public short vfid() {
+        return com.neeve.perf.serialization.rumi.quark.MessageFactory.VFID;
+    }
+
+    @Override
+    public short otype() {
+        return com.neeve.perf.serialization.rumi.quark.MessageFactory.ID_Car;
+    }
+
+    @Override
+    public int encoding() {
+        return MessageView.ENCODING_TYPE_QUARK;
+    }
+
+    @Override
     public Car create(final boolean encode) {
         final Car car = Car.create();
         if (encode) {

@@ -120,7 +120,7 @@ public class Sender implements IEventHandler {
 
     final private void sendMessages(final AepBusConnection connection) throws Exception {
         System.out.println("Sending " + _sendCount + " messages at " + _sendRate + "/sec");
-        final MessageFactory messageFactory = new MessageFactory("rumi.quark");
+        final MessageFactory messageFactory = new MessageFactory("rumi.protobuf");
         final UtlGovernor sendGoverner = new UtlGovernor(_sendRate);
         int sent = 0;
         while (sent++ < _sendCount) {

@@ -70,17 +70,17 @@ public class Driver extends AnnotatedCommand {
                           latencyManager.mean());
     }
 
-    final static Provider<?> getProvider(final String providerStr) {
-        if (providerStr.equalsIgnoreCase("rumi.quark") || providerStr.equalsIgnoreCase("rumi.quark.serial")) {
+    final public static Provider<?> getProvider(final String providerStr) {
+        if (providerStr.equalsIgnoreCase("quark") || providerStr.equalsIgnoreCase("quark.serial") || providerStr.equalsIgnoreCase("rumi.quark") || providerStr.equalsIgnoreCase("rumi.quark.serial")) {
             return new com.neeve.perf.serialization.rumi.quark.serial.CarBenchmark();
         }
-        else if (providerStr.equalsIgnoreCase("rumi.quark.random")) {
+        else if (providerStr.equalsIgnoreCase("quark.random") || providerStr.equalsIgnoreCase("rumi.quark.random")) {
             return new com.neeve.perf.serialization.rumi.quark.random.CarBenchmark();
         }
-        else if (providerStr.equalsIgnoreCase("rumi.protobuf") || providerStr.equalsIgnoreCase("rumi.protobuf.serial")) {
+        else if (providerStr.equalsIgnoreCase("protobuf") || providerStr.equalsIgnoreCase("protobuf.serial") || providerStr.equalsIgnoreCase("rumi.protobuf") || providerStr.equalsIgnoreCase("rumi.protobuf.serial")) {
             return new com.neeve.perf.serialization.rumi.protobuf.serial.CarBenchmark();
         }
-        else if (providerStr.equalsIgnoreCase("rumi.protobuf.random")) {
+        else if (providerStr.equalsIgnoreCase("protobuf.random") || providerStr.equalsIgnoreCase("rumi.protobuf.random")) {
             return new com.neeve.perf.serialization.rumi.protobuf.random.CarBenchmark();
         }
         else {

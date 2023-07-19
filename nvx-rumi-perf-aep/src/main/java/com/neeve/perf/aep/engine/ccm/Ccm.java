@@ -50,7 +50,7 @@ import com.neeve.ods.StoreObjectFactoryRegistry;
 import com.neeve.ods.StorePersisterDescriptor;
 import com.neeve.ods.StoreReplicatorDescriptor;
 import com.neeve.ods.impl.StoreReplicator;
-import com.neeve.perf.serialization.rumi.quark.Car;
+import com.neeve.perf.serialization.rumi.protobuf.Car;
 import com.neeve.rog.IRogMessage;
 import com.neeve.rog.log.RogMessageLog;
 import com.neeve.sma.MessageBusBinding;

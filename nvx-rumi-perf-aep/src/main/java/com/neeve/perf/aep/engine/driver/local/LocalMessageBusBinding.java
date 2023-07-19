@@ -27,7 +27,9 @@ import com.neeve.event.IEventHandler;
 import com.neeve.io.IONativePacket;
 import com.neeve.io.IOBuffer;
 import com.neeve.perf.aep.engine.LatencyRecorder;
+import com.neeve.perf.serialization.Driver;
 import com.neeve.perf.serialization.MessageFactory;
+import com.neeve.perf.serialization.Provider;
 import com.neeve.rog.IRogMessage;
 import com.neeve.sma.MessageBusDescriptor;
 import com.neeve.sma.MessageChannel;
@@ -42,9 +44,11 @@ import com.neeve.util.UtlTime;
 
 final public class LocalMessageBusBinding extends MessageBusBindingBase implements Runnable {
     final private int _sender = hashCode();
-    final private long _serializedMessage;
-    final private int _serializedMessageLength;
     final private DecimalFormat _dfmt;
+    private Provider<?> _provider;
+    private long _serializedMessage;
+    private int _serializedMessageLength;
+    private String _encoding;
     private int _count;
     private int _warmupTime;
     private int _rate;
@@ -59,8 +63,6 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
                            final MessageBusDescriptor descriptor,
                            final IEventHandler eventHandler) throws Exception {
         super(null, userName, descriptor, eventHandler);
-        _serializedMessage = IOBuffer.allocateMemoryBlock(1024, false);
-        _serializedMessageLength = (((IRogMessage)new MessageFactory("rumi.quark").createCar(true)).serializeTo(_serializedMessage, 0));
         _dfmt = new DecimalFormat("#,###");
     }
 
@@ -103,6 +105,9 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
 
     @Override
     final protected void doOpen() throws SmaException {
+        _provider = Driver.getProvider(descriptor.getProviderConfig().getProperty("encoding", "xbuf2.serial"));
+        _serializedMessage = IOBuffer.allocateMemoryBlock(1024, false);
+        _serializedMessageLength = (((IRogMessage)_provider.create(true)).serializeTo(_serializedMessage, 0));
         _count = Integer.parseInt(descriptor.getProviderConfig().getProperty("count", "10000000"));
         _warmupTime = Integer.parseInt(descriptor.getProviderConfig().getProperty("warmup_time", "2"));
         _rate = Integer.parseInt(descriptor.getProviderConfig().getProperty("rate", "100000"));
@@ -175,9 +180,9 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
                         final long now = UtlTime.now();
                         LocalMessageBusBinding.this.onMessage(channel,
                                                               LocalMessageBusBinding.this.wrap(packet,
-                                                                                               com.neeve.perf.serialization.rumi.quark.MessageFactory.VFID,
-                                                                                               com.neeve.perf.serialization.rumi.quark.MessageFactory.ID_Car,
-                                                                                               MessageView.ENCODING_TYPE_QUARK,
+                                                                                               com.neeve.perf.serialization.rumi.protobuf.MessageFactory.VFID,
+                                                                                               com.neeve.perf.serialization.rumi.protobuf.MessageFactory.ID_Car,
+                                                                                               MessageView.ENCODING_TYPE_PROTOBUF,
                                                                                                _sender,
                                                                                                0,
                                                                                                0l,

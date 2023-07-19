@@ -56,7 +56,7 @@
                         </goals>
                         <configuration>
                             <modelFile>${project.basedir}/src/main/models/com/neeve/perf/aep/engine/state/model.xml</modelFile>
-                            <encodingType>Quark</encodingType>
+                            <encodingType>Protobuf</encodingType>
                         </configuration>
                     </execution>
                 </executions>

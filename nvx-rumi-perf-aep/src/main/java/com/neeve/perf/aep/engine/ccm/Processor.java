@@ -27,7 +27,7 @@ import java.nio.file.Paths;
 import com.neeve.config.Config;
 import com.neeve.config.VMConfigurer;
 import com.neeve.perf.serialization.MessageFactory;
-import com.neeve.perf.serialization.rumi.quark.Car;
+import com.neeve.perf.serialization.rumi.protobuf.Car;
 import com.neeve.rog.IRogMessage;
 import com.neeve.util.UtlTailoring;
 import com.neeve.util.UtlTime;
@@ -37,7 +37,7 @@ final public class Processor {
     final private Ccm _ccm;
 
     Processor() throws Exception {
-        _messageFactory = new MessageFactory("rumi.quark");
+        _messageFactory = new MessageFactory("rumi.protobuf");
         _ccm = new Ccm(this);
     }
 

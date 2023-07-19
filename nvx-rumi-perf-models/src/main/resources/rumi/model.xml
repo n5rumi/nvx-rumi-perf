@@ -22,9 +22,9 @@
     limitations under the License.
 
 -->
-<model xmlns="http://www.neeveresearch.com/schema/x-adml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" defaultFactoryId="1">
+<model xmlns="http://www.neeveresearch.com/schema/x-adml" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" defaultFactoryId="2">
     <factories>
-        <factory name="MessageFactory" id="1"/>
+        <factory name="MessageFactory" id="2"/>
     </factories>
 
     <enumerations>

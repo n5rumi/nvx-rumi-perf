@@ -23,12 +23,18 @@ package com.neeve.perf.aep.engine;
 
 final class ConfigProperties {
     // Driver
+    final static String PROP_DRIVER_TEST_ENCODING = "DRIVER_TEST_ENCODING";
     final static String PROP_DRIVER_TEST_COUNT = "DRIVER_TEST_COUNT";
     final static String PROP_DRIVER_TEST_WARMUP_TIME = "DRIVER_TEST_WARMUP_TIME";
     final static String PROP_DRIVER_TEST_RATE = "DRIVER_TEST_RATE";
+    final static String PROP_DRIVER_INJECTOR_CPU_AFFINITY_MASK = "DRIVER_INJECTOR_CPU_AFFINITY_MASK";
     final static String PROP_DRIVER_LW_NOWRITE = "DRIVER_LW_NOWRITE";
     final static String PROP_DRIVER_LW_PRINT_INTERVAL_STATS = "DRIVER_LW_PRINT_INTERVAL_STATS";
-    final static String PROP_DRIVER_INJECTOR_CPU_AFFINITY_MASK = "DRIVER_INJECTOR_CPU_AFFINITY_MASK";
+
+    // Multiplexer
+    final static String PROP_MUX_TYPE = "MUX_TYPE";
+    final static String PROP_MUX_QUEUE_DEPTH = "MUX_QUEUE_DEPTH";
+    final static String PROP_MUX_CPU_AFFINITY_MASK = "MUX_CPU_AFFINITY_MASK";
     
     // Persister
     final static String PROP_PERSISTENCE_ENABLED = "PERSISTENCE_ENABLED";

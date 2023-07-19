@@ -36,7 +36,7 @@ import com.neeve.aep.annotations.EventHandler;
 import com.neeve.config.Config;
 import com.neeve.config.VMConfigurer;
 import com.neeve.perf.serialization.MessageFactory;
-import com.neeve.perf.serialization.rumi.quark.Car;
+import com.neeve.perf.serialization.rumi.protobuf.Car;
 import com.neeve.rog.IRogMessage;
 import com.neeve.server.embedded.EmbeddedXVM;
 import com.neeve.server.config.SrvConfigDescriptor;
@@ -53,7 +53,7 @@ final public class ESProcessor {
     private AepMessageSender _messageSender;
 
     private ESProcessor() {
-        _messageFactory = new MessageFactory("rumi.quark");
+        _messageFactory = new MessageFactory(System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING));
     }
 
 	@AppInjectionPoint
@@ -79,15 +79,14 @@ final public class ESProcessor {
     private static void printUsage() {
         System.err.println("Usage ESProcessor");
         System.err.println("--------------------------------------------General Parameters------------------------------------------------------");
+        System.err.println(" [{-l, --encoding} encoding type of messages to inject]");
+        System.err.println("   The encoding type of messages to inject [xbuf2.serial | xbuf2.random] (default=xbuf2.serial)");
         System.err.println(" [{-c, --count} number of messages to inject]");
         System.err.println("   Number of messages to inject (default=10,000,000)");
         System.err.println(" [{-t, --warmupTime} Warmup time]");
         System.err.println("   Warmup time, in seconds, for calculation of throughput stats (default=2 (2 seconds))");
         System.err.println(" [{-r, --rate} commit rate]");
         System.err.println("   Rate at which to send messages (default=100,000 (unlimited))");
-        System.err.println("--------------------------------------------------------------------------------------------------------------------");
-        System.err.println(" [{-s, --server} Launch in a Rumi server]");
-        System.err.println("   If specified, then the processor launches an embedded Rumi server to launch and manage the service. (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-a, --noLatencyWrites} don't write latencies to a file");
         System.err.println("   Indicates that latencies should not be written to a file (default=false)");
@@ -96,6 +95,17 @@ final public class ESProcessor {
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-j, --injectorCPUAffinityMask} CPU affinity mask of the injecting thread");
         System.err.println("   Sets the CPU affinity mask of the injecting thread (default=null)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-s, --server} Launch in a Rumi server]");
+        System.err.println("   If specified, then the processor launches an embedded Rumi server to launch and manage the service. (default=false)");
+        System.err.println("");
+        System.err.println("---------------------------------------Engine Multiplexer Parameters------------------------------------------------");
+        System.err.println(" [{-u, --muxType} Type of the engine event multiplexer queue");
+        System.err.println("   Sets the type of the engine event multiplexer queue [DedicatedThreaded | FreeThreadedSerialized] (default=DedicatedThreaded)");
+        System.err.println(" [{-g, --muxQueueDepth} Depth of the engine event multiplexer queue");
+        System.err.println("   Sets the depth of the engine event multiplexer queue (default=1024)");
+        System.err.println(" [{-y, --muxCPUAffinityMask} CPU affinity mask of the engine event multiiplexer thread");
+        System.err.println("   Sets the CPU affinity mask of the engine event multiplexer thread (default=null)");
         System.err.println("");
         System.err.println("-----------------------------------------Store Persister Parameters-------------------------------------------------");
         System.err.println(" [{-e, --enablePersistence} whether to disable store persistence]");
@@ -138,20 +148,22 @@ final public class ESProcessor {
     final public static void main(final String args[]) {
         final CmdLineParser parser = new CmdLineParser();
 
-        // test parameters
+        // driver options
+        final CmdLineParser.Option encodingOption = parser.addStringOption('l', "encoding");
         final CmdLineParser.Option countOption = parser.addIntegerOption('c', "count");
         final CmdLineParser.Option warmupTimeOption = parser.addIntegerOption('t', "warmupTime");
         final CmdLineParser.Option rateOption = parser.addIntegerOption('r', "rate");
-
-        // containerization parameters
-        final CmdLineParser.Option serverOption = parser.addBooleanOption('s', "server");
-
-        // latency writer related options
         final CmdLineParser.Option noLatencyWritesOption = parser.addBooleanOption('a', "noLatencyWrites");
         final CmdLineParser.Option printIntervalStatsOption = parser.addBooleanOption('b', "printIntervalStats");
-
-        // affinity related options
         final CmdLineParser.Option injectorCPUAffinityMaskOption = parser.addStringOption('j', "injectorCPUAffinityMask");
+
+        // containerization options
+        final CmdLineParser.Option serverOption = parser.addBooleanOption('s', "server");
+
+        // engine event mux options
+        final CmdLineParser.Option muxTypeOption = parser.addStringOption('u', "muxType");
+        final CmdLineParser.Option muxQueueDepthOption = parser.addIntegerOption('g', "muxQueueDepth");
+        final CmdLineParser.Option muxCPUAffinityMaskOption = parser.addStringOption('y', "muxCPUAffinityMask");
 
         // store persister related options
         final CmdLineParser.Option enablePersistenceOption = parser.addBooleanOption('e', "enablePersistence");
@@ -176,6 +188,7 @@ final public class ESProcessor {
             if (!((Boolean)parser.getOptionValue(helpOption, false))) {
                 // update environment to localize the config
                 // ...driver
+                System.setProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING, (String)parser.getOptionValue(encodingOption, "xbuf2.serial"));
                 System.setProperty(ConfigProperties.PROP_DRIVER_TEST_COUNT, String.valueOf((Integer)parser.getOptionValue(countOption, 10000000)));
                 System.setProperty(ConfigProperties.PROP_DRIVER_TEST_WARMUP_TIME, String.valueOf((Integer)parser.getOptionValue(warmupTimeOption, 2)));
                 System.setProperty(ConfigProperties.PROP_DRIVER_TEST_RATE, String.valueOf((Integer)parser.getOptionValue(rateOption, 100000)));
@@ -184,6 +197,14 @@ final public class ESProcessor {
                 final String injectorCPUAffinityMask = (String)parser.getOptionValue(injectorCPUAffinityMaskOption, null);
                 if (injectorCPUAffinityMask != null) {
                     System.setProperty(ConfigProperties.PROP_DRIVER_INJECTOR_CPU_AFFINITY_MASK, injectorCPUAffinityMask);
+                }
+
+                // ...multiplexer
+                System.setProperty(ConfigProperties.PROP_MUX_TYPE, (String)parser.getOptionValue(muxTypeOption, "DedicatedThreaded"));
+                System.setProperty(ConfigProperties.PROP_MUX_QUEUE_DEPTH, String.valueOf((Integer)parser.getOptionValue(muxQueueDepthOption, 1024)));
+                final String muxCPUAffinityMask = (String)parser.getOptionValue(muxCPUAffinityMaskOption, null);
+                if (muxCPUAffinityMask != null) {
+                    System.setProperty(ConfigProperties.PROP_MUX_CPU_AFFINITY_MASK, muxCPUAffinityMask);
                 }
 
                 // ...persister
@@ -207,14 +228,22 @@ final public class ESProcessor {
                 System.out.println("");
                 System.out.println("Parameters");
                 System.out.println("...Driver {");
+                System.out.println("......encoding=" + System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING));
                 System.out.println("......count=" + System.getProperty(ConfigProperties.PROP_DRIVER_TEST_COUNT));
                 System.out.println("......warmupTime=" + System.getProperty(ConfigProperties.PROP_DRIVER_TEST_WARMUP_TIME));
                 System.out.println("......rate=" + System.getProperty(ConfigProperties.PROP_DRIVER_TEST_RATE));
                 System.out.println("......noLatencyWrites=" + System.getProperty(ConfigProperties.PROP_DRIVER_LW_NOWRITE));
                 System.out.println("......printIntervalStats=" + System.getProperty(ConfigProperties.PROP_DRIVER_LW_PRINT_INTERVAL_STATS));
                 System.out.println("......injectorCPUAffinityMask=" + System.getProperty(ConfigProperties.PROP_DRIVER_INJECTOR_CPU_AFFINITY_MASK));
+                System.out.println("...}");
+                System.out.println("...Containerization {");
                 final boolean launchInServer = (Boolean)parser.getOptionValue(serverOption, false);
                 System.out.println("......launchInServer=" + launchInServer);
+                System.out.println("...}");
+                System.out.println("...Engine Event Mux {");
+                System.out.println("......muxType=" + System.getProperty(ConfigProperties.PROP_MUX_TYPE));
+                System.out.println("......muxQueueDepth=" + System.getProperty(ConfigProperties.PROP_MUX_QUEUE_DEPTH));
+                System.out.println("......muxCPUAffinityMask=" + System.getProperty(ConfigProperties.PROP_MUX_CPU_AFFINITY_MASK));
                 System.out.println("...}");
                 System.out.println("...Store Persister {");
                 System.out.println("......enabled=" + enablePersistence);
@@ -234,9 +263,9 @@ final public class ESProcessor {
                 System.out.println("");
 
                 // enable affinitization
-                if (injectorCPUAffinityMask != null || persisterWriterCPUAffinityMask != null) {
+                if (injectorCPUAffinityMask != null || muxCPUAffinityMask != null || (enablePersistence && persisterWriterCPUAffinityMask != null)) {
                     System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
-                    if (injectorCPUAffinityMask == null || persisterWriterCPUAffinityMask == null) {
+                    if (injectorCPUAffinityMask == null || muxCPUAffinityMask == null || (enablePersistence && persisterWriterCPUAffinityMask == null)) {
                         System.out.println("");
                         System.out.println("*****************************************************************************");
                         System.out.println("                               WARNING!!!                                    ");

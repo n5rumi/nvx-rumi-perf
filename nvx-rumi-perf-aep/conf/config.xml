@@ -5,7 +5,7 @@
     </busProviders>
 
     <buses>
-        <bus name="processor" descriptor="local://.&amp;count=${DRIVER_TEST_COUNT::10000000}&amp;warmup_time=${DRIVER_TEST_WARMUP_TIME::2}&amp;rate=${DRIVER_TEST_RATE::100000}&amp;lw_nowrite=${DRIVER_LW_NOWRITE::false}&amp;lw_print_interval_stats=${DRIVER_LW_PRINT_INTERVAL_STATS::false}&amp;injector_cpu_affinity_mask=${DRIVER_INJECTOR_CPU_AFFINITY_MASK::null}">
+        <bus name="processor" descriptor="local://.&amp;encoding=${DRIVER_TEST_ENCODING::protobuf.serial}&amp;count=${DRIVER_TEST_COUNT::10000000}&amp;warmup_time=${DRIVER_TEST_WARMUP_TIME::2}&amp;rate=${DRIVER_TEST_RATE::100000}&amp;lw_nowrite=${DRIVER_LW_NOWRITE::false}&amp;lw_print_interval_stats=${DRIVER_LW_PRINT_INTERVAL_STATS::false}&amp;injector_cpu_affinity_mask=${DRIVER_INJECTOR_CPU_AFFINITY_MASK::null}">
             <channels>
                 <channel name="client" id="1"/>
             </channels>
@@ -16,6 +16,7 @@
         <app name="processor" mainClass="com.neeve.perf.aep.engine.es.Processor">
             <messaging>
                 <factories>
+                    <factory name="com.neeve.perf.serialization.rumi.protobuf.MessageFactory"/>
                     <factory name="com.neeve.perf.serialization.rumi.quark.MessageFactory"/>
                 </factories>
                 <bus name="processor">
@@ -26,13 +27,14 @@
                 </bus>
             </messaging>
 
-            <inboundEventMultiplexing type="FreeThreadedSerialized">
-                <queueDepth>${MUX_QUEUE_DEPTH::32}</queueDepth>
+            <inboundEventMultiplexing type="${MUX_TYPE::DedicatedThreaded}">
+                <queueDepth>${MUX_QUEUE_DEPTH::1024}</queueDepth>
                 <queueDrainerCpuAffinityMask>${MUX_CPU_AFFINITY_MASK::[0]}</queueDrainerCpuAffinityMask>
             </inboundEventMultiplexing>
 
             <storage enabled="false">
                 <factories>
+                    <factory name="com.neeve.perf.serialization.rumi.protobuf.MessageFactory"/>
                     <factory name="com.neeve.perf.serialization.rumi.quark.MessageFactory"/>
                 </factories>
 
