@@ -33,6 +33,7 @@ import com.neeve.aep.AepEngine;
 import com.neeve.aep.AepEngineDescriptor;
 import com.neeve.aep.AepMessageSender;
 import com.neeve.aep.annotations.EventHandler;
+import com.neeve.aep.event.AepEngineStoppedEvent;
 import com.neeve.config.Config;
 import com.neeve.config.VMConfigurer;
 import com.neeve.perf.serialization.Driver;
@@ -48,10 +49,14 @@ import com.neeve.util.UtlTime;
 
 @AppHAPolicy(value = AepEngine.HAPolicy.EventSourcing)
 final public class ESProcessor {
+    final private static Object mainThreadShutdownSynchronizer = new Object();
     final private Provider<com.neeve.perf.serialization.rumi.protobuf.Car> _protobufProvider;
     final private Provider<com.neeve.perf.serialization.rumi.quark.Car> _quarkProvider;
+    final private int _count;
     private AepEngine _engine;
     private AepMessageSender _messageSender;
+    private int _numReceived;
+    private static boolean _engineStopped;
 
     private ESProcessor() {
         final String encoding = System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING);
@@ -63,6 +68,7 @@ final public class ESProcessor {
             _quarkProvider = null;
             _protobufProvider = (Provider<com.neeve.perf.serialization.rumi.protobuf.Car>)Driver.getProvider(System.getProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING));
         }
+        _count = Integer.valueOf(System.getProperty(ConfigProperties.PROP_DRIVER_TEST_COUNT));
     }
 
 	@AppInjectionPoint
@@ -86,6 +92,11 @@ final public class ESProcessor {
         // send outbound
         outMessage.setPostWireTs(inMessage.getPostWireTs());
         _messageSender.sendMessage(1, outMessage);
+
+        // if all received, initiate shutdown
+        if (++_numReceived == _count) {
+            _engine.setAsLastTransaction(null, true, true);
+        }
     }
 
     @EventHandler
@@ -99,6 +110,19 @@ final public class ESProcessor {
         // send outbound
         outMessage.setPostWireTs(inMessage.getPostWireTs());
         _messageSender.sendMessage(1, outMessage);
+
+        // if all received, initiate shutdown
+        if (++_numReceived == _count) {
+            _engine.setAsLastTransaction(null, true, true);
+        }
+    }
+
+    @EventHandler
+    final public void onEngineStopped(AepEngineStoppedEvent event) {
+        synchronized(mainThreadShutdownSynchronizer) {
+            _engineStopped = true;
+            mainThreadShutdownSynchronizer.notifyAll();
+        }
     }
 
     private static void printUsage() {
@@ -129,8 +153,16 @@ final public class ESProcessor {
         System.err.println("   Sets the type of the engine event multiplexer queue [DedicatedThreaded | FreeThreadedSerialized] (default=DedicatedThreaded)");
         System.err.println(" [{-g, --muxQueueDepth} Depth of the engine event multiplexer queue");
         System.err.println("   Sets the depth of the engine event multiplexer queue (default=1024)");
-        System.err.println(" [{-y, --muxCPUAffinityMask} CPU affinity mask of the engine event multiiplexer thread");
+        System.err.println(" [{-y, --muxCPUAffinityMask} CPU affinity mask of the engine event multiplexer thread");
         System.err.println("   Sets the CPU affinity mask of the engine event multiplexer thread (default=null)");
+        System.err.println("");
+        System.err.println("-------------------------------------------Message Bus Parameters---------------------------------------------------");
+        System.err.println(" [{-u, --busDetachedSend} sends outbound messages in a separate thread]");
+        System.err.println("   Switches on detached sender in the bus connection manager (concurrent write in a separate thread) on or off (default=false)");
+        System.err.println(" [{-n, --busDetachedSendQueueDepth} Depth of the messaging bus detached send queue");
+        System.err.println("   Sets the depth of the messaging bus detached send queue (default=1024)");
+        System.err.println(" [{-o, --busDetachedSendCPUAffinityMask} CPU affinity mask of the bus detached sender thread");
+        System.err.println("   Sets the CPU affinity mask of the bus detached sender thread (default=null)");
         System.err.println("");
         System.err.println("-----------------------------------------Store Persister Parameters-------------------------------------------------");
         System.err.println(" [{-e, --enablePersistence} whether to disable store persistence]");
@@ -190,6 +222,11 @@ final public class ESProcessor {
         final CmdLineParser.Option muxQueueDepthOption = parser.addIntegerOption('g', "muxQueueDepth");
         final CmdLineParser.Option muxCPUAffinityMaskOption = parser.addStringOption('y', "muxCPUAffinityMask");
 
+        // message bus options
+        final CmdLineParser.Option busDetachedSendOption = parser.addStringOption('u', "busDetachedSend");
+        final CmdLineParser.Option busDetachedSendQueueDepthOption = parser.addIntegerOption('n', "busDetachedSendQueueDepth");
+        final CmdLineParser.Option busDetachedSendCPUAffinityMaskOption = parser.addStringOption('o', "busDetachedSendCPUAffinityMask");
+
         // store persister related options
         final CmdLineParser.Option enablePersistenceOption = parser.addBooleanOption('e', "enablePersistence");
         final CmdLineParser.Option persisterLogLocationOption = parser.addStringOption('k', "persisterLogLocation");
@@ -198,7 +235,7 @@ final public class ESProcessor {
         final CmdLineParser.Option persisterWriteBufferSizeOption = parser.addIntegerOption('w', "persisterWriteBufferSize");
         final CmdLineParser.Option persisterFlushUsingMappedMemoryOption = parser.addBooleanOption('m', "persisterFlushUsingMappedMemory");
         final CmdLineParser.Option persisterFlushOnCommitOption = parser.addBooleanOption('f', "persisterFlushOnCommit");
-        final CmdLineParser.Option detachedOption = parser.addBooleanOption('d', "persisterDetached");
+        final CmdLineParser.Option persisterDetachedOption = parser.addStringOption('d', "persisterDetached");
         final CmdLineParser.Option persisterQueueDepthOption = parser.addIntegerOption('q', "persisterQueueDepth");
         final CmdLineParser.Option persisterWriterCPUAffinityMaskOption = parser.addStringOption('x', "persisterWriterCPUAffinityMask");
         final CmdLineParser.Option persisterReadBufferSizeOption = parser.addIntegerOption('t', "persisterReadBufferSize");
@@ -232,6 +269,17 @@ final public class ESProcessor {
                     System.setProperty(ConfigProperties.PROP_MUX_CPU_AFFINITY_MASK, muxCPUAffinityMask);
                 }
 
+                // ...message bus
+                String busDetachedSend;
+                if ((busDetachedSend = (String)parser.getOptionValue(busDetachedSendOption, null)) != null) {
+                    System.setProperty("x.apps.processor.messaging.buses.processor.detachedSend.enabled", busDetachedSend.equalsIgnoreCase("true") ? "true" : "false");
+                }
+                System.setProperty(ConfigProperties.PROP_BUS_DETACHED_SEND_QUEUE_DEPTH, String.valueOf((Integer)parser.getOptionValue(busDetachedSendQueueDepthOption, 1024)));
+                final String busDetachedSendCPUAffinityMask = (String)parser.getOptionValue(busDetachedSendCPUAffinityMaskOption, null);
+                if (busDetachedSendCPUAffinityMask != null) {
+                    System.setProperty(ConfigProperties.PROP_BUS_DETACHED_SEND_QUEUE_DRAINER_CPU_AFFINITY_MASK, busDetachedSendCPUAffinityMask);
+                }
+
                 // ...persister
                 final boolean enablePersistence = (Boolean)parser.getOptionValue(enablePersistenceOption, false);
                 System.setProperty(ConfigProperties.PROP_PERSISTENCE_ENABLED, enablePersistence ? "true" : "false");
@@ -241,7 +289,10 @@ final public class ESProcessor {
                 System.setProperty(ConfigProperties.PROP_PERSISTENCE_WRITE_BUFFER_SIZE, String.valueOf(parser.getOptionValue(persisterWriteBufferSizeOption, 8192)));
                 System.setProperty(ConfigProperties.PROP_PERSISTENCE_FLUSH_USING_MAPPED_MEMORY, ((Boolean)parser.getOptionValue(persisterFlushUsingMappedMemoryOption, false)) ? "true" : "false");
                 System.setProperty(ConfigProperties.PROP_PERSISTENCE_FLUSH_ON_COMMIT, ((Boolean)parser.getOptionValue(persisterFlushOnCommitOption, false)) ? "true" : "false");
-                System.setProperty(ConfigProperties.PROP_PERSISTENCE_DETACHED, ((Boolean)parser.getOptionValue(detachedOption, false)) ? "true" : "false");
+                String persisterDetached;
+                if ((persisterDetached = (String)parser.getOptionValue(persisterDetachedOption, null)) != null) {
+                    System.setProperty("x.apps.processor.storage.persistence.detachedPersist.enabled", persisterDetached.equalsIgnoreCase("true") ? "true" : "false");
+                }
                 System.setProperty(ConfigProperties.PROP_PERSISTENCE_DETACHED_QUEUE_DEPTH, String.valueOf(parser.getOptionValue(persisterQueueDepthOption, 1024)));
                 final String persisterWriterCPUAffinityMask = (String)parser.getOptionValue(persisterWriterCPUAffinityMaskOption, null);
                 if (persisterWriterCPUAffinityMask != null) {
@@ -267,8 +318,13 @@ final public class ESProcessor {
                 System.out.println("...}");
                 System.out.println("...Engine Event Mux {");
                 System.out.println("......muxType=" + System.getProperty(ConfigProperties.PROP_MUX_TYPE));
-                System.out.println("......muxQueueDepth=" + System.getProperty(ConfigProperties.PROP_MUX_QUEUE_DEPTH));
+                System.out.println("......queueDepth=" + System.getProperty(ConfigProperties.PROP_MUX_QUEUE_DEPTH));
                 System.out.println("......muxCPUAffinityMask=" + System.getProperty(ConfigProperties.PROP_MUX_CPU_AFFINITY_MASK));
+                System.out.println("...}");
+                System.out.println("...Message Bus {");
+                System.out.println("......detached = " + (busDetachedSend != null ? busDetachedSend : "<system>"));
+                System.out.println(".........queueDepth=" + System.getProperty(ConfigProperties.PROP_BUS_DETACHED_SEND_QUEUE_DEPTH));
+                System.out.println(".........senderCPUAffinityMask=" + System.getProperty(ConfigProperties.PROP_BUS_DETACHED_SEND_QUEUE_DRAINER_CPU_AFFINITY_MASK));
                 System.out.println("...}");
                 System.out.println("...Store Persister {");
                 System.out.println("......enabled=" + enablePersistence);
@@ -278,7 +334,7 @@ final public class ESProcessor {
                     System.out.println("......flushUsingMappedMemory=" + System.getProperty(ConfigProperties.PROP_PERSISTENCE_FLUSH_USING_MAPPED_MEMORY));
                     System.out.println("......writeBufferSize=" + System.getProperty(ConfigProperties.PROP_PERSISTENCE_WRITE_BUFFER_SIZE));
                     System.out.println("......flushOnCommit=" + System.getProperty(ConfigProperties.PROP_PERSISTENCE_FLUSH_ON_COMMIT));
-                    System.out.println("......detached=" + System.getProperty(ConfigProperties.PROP_PERSISTENCE_DETACHED));
+                    System.out.println("......detached = " + (persisterDetached != null ? persisterDetached : "<system>"));
                     System.out.println(".........queueDepth=" + System.getProperty(ConfigProperties.PROP_PERSISTENCE_DETACHED_QUEUE_DEPTH));
                     System.out.println(".........writerCPUAffinityMask=" + System.getProperty(ConfigProperties.PROP_PERSISTENCE_DETACHED_QUEUE_DRAINER_CPU_AFFINITY_MASK));
                     System.out.println("......readBufferSize=" + System.getProperty(ConfigProperties.PROP_PERSISTENCE_READ_BUFFER_SIZE));
@@ -347,7 +403,11 @@ final public class ESProcessor {
 
                 // block and wait. the remainder of the app is driven by inbound messages
                 // driven by the processor's engine
-                Thread.sleep(Long.MAX_VALUE);
+                synchronized(mainThreadShutdownSynchronizer) {
+                    while (!_engineStopped) {
+                        mainThreadShutdownSynchronizer.wait();
+                    }
+                }
             }
             else {
                 printUsage();

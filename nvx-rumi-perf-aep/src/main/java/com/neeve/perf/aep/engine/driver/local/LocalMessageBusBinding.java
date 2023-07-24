@@ -105,7 +105,7 @@ final public class LocalMessageBusBinding extends MessageBusBindingBase implemen
 
     @Override
     final protected void doOpen() throws SmaException {
-        _provider = Driver.getProvider(descriptor.getProviderConfig().getProperty("encoding", null));
+        _provider = Driver.getProvider(descriptor.getProviderConfig().getProperty("encoding", "protobuf.serial"));
         _serializedMessage = IOBuffer.allocateMemoryBlock(1024, false);
         _serializedMessageLength = (((IRogMessage)_provider.create(true)).serializeTo(_serializedMessage, 0));
         _count = Integer.parseInt(descriptor.getProviderConfig().getProperty("count", "10000000"));
