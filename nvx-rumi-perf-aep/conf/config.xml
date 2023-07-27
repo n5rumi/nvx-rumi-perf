@@ -37,7 +37,7 @@
                 <queueDrainerCpuAffinityMask>${MUX_CPU_AFFINITY_MASK::[0]}</queueDrainerCpuAffinityMask>
             </inboundEventMultiplexing>
 
-            <storage enabled="false">
+            <storage enabled="${STORAGE_ENABLED::false}">
                 <factories>
                     <factory name="com.neeve.perf.serialization.rumi.protobuf.MessageFactory"/>
                     <factory name="com.neeve.perf.serialization.rumi.quark.MessageFactory"/>
