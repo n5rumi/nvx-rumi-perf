@@ -129,7 +129,7 @@ final public class ESProcessor {
         System.err.println("Usage ESProcessor");
         System.err.println("--------------------------------------------General Parameters------------------------------------------------------");
         System.err.println(" [{-l, --encoding} encoding type of messages to inject]");
-        System.err.println("   The encoding type of messages to inject [xbuf2.serial | xbuf2.random] (default=xbuf2.serial)");
+        System.err.println("   The encoding type of messages to inject [quark.serial | quark.random | protobuf.serial | protobuf.random] (default=protobuf.serial)");
         System.err.println(" [{-c, --count} number of messages to inject]");
         System.err.println("   Number of messages to inject (default=10,000,000)");
         System.err.println(" [{-t, --warmupTime} Warmup time]");
@@ -288,7 +288,7 @@ final public class ESProcessor {
             if (!((Boolean)parser.getOptionValue(helpOption, false))) {
                 // update environment to localize the config
                 // ...driver
-                System.setProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING, (String)parser.getOptionValue(encodingOption, "xbuf2.serial"));
+                System.setProperty(ConfigProperties.PROP_DRIVER_TEST_ENCODING, (String)parser.getOptionValue(encodingOption, "protobuf.serial"));
                 System.setProperty(ConfigProperties.PROP_DRIVER_TEST_COUNT, String.valueOf((Integer)parser.getOptionValue(countOption, 10000000)));
                 System.setProperty(ConfigProperties.PROP_DRIVER_TEST_WARMUP_TIME, String.valueOf((Integer)parser.getOptionValue(warmupTimeOption, 2)));
                 System.setProperty(ConfigProperties.PROP_DRIVER_TEST_RATE, String.valueOf((Integer)parser.getOptionValue(rateOption, 100000)));
