@@ -157,7 +157,7 @@ final public class Driver extends AnnotatedCommand {
         System.out.println("  Producer CPU Affinity Mask.." + producerCPUAffinityMask);
         System.out.println("  Consumer CPU Affinity Mask.." + consumerCPUAffinityMask);
         System.out.println("  nv.optimizefor.............." + (Config.optimizeForThroughput() ? "Throughput" : (Config.optimizeForLatency() ? "Latency" : "None")));
-        System.out.println("  nv.optimizeMemoryUsage......" + Config.optimizeMemoryUsage());
+        System.out.println("  nv.conserveMemory............." + Config.conserveMemory());
         System.out.println("  nv.conservecpu.............." + Config.conserveCPU());
         System.out.println("  nv.enablecpuaffinitymask...." + UtlThread.cpuAffinityMasksEnabled());
 
