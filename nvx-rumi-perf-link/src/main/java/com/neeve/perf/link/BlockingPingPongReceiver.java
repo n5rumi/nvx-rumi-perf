@@ -107,7 +107,7 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
         final public void run() {
             // affinitize to CPU
             if (_cpuAffinityMask != null) {
-                System.out.println("[BlockingStreamingReceiver] Affinitizing thread to CPU " + _cpuAffinityMask);
+                System.out.println("[BlockingPingPongReceiver] Affinitizing thread to CPU " + _cpuAffinityMask);
                 UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
             }
 
@@ -138,7 +138,7 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
     }
 
     public static void main(String args[]) throws Exception {
-        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        System.setProperty(UtlConstants.THREAD_ENABLECPUAFFINITYMASKS_PROPNAME, "true");
         new BlockingPingPongReceiver().run(args);
     }
 }

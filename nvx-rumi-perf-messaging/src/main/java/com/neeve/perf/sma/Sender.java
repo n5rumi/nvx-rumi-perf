@@ -131,7 +131,7 @@ final public class Sender extends Common implements IEventHandler {
     }
 
     public static void main(String[] args) throws Exception {
-        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        System.setProperty(UtlConstants.THREAD_ENABLECPUAFFINITYMASKS_PROPNAME, "true");
         new Sender().run(args);
     }
 }

@@ -50,7 +50,7 @@
                 </factories>
 
                 <clustering enabled="${CLUSTERING_ENABLED::false}">
-                    <discoveryDescriptor>mcast://224.0.1.200:4091&amp;localIfAddr=${CLUSTER_DISCOVERY_LOCALIFADDR::0.0.0.0}</discoveryDescriptor>
+                    <discoveryDescriptor>mcast://224.0.1.200:4099&amp;localIfAddr=${CLUSTER_DISCOVERY_LOCALIFADDR::0.0.0.0}</discoveryDescriptor>
                     <localIfAddr>${CLUSTER_REPLICATOR_LOCALIFADDR::0.0.0.0}</localIfAddr>
                     <localPort>${CLUSTER_REPLICATOR_LOCALPORT::0}</localPort>
                     <detachedSend enabled="${CLUSTERING_DETACHED_SEND::false}">

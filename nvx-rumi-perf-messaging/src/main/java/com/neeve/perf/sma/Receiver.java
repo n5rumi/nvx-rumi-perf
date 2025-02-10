@@ -96,7 +96,7 @@ final public class Receiver extends Common {
     }
 
     public static void main(String[] args) throws Exception {
-        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        System.setProperty(UtlConstants.THREAD_ENABLECPUAFFINITYMASKS_PROPNAME, "true");
         new Receiver().run(args);
     }
 }

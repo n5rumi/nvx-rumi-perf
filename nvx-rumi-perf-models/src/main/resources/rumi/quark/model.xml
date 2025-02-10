@@ -90,6 +90,7 @@
             <field name="performanceFigure" type="PerformanceFigure[]" id="7"/>
             <field name="manufacturer" type="String" id="8"/>
             <field name="model" type="String" id="9"/>
+            <field name="manufactureDate" type="Date" pinned="true" id="2"/>
         </entity>
     </entities>
 </model>

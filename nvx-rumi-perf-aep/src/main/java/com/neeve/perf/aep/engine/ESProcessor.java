@@ -189,6 +189,9 @@ final public class ESProcessor extends Processor {
         System.err.println(" [{-v, --enableClustering} whether to disable store clustering]");
         System.err.println("   Specifies whether clustering is disabled (default=false)");
         System.err.println("--------------------------------------------------------------------------------------------------------------------");
+        System.err.println(" [{-U, --clusteringDiscoveryLocalIfAddr} specifies the local interface to use for cluster discovery]");
+        System.err.println("   Specifies the local interface to use for cluster discovery (default=0.0.0.0)");
+        System.err.println("--------------------------------------------------------------------------------------------------------------------");
         System.err.println(" [{-I, --clusteringLocalIfAddr} specifies the local interface to use for cluster replication]");
         System.err.println("   Specifies the local interface to use for cluster replication (default=0.0.0.0)");
         System.err.println(" [{-P, --clusteringLocalPort} specifies the local port to use for cluster replication]");
@@ -264,6 +267,7 @@ final public class ESProcessor extends Processor {
 
         // store clustering related options
         final CmdLineParser.Option enableClusteringOption = parser.addBooleanOption('v', "enableClustering");
+        final CmdLineParser.Option clusteringDiscoveryLocalIfAddrOption = parser.addStringOption('U', "clusteringDiscoveryLocalIfAddr");
         final CmdLineParser.Option clusteringLocalIfAddrOption = parser.addStringOption('I', "clusteringLocalIfAddr");
         final CmdLineParser.Option clusteringLocalPortOption = parser.addStringOption('P', "clusteringLocalPort");
         final CmdLineParser.Option clusteringDetachedSendOption = parser.addBooleanOption('S', "clusteringDetachedSend");
@@ -348,6 +352,7 @@ final public class ESProcessor extends Processor {
                 // ... clustering
                 final boolean enableClustering = (Boolean)parser.getOptionValue(enableClusteringOption, false);
                 System.setProperty(ConfigProperties.PROP_CLUSTERING_ENABLED, enableClustering ? "true" : "false");
+                System.setProperty(ConfigProperties.PROP_CLUSTERING_DISCOVERY_LOCAL_IF_ADDR, (String)parser.getOptionValue(clusteringDiscoveryLocalIfAddrOption, "0.0.0.0"));
                 System.setProperty(ConfigProperties.PROP_CLUSTERING_LOCAL_IF_ADDR, (String)parser.getOptionValue(clusteringLocalIfAddrOption, "0.0.0.0"));
                 System.setProperty(ConfigProperties.PROP_CLUSTERING_LOCAL_PORT, (String)parser.getOptionValue(clusteringLocalPortOption, "0"));
                 boolean clusteringDetachedSend = (Boolean)parser.getOptionValue(clusteringDetachedSendOption, false);
@@ -438,7 +443,7 @@ final public class ESProcessor extends Processor {
 
                 // enable affinitization
                 if (injectorCPUAffinityMask != null || muxCPUAffinityMask != null || (busDetachedSend != null && busDetachedSend.equalsIgnoreCase("true") && busDetachedSendCPUAffinityMask != null) || (enablePersistence && persisterDetached != null && persisterDetached.equalsIgnoreCase("true") && persisterWriterCPUAffinityMask != null) || (enableClustering && clusteringDetachedSend && clusteringDetachedSenderCPUAffinityMask != null) || (enableClustering &&  clusteringDetachedDispatch && clusteringDetachedDispatcherCPUAffinityMask != null)) {
-                    System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+                    System.setProperty(UtlConstants.THREAD_ENABLECPUAFFINITYMASKS_PROPNAME, "true");
                     if (injectorCPUAffinityMask == null || muxCPUAffinityMask == null || (busDetachedSend != null && busDetachedSend.equalsIgnoreCase("true") && busDetachedSendCPUAffinityMask == null) || (enablePersistence && persisterDetached != null && persisterDetached.equalsIgnoreCase("true") && persisterWriterCPUAffinityMask == null) || (enableClustering && clusteringDetachedSend && clusteringDetachedSenderCPUAffinityMask == null) || (enableClustering &&  clusteringDetachedDispatch && clusteringDetachedDispatcherCPUAffinityMask == null)) {
                         System.out.println("");
                         System.out.println("*****************************************************************************");

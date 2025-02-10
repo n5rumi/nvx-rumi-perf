@@ -452,7 +452,7 @@ final public class SRProcessor extends Processor {
 
                 // enable affinitization
                 if (injectorCPUAffinityMask != null || muxCPUAffinityMask != null || (busDetachedSend != null && busDetachedSend.equalsIgnoreCase("true") && busDetachedSendCPUAffinityMask != null) || (enablePersistence && persisterDetached != null && persisterDetached.equalsIgnoreCase("true") && persisterWriterCPUAffinityMask != null) || (enableClustering && clusteringDetachedSend && clusteringDetachedSenderCPUAffinityMask != null) || (enableClustering &&  clusteringDetachedDispatch && clusteringDetachedDispatcherCPUAffinityMask != null)) {
-                    System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+                    System.setProperty(UtlConstants.THREAD_ENABLECPUAFFINITYMASKS_PROPNAME, "true");
                     if (injectorCPUAffinityMask == null || muxCPUAffinityMask == null || (busDetachedSend != null && busDetachedSend.equalsIgnoreCase("true") && busDetachedSendCPUAffinityMask == null) || (enablePersistence && persisterDetached != null && persisterDetached.equalsIgnoreCase("true") && persisterWriterCPUAffinityMask == null) || (enableClustering && clusteringDetachedSend && clusteringDetachedSenderCPUAffinityMask == null) || (enableClustering &&  clusteringDetachedDispatch && clusteringDetachedDispatcherCPUAffinityMask == null)) {
                         System.out.println("");
                         System.out.println("*****************************************************************************");

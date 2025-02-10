@@ -71,24 +71,24 @@ public class BlockingPingPongSender extends AnnotatedCommand {
 
     @Override
     public void execute() throws Exception {
-        // affinitize to CPU
-        if (_cpuAffinityMask != null) {
-            System.out.println("[BlockingPingPongSender] Affinitizing thread to CPU " + _cpuAffinityMask);
-            UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
-        }
-
         // dump system props
         SystemProperties.dump();
 
         // dump test parameters
         DecimalFormat dfmt = new DecimalFormat("#,###");
-        System.out.println("[BlockingStreamingSender] Message size:" + _messageSize);
-        System.out.println("[BlockingStreamingSender] Test count:" + dfmt.format(_testCount));
-        System.out.println("[BlockingStreamingSender] Test rate:" + dfmt.format(_testRate));
-        System.out.println("[BlockingStreamingSender] CPU affinity mask:" + _cpuAffinityMask);
-        System.out.println("[BlockingStreamingSender] One way latency:" + _oneWay);
-        System.out.println("[BlockingStreamingSender] Print interval stats:" + _printIntervalStats);
-        System.out.println("[BlockingStreamingSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
+        System.out.println("[BlockingPingPongSender] Message size:" + _messageSize);
+        System.out.println("[BlockingPingPongSender] Test count:" + dfmt.format(_testCount));
+        System.out.println("[BlockingPingPongSender] Test rate:" + dfmt.format(_testRate));
+        System.out.println("[BlockingPingPongSender] CPU affinity mask:" + _cpuAffinityMask);
+        System.out.println("[BlockingPingPongSender] One way latency:" + _oneWay);
+        System.out.println("[BlockingPingPongSender] Print interval stats:" + _printIntervalStats);
+        System.out.println("[BlockingPingPongSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
+
+        // affinitize to CPU
+        if (_cpuAffinityMask != null) {
+            System.out.println("[BlockingPingPongSender] Affinitizing thread to CPU " + _cpuAffinityMask);
+            UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(_cpuAffinityMask));
+        }
 
         // establish connection
         System.out.println("[BlockingPingPongSender] Establishing link...");
@@ -152,7 +152,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     }
 
     public static void main(String args[]) throws Exception {
-        System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+        System.setProperty(UtlConstants.THREAD_ENABLECPUAFFINITYMASKS_PROPNAME, "true");
         new BlockingPingPongSender().run(args);
     }
 }

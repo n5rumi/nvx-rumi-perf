@@ -258,7 +258,7 @@ final public class ESMember extends Common {
                 // affinitize committer thread
                 final String affinityStr = (String)parser.getOptionValue(affinityOption , null);
                 if (affinityStr != null) {
-                    System.setProperty(UtlConstants.THREAD_CPUENABLEAFFINITYMASKS_PROPNAME, "true");
+                    System.setProperty(UtlConstants.THREAD_ENABLECPUAFFINITYMASKS_PROPNAME, "true");
                     UtlThread.setCPUAffinityMask(UtlThread.parseAffinityMask(affinityStr));
                 }
 
