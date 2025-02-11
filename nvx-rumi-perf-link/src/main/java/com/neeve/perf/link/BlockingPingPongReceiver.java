@@ -99,8 +99,8 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
     }
 
     final private class ReaderThread extends Thread {
-        ReaderThread(final EmxNwLnk link) throws Exception {
-            super(EmxNwLnkBlockingReader.create(link, new ReadCallback()));
+        ReaderThread(final EmxNwLnk link, final boolean spinRead) throws Exception {
+            super(EmxNwLnkBlockingReader.create(link, new ReadCallback(), spinRead));
         }
 
         @Override
@@ -125,6 +125,9 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
     @Option(shortForm = 'c', longForm = "cpuAffinityMask", description = "the CPU(s) to affinitize the reading thread to")
     private String _cpuAffinityMask;
 
+    @Option(shortForm = 'p', longForm = "spinRead", description = "whether to spin or block on the read")
+    private boolean _spinRead;
+
     @Option(shortForm = 's', longForm = "stats", defaultValue = "false", required = true, description = "Whether to output incremental throughput stats")
     private boolean _stats;
 
@@ -134,7 +137,7 @@ public class BlockingPingPongReceiver extends AnnotatedCommand {
         final EmxNwLnkAcceptor acceptor = EmxNwLnkAcceptor.create(_descriptor, new AcceptCallback());
         final EmxNwLnk link = acceptor.accept();
         link.configureBlockingWrite(true);
-        new ReaderThread(link).start();
+        new ReaderThread(link, _spinRead).start();
     }
 
     public static void main(String args[]) throws Exception {

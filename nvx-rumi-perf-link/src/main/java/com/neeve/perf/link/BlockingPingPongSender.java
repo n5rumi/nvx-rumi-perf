@@ -50,6 +50,9 @@ public class BlockingPingPongSender extends AnnotatedCommand {
     @Option(shortForm = 'a', longForm = "cpuAffinityMask", description = "which CPU(s) to affinitize the sending thread to")
     private String _cpuAffinityMask;
 
+    @Option(shortForm = 'p', longForm = "spinRead", description = "whether to spin or block on the read")
+    private boolean _spinRead;
+
     @Option(shortForm = 'o', longForm = "oneWayLatency", description = "whether to calculate one-way latency values")
     private boolean _oneWay;
 
@@ -80,6 +83,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         System.out.println("[BlockingPingPongSender] Test count:" + dfmt.format(_testCount));
         System.out.println("[BlockingPingPongSender] Test rate:" + dfmt.format(_testRate));
         System.out.println("[BlockingPingPongSender] CPU affinity mask:" + _cpuAffinityMask);
+        System.out.println("[BlockingPingPongSender] SpinRead:" + _spinRead);
         System.out.println("[BlockingPingPongSender] One way latency:" + _oneWay);
         System.out.println("[BlockingPingPongSender] Print interval stats:" + _printIntervalStats);
         System.out.println("[BlockingPingPongSender] Write latencies to file:" + !_dontWriteLatenciesToFile);
@@ -99,7 +103,7 @@ public class BlockingPingPongSender extends AnnotatedCommand {
         System.out.println("[BlockingPingPongSender] Configuring link (message size=" + _messageSize + ")...");
         final IOBuffer readBuffer = IOBuffer.create(_messageSize);
         link.setReadBuffer(readBuffer, 0);
-        link.configureBlockingRead(true);
+        link.configureBlockingRead(!_spinRead);
         link.configureBlockingWrite(true);
 
         // create the message
