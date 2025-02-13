@@ -27,11 +27,11 @@
     </licenses>
 
     <properties>
-        <nvx.rumi.version>4.0.574</nvx.rumi.version>
-        <nvx.rumi.solace.version>4.0.62</nvx.rumi.solace.version>
-        <nvx.rumi.jms.version>4.0.45</nvx.rumi.jms.version>
-        <nvx.rumi.kafka.version>2.0.46</nvx.rumi.kafka.version>
-        <nvx.rumi.native.version>4.0.76</nvx.rumi.native.version>
+        <nvx.rumi.version>4.0.579</nvx.rumi.version>
+        <nvx.rumi.solace.version>4.0.64</nvx.rumi.solace.version>
+        <nvx.rumi.jms.version>4.0.47</nvx.rumi.jms.version>
+        <nvx.rumi.kafka.version>2.0.48</nvx.rumi.kafka.version>
+        <nvx.rumi.native.version>4.0.78</nvx.rumi.native.version>
     </properties>
 
     <modules>
