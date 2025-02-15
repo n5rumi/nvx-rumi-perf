@@ -26,7 +26,6 @@
                     <groupId>com.neeve</groupId>
                     <artifactId>nvx-rumi-native</artifactId>
                     <classifier>linux-x86-64</classifier>
-                    <version>${nvx.rumi.native.version}</version>
                 </dependency>
             </dependencies>
 
