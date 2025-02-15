@@ -11,7 +11,7 @@
     </parent>
 
     <properties>
-        <nvx.robin.version>3.0.22</nvx.robin.version>
+        <nvx.lumino.version>2.0.19</nvx.lumino.version>
     </properties>
 
     <dependencies>
@@ -88,18 +88,13 @@
 
             <plugin>
                 <groupId>com.neeve</groupId>
-                <artifactId>nvx-robin-maven-plugin</artifactId>
-                <version>${nvx.robin.version}</version>
+                <artifactId>nvx-lumino-maven-plugin</artifactId>
+                <version>${nvx.lumino.version}</version>
                 <dependencies>
                     <dependency>
                         <groupId>com.neeve</groupId>
-                        <artifactId>nvx-robin</artifactId>
-                        <version>${nvx.robin.version}</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>com.neeve</groupId>
-                        <artifactId>nvx-rumi</artifactId>
-                        <version>${nvx.rumi.version}</version>
+                        <artifactId>nvx-lumino-controller</artifactId>
+                        <version>${nvx.lumino.version}</version>
                     </dependency>
                 </dependencies>
                 <executions>

@@ -28,10 +28,7 @@
 
     <properties>
         <nvx.rumi.version>4.0.579</nvx.rumi.version>
-        <nvx.rumi.solace.version>4.0.64</nvx.rumi.solace.version>
-        <nvx.rumi.jms.version>4.0.47</nvx.rumi.jms.version>
-        <nvx.rumi.kafka.version>2.0.48</nvx.rumi.kafka.version>
-        <nvx.rumi.native.version>4.0.78</nvx.rumi.native.version>
+        <nvx.rumi.bindings.version>4.0.39</nvx.rumi.bindings.version>
     </properties>
 
     <modules>
@@ -46,6 +43,18 @@
         <module>nvx-rumi-perf-aep</module>
     </modules>
 
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.neeve</groupId>
+                <artifactId>nvx-rumi-bindings-bom</artifactId>
+                <version>${nvx.rumi.bindings.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
         <dependency>
             <groupId>com.neeve</groupId>
@@ -56,25 +65,16 @@
         <dependency>
             <groupId>com.neeve</groupId>
             <artifactId>nvx-rumi-solace</artifactId>
-            <version>${nvx.rumi.solace.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.neeve</groupId>
             <artifactId>nvx-rumi-jms</artifactId>
-            <version>${nvx.rumi.jms.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.neeve</groupId>
             <artifactId>nvx-rumi-kafka</artifactId>
-            <version>${nvx.rumi.kafka.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.apache.activemq</groupId>
-            <artifactId>activemq-client</artifactId>
-            <version>5.13.0</version>
         </dependency>
     </dependencies>
 
@@ -143,42 +143,12 @@
                                 </dependencies>
                             </property>
                             <property>
-                                <name>nvx.rumi.solace.version</name>
+                                <name>nvx.rumi.bindings.version</name>
                                 <version>[4.0.0,4.0.10000]</version>
                                 <dependencies>
                                     <dependency>
                                         <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-rumi-solace</artifactId>
-                                    </dependency>
-                                </dependencies>
-                            </property>
-                            <property>
-                                <name>nvx.rumi.jms.version</name>
-                                <version>[4.0.0,4.0.10000]</version>
-                                <dependencies>
-                                    <dependency>
-                                        <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-rumi-jms</artifactId>
-                                    </dependency>
-                                </dependencies>
-                            </property>
-                            <property>
-                                <name>nvx.rumi.kafka.version</name>
-                                <version>[2.0.0,2.0.10000]</version>
-                                <dependencies>
-                                    <dependency>
-                                        <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-rumi-kafka</artifactId>
-                                    </dependency>
-                                </dependencies>
-                            </property>
-                            <property>
-                                <name>nvx.rumi.native.version</name>
-                                <version>[4.0.0,4.0.10000]</version>
-                                <dependencies>
-                                    <dependency>
-                                        <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-rumi-native</artifactId>
+                                        <artifactId>nvx-rumi-bindings-pom</artifactId>
                                     </dependency>
                                 </dependencies>
                             </property>
