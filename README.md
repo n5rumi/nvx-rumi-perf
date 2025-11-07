@@ -17,7 +17,7 @@ Each module benchmarks a specific Rumi component and produces an independently d
 |:---------------------|:-----------------------------|:------------|
 | Time                 | nvx-rumi-perf-time           | Time API overhead benchmarks |
 | Encoding (ADM)       | nvx-rumi-perf-serialization  | Message serialization/deserialization |
-| Link                 | nvx-rumi-perf-link           | Cluster replication link latency |
+| Link                 | nvx-rumi-perf-link           | Cluster replication link throughput and latency |
 | Messaging (SMA)      | nvx-rumi-perf-messaging      | Pub/sub messaging layer performance |
 | Persistence          | nvx-rumi-perf-persistence    | Message and data persistence |
 | Store (ODS)          | nvx-rumi-perf-storage        | Object store operations |
