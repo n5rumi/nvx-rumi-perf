@@ -26,7 +26,7 @@ Each module benchmarks a specific Rumi component and produces an independently d
 Detailed documentation for each module can be found in the [Perf Wiki](https://github.com/rumidata/nvx-rumi-perf/wiki).
 
 ## Versioning
-A Perf release is published for each released version of Rumi. The published release has the same version as corresponding platform release.
+A Perf release is published for every release of Rumi Core. The published release has the same version as the corresponding Rumi Core release.
 
 ## Distribution Naming
 A module distribution is named as follows
@@ -50,14 +50,14 @@ Distributions can be downloaded from the Neeve artifact repository. You will nee
 
 ```bash
 wget --user=YOUR_USERNAME --password=YOUR_PASSWORD \
-  http://nexus.rumidata.io:8081/repository/maven-public/com/neeve/nvx-rumi-perf-{module}/{version}/nvx-rumi-perf-{module}-{version}-dist-{arch}.tar.gz
+  https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-{module}/{version}/nvx-rumi-perf-{module}-{version}-dist-{arch}.tar.gz
 ```
 
 **Example** - Download the `persistence` module for `linux-x86-64` architecture from the `4.0.0` perf release:
 
 ```bash
 wget --user=YOUR_USERNAME --password=YOUR_PASSWORD \
-  http://nexus.rumidata.io:8081/repository/maven-public/com/neeve/nvx-rumi-perf-persistence/4.0.0/nvx-rumi-perf-persistence-4.0.0-dist-linux-x86-64.tar.gz
+  https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-persistence/4.0.0/nvx-rumi-perf-persistence-4.0.0-dist-linux-x86-64.tar.gz
 ```
 
 ## Build
