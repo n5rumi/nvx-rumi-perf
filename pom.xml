@@ -14,7 +14,7 @@
 
     <organization>
         <name>N5 Technologies, Inc</name>
-        <url>http://www.rumidata.io</url>
+        <url>http://www.n5corp.com</url>
     </organization>
 
     <licenses>
@@ -162,7 +162,7 @@
     <repositories>
         <repository>
             <id>rumi-public</id>
-            <url>http://nexus.rumidata.io:8081/repository/maven-public/</url>
+            <url>https://nexus.n5corp.com/repository/maven-public/</url>
             <name>Rumi Repository</name>
             <snapshots>
                 <enabled>false</enabled>
@@ -176,7 +176,7 @@
     <pluginRepositories>
         <pluginRepository>
             <id>rumi-public</id>
-            <url>http://nexus.rumidata.io:8081/repository/maven-public/</url>
+            <url>https://nexus.n5corp.com/repository/maven-public/</url>
             <name>Rumi Repository</name>
             <snapshots>
                 <enabled>false</enabled>
