@@ -44,20 +44,18 @@ For example, the distribution for the `persistence` module for `linux-x86-64` ar
 
 ## Distribution Repository
 
-Distributions can be downloaded from the Neeve artifact repository. You will need valid credentials for access.
+Distributions can be downloaded from the Neeve artifact repository.
 
-**Download with credentials**:
+**Download**:
 
 ```bash
-wget --user=YOUR_USERNAME --password=YOUR_PASSWORD \
-  https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-{module}/{version}/nvx-rumi-perf-{module}-{version}-dist-{arch}.tar.gz
+wget https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-{module}/{version}/nvx-rumi-perf-{module}-{version}-dist-{arch}.tar.gz
 ```
 
 **Example** - Download the `persistence` module for `linux-x86-64` architecture from the `4.0.0` perf release:
 
 ```bash
-wget --user=YOUR_USERNAME --password=YOUR_PASSWORD \
-  https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-persistence/4.0.0/nvx-rumi-perf-persistence-4.0.0-dist-linux-x86-64.tar.gz
+wget https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-persistence/4.0.0/nvx-rumi-perf-persistence-4.0.0-dist-linux-x86-64.tar.gz
 ```
 
 ## Build
@@ -73,30 +71,6 @@ This repository is built using JDK 8. You can download JDK 8 from [here](https:/
 
 #### Set JAVA_HOME
 After installing Java 8, set JAVA_HOME to the root directory of the JDK 8 installation. This will ensure that Maven picks up the installed JDK for the build.
-
-#### Configure Maven Credentials
-
-You need to configure credentials for the Neeve artifact repositories in your Maven settings file (`~/.m2/settings.xml`):
-
-```xml
-<settings>
-  <servers>
-    <server>
-      <id>neeve-public</id>
-      <username>YOUR_USERNAME</username>
-      <password>YOUR_PASSWORD</password>
-    </server>
-    <server>
-      <id>neeve-licensed</id>
-      <username>YOUR_USERNAME</username>
-      <password>YOUR_PASSWORD</password>
-    </server>
-  </servers>
-</settings>
-```
-
-#### Rumi License
-You do not need a Rumi license to build or run the module distributions. The distributions include an embedded license.
 
 ### Build
 
