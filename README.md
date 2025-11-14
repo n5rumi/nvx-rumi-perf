@@ -111,8 +111,15 @@ The distribution is created in `nvx-rumi-perf-dist/target/`.
 
 ### Extract Distribution
 
+**Linux/macOS:**
 ```bash
 tar xvf nvx-rumi-perf-dist-{version}-{arch}.tar.gz
+cd nvx-rumi-perf-{version}
+```
+
+**Windows:**
+```cmd
+unzip nvx-rumi-perf-dist-{version}-win-x86-64.zip
 cd nvx-rumi-perf-{version}
 ```
 
@@ -125,13 +132,26 @@ nvx-rumi-perf-{version}/
 
 ### Run a Benchmark
 
+**Linux/macOS:**
 ```bash
 $JAVA_HOME/bin/java -cp "libs/*" {BenchmarkClass} {parameters}
 ```
 
+**Windows:**
+```cmd
+%JAVA_HOME%\bin\java -cp "libs\*" {BenchmarkClass} {parameters}
+```
+
 **Example** - Run serialization benchmark:
+
+**Linux/macOS:**
 ```bash
 $JAVA_HOME/bin/java -cp "libs/*" com.neeve.perf.serialization.Driver --provider protobuf.random
+```
+
+**Windows:**
+```cmd
+%JAVA_HOME%\bin\java -cp "libs\*" com.neeve.perf.serialization.Driver --provider protobuf.random
 ```
 
 See the [Perf Wiki](https://github.com/rumidata/nvx-rumi-perf/wiki) for specific benchmark classes and parameters for each module.
