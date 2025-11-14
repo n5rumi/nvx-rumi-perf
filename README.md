@@ -25,10 +25,14 @@ Each module benchmarks a specific Rumi component:
 
 Detailed documentation for each module can be found in the [Perf Wiki](https://github.com/rumidata/nvx-rumi-perf/wiki).
 
-## Versioning
+## Releases
+
+This section describes released distributions available for download. If you only want to run benchmarks using pre-built distributions, this section has everything you need. If you want to build from source, skip to the [Build](#build) section.
+
+### Versioning
 A Perf release is published for every release of Rumi Core. The published release has the same version as the corresponding Rumi Core release.
 
-## Distribution Naming
+### Distribution Naming
 The distribution is named as follows:
 
 `nvx-rumi-perf-dist-{version}-{arch}.tar.gz` (Linux and macOS)
@@ -43,7 +47,7 @@ For example, the `linux-x86-64` distribution produced by the `4.0.0` perf releas
 
 **Note**: Only Linux distributions include Rumi native libraries required for zero-garbage operation. Windows and OSX distributions can be run for development purposes, but Linux distributions are required for full performance optimization.
 
-## Distribution Repository
+### Distribution Repository
 
 Distributions can be downloaded from the Neeve artifact repository.
 
