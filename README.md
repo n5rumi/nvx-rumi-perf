@@ -7,11 +7,11 @@ This repository contains performance benchmarks for all major components of the 
 The **AEP Module** (`nvx-rumi-perf-aep`) contains the canonical end-to-end benchmark used to measure Rumi's official performance metrics published in the [Rumi Performance Documentation](https://docs.rumi.systems/performance). This benchmark exercises the complete Receive-Process-Send flow of a clustered microservice.
 
 ## Repository Organization
-This repository is organized as a multi-module Maven project. Each Maven module contains programs pertaining to a specific Rumi runtime module. For example, the `nvx-rumi-perf-serialization` module contains programs that benchmark message serialization and deserialization, `nvx-rumi-perf-persistence` contains programs that benchmark the various message and data persisters and so on and so forth. Each Maven module generates an independently deployable distribution as part of the build process. To run tests pertaining to a particular module, you can either download the published distribution for the module from the Neeve artifact repository or build and deploy the module's distribution and run the desired tests.
+This repository is organized as a multi-module Maven project. Each Maven module contains programs pertaining to a specific Rumi runtime module. For example, the `nvx-rumi-perf-serialization` module contains programs that benchmark message serialization and deserialization, `nvx-rumi-perf-persistence` contains programs that benchmark the various message and data persisters and so on and so forth. The build process creates a single distribution containing all benchmark modules and their dependencies.
 
 ## Modules
 
-Each module benchmarks a specific Rumi component and produces an independently deployable distribution:
+Each module benchmarks a specific Rumi component:
 
 | Rumi Module          | Maven Module                 | Description |
 |:---------------------|:-----------------------------|:------------|
@@ -29,16 +29,17 @@ Detailed documentation for each module can be found in the [Perf Wiki](https://g
 A Perf release is published for every release of Rumi Core. The published release has the same version as the corresponding Rumi Core release.
 
 ## Distribution Naming
-A module distribution is named as follows
+The distribution is named as follows:
 
-`nvx-rumi-perf-{module}-{version}-dist-{arch}.tar.gz`
+`nvx-rumi-perf-dist-{version}-{arch}.tar.gz` (Linux and macOS)
+`nvx-rumi-perf-dist-{version}-{arch}.zip` (Windows)
 
 Valid values for `arch` are as follows:
 - linux-x86-64
 - osx-x86-64
 - win-x86-64
 
-For example, the distribution for the `persistence` module for `linux-x86-64` architecture produced by the `4.0.0` perf release is named `nvx-rumi-perf-persistence-4.0.0-dist-linux-x86-64.tar.gz`
+For example, the `linux-x86-64` distribution produced by the `4.0.0` perf release is named `nvx-rumi-perf-dist-4.0.0-linux-x86-64.tar.gz`
 
 **Note**: Only Linux distributions include Rumi native libraries required for zero-garbage operation. Windows and OSX distributions can be run for development purposes, but Linux distributions are required for full performance optimization.
 
@@ -49,17 +50,17 @@ Distributions can be downloaded from the Neeve artifact repository.
 **Download**:
 
 ```bash
-wget https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-{module}/{version}/nvx-rumi-perf-{module}-{version}-dist-{arch}.tar.gz
+wget https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-dist/{version}/nvx-rumi-perf-dist-{version}-{arch}.tar.gz
 ```
 
-**Example** - Download the `persistence` module for `linux-x86-64` architecture from the `4.0.0` perf release:
+**Example** - Download the `linux-x86-64` distribution from the `4.0.0` perf release:
 
 ```bash
-wget https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-persistence/4.0.0/nvx-rumi-perf-persistence-4.0.0-dist-linux-x86-64.tar.gz
+wget https://nexus.n5corp.com/repository/maven-public/com/neeve/nvx-rumi-perf-dist/4.0.0/nvx-rumi-perf-dist-4.0.0-linux-x86-64.tar.gz
 ```
 
 ## Build
-This section describes how to build the module distributions from source. Please skip this section in case you are only interested in running tests using downloaded distributions.
+This section describes how to build the distribution from source. Please skip this section in case you are only interested in running tests using downloaded distributions.
 
 ### Set Up Your Environment
 
@@ -89,9 +90,9 @@ mvn clean install
 
 This builds all modules but does not create deployable distributions.
 
-#### Build Module Distributions
+#### Build Distribution
 
-To build deployable distributions, specify a platform profile:
+To build a deployable distribution, specify a platform profile:
 
 ```bash
 # For Linux (recommended for performance testing)
@@ -104,22 +105,22 @@ mvn -P osx-x86-64 clean install
 mvn -P win-x86-64 clean install
 ```
 
-Distributions are created in each module's `target/` directory.
+The distribution is created in `nvx-rumi-perf-dist/target/`.
 
 ## Running Benchmarks
 
 ### Extract Distribution
 
 ```bash
-tar xvf nvx-rumi-perf-{module}-{version}-dist-{arch}.tar.gz
-cd nvx-rumi-perf-{module}-{version}
+tar xvf nvx-rumi-perf-dist-{version}-{arch}.tar.gz
+cd nvx-rumi-perf-{version}
 ```
 
 This creates the following structure:
 ```
-nvx-rumi-perf-{module}-{version}/
+nvx-rumi-perf-{version}/
 ├── conf/      # Configuration files
-└── libs/      # All dependencies
+└── libs/      # All JARs from all modules and their dependencies
 ```
 
 ### Run a Benchmark

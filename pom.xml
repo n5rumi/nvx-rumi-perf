@@ -41,6 +41,7 @@
         <module>nvx-rumi-perf-persistence</module>
         <module>nvx-rumi-perf-storage</module>
         <module>nvx-rumi-perf-aep</module>
+        <module>nvx-rumi-perf-dist</module>
     </modules>
 
     <dependencyManagement>
