@@ -27,7 +27,7 @@
     </licenses>
 
     <properties>
-        <nvx.rumi.version>4.0.579</nvx.rumi.version>
+        <nvx.rumi.version>4.0.595</nvx.rumi.version>
         <nvx.rumi.bindings.version>4.0.39</nvx.rumi.bindings.version>
     </properties>
 
