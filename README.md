@@ -136,26 +136,84 @@ nvx-rumi-perf-{version}/
 
 ### Run a Benchmark
 
-**Linux/macOS:**
+**With Java 8:**
+
+*Linux/macOS:*
 ```bash
 $JAVA_HOME/bin/java -cp "libs/*" {BenchmarkClass} {parameters}
 ```
 
-**Windows:**
+*Windows:*
 ```cmd
 %JAVA_HOME%\bin\java -cp "libs\*" {BenchmarkClass} {parameters}
 ```
 
+**With Java 11 or later:**
+
+When running with Java 11 and beyond, additional Java modules need to be opened. Add the following JVM parameters:
+
+*Linux/macOS:*
+```bash
+$JAVA_HOME/bin/java \
+  --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED \
+  --add-opens=java.base/sun.nio.ch=ALL-UNNAMED \
+  --add-opens=java.base/java.lang=ALL-UNNAMED \
+  --add-opens=java.base/java.nio=ALL-UNNAMED \
+  --add-opens=java.base/java.io=ALL-UNNAMED \
+  --add-opens=java.management/sun.management=ALL-UNNAMED \
+  --illegal-access=warn \
+  -cp "libs/*" {BenchmarkClass} {parameters}
+```
+
+*Windows:*
+```cmd
+%JAVA_HOME%\bin\java ^
+  --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED ^
+  --add-opens=java.base/sun.nio.ch=ALL-UNNAMED ^
+  --add-opens=java.base/java.lang=ALL-UNNAMED ^
+  --add-opens=java.base/java.nio=ALL-UNNAMED ^
+  --add-opens=java.base/java.io=ALL-UNNAMED ^
+  --add-opens=java.management/sun.management=ALL-UNNAMED ^
+  --illegal-access=warn ^
+  -cp "libs\*" {BenchmarkClass} {parameters}
+```
+
 **Example** - Run serialization benchmark:
 
-**Linux/macOS:**
+*With Java 8 (Linux/macOS):*
 ```bash
 $JAVA_HOME/bin/java -cp "libs/*" com.neeve.perf.serialization.Driver --provider protobuf.random
 ```
 
-**Windows:**
+*With Java 11+ (Linux/macOS):*
+```bash
+$JAVA_HOME/bin/java \
+  --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED \
+  --add-opens=java.base/sun.nio.ch=ALL-UNNAMED \
+  --add-opens=java.base/java.lang=ALL-UNNAMED \
+  --add-opens=java.base/java.nio=ALL-UNNAMED \
+  --add-opens=java.base/java.io=ALL-UNNAMED \
+  --add-opens=java.management/sun.management=ALL-UNNAMED \
+  --illegal-access=warn \
+  -cp "libs/*" com.neeve.perf.serialization.Driver --provider protobuf.random
+```
+
+*With Java 8 (Windows):*
 ```cmd
 %JAVA_HOME%\bin\java -cp "libs\*" com.neeve.perf.serialization.Driver --provider protobuf.random
+```
+
+*With Java 11+ (Windows):*
+```cmd
+%JAVA_HOME%\bin\java ^
+  --add-opens=java.base/jdk.internal.ref=ALL-UNNAMED ^
+  --add-opens=java.base/sun.nio.ch=ALL-UNNAMED ^
+  --add-opens=java.base/java.lang=ALL-UNNAMED ^
+  --add-opens=java.base/java.nio=ALL-UNNAMED ^
+  --add-opens=java.base/java.io=ALL-UNNAMED ^
+  --add-opens=java.management/sun.management=ALL-UNNAMED ^
+  --illegal-access=warn ^
+  -cp "libs\*" com.neeve.perf.serialization.Driver --provider protobuf.random
 ```
 
 See the [Perf Wiki](https://github.com/rumidata/nvx-rumi-perf/wiki) for specific benchmark classes and parameters for each module.
