@@ -28,7 +28,7 @@
 
     <properties>
         <nvx.rumi.version>4.0.630</nvx.rumi.version>
-        <nvx.rumi.bindings.version>4.0.630</nvx.rumi.bindings.version>
+        <nvx.rumi.bindings.version>4.0.631</nvx.rumi.bindings.version>
     </properties>
 
     <modules>
@@ -76,6 +76,18 @@
         <dependency>
             <groupId>com.neeve</groupId>
             <artifactId>nvx-rumi-kafka</artifactId>
+        </dependency>
+
+        <!--
+            MQTT binding. Version is managed by nvx-rumi-bindings-bom (imported above), like
+            the other bindings. This puts the MqttProvider and its embedded provider
+            repository on the classpath so a mqtt://host:1883 descriptor resolves, and it is
+            bundled into the distribution's libs/ directory. The MQTT binding supports
+            BestEffort QoS only, so messaging runs against it must pass -q BestEffort.
+        -->
+        <dependency>
+            <groupId>com.neeve</groupId>
+            <artifactId>nvx-rumi-mqtt</artifactId>
         </dependency>
     </dependencies>
 
