@@ -28,7 +28,10 @@
 
     <properties>
         <nvx.rumi.version>4.0.635</nvx.rumi.version>
-        <nvx.rumi.bindings.version>4.0.635</nvx.rumi.bindings.version>
+        <!-- The bindings BOM is cut with its build counter set to the Rumi Base
+             version, so it always releases in lockstep with core. Derived rather
+             than tracked, so the two cannot drift apart. -->
+        <nvx.rumi.bindings.version>${nvx.rumi.version}</nvx.rumi.bindings.version>
     </properties>
 
     <modules>
@@ -152,16 +155,6 @@
                                     <dependency>
                                         <groupId>com.neeve</groupId>
                                         <artifactId>nvx-rumi</artifactId>
-                                    </dependency>
-                                </dependencies>
-                            </property>
-                            <property>
-                                <name>nvx.rumi.bindings.version</name>
-                                <version>[4.0.0,4.0.10000]</version>
-                                <dependencies>
-                                    <dependency>
-                                        <groupId>com.neeve</groupId>
-                                        <artifactId>nvx-rumi-bindings-bom</artifactId>
                                     </dependency>
                                 </dependencies>
                             </property>
