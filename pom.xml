@@ -27,7 +27,7 @@
     </licenses>
 
     <properties>
-        <nvx.rumi.version>4.0.635</nvx.rumi.version>
+        <nvx.rumi.version>4.0.637</nvx.rumi.version>
         <!-- The bindings BOM is cut with its build counter set to the Rumi Base
              version, so it always releases in lockstep with core. Derived rather
              than tracked, so the two cannot drift apart. -->
