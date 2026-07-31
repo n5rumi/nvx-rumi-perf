@@ -26,6 +26,22 @@ mvn versions:update-properties
 
 **Requirements:** Java 8 (set `JAVA_HOME`), Maven 3.5.4+. Artifacts resolve from `https://nexus.n5corp.com/repository/maven-public/`.
 
+### Version bumps: `versions:update-properties` breaks the bindings derivation
+
+The parent pom deliberately *derives* the bindings BOM version rather than tracking it:
+
+```xml
+<nvx.rumi.version>4.0.637</nvx.rumi.version>
+<!-- The bindings BOM is cut with its build counter set to the Rumi Base
+     version, so it always releases in lockstep with core. Derived rather
+     than tracked, so the two cannot drift apart. -->
+<nvx.rumi.bindings.version>${nvx.rumi.version}</nvx.rumi.bindings.version>
+```
+
+`mvn versions:update-properties` rewrites the `${nvx.rumi.version}` reference into a hardcoded literal (this happened during the 4.0.637 bump on 2026-07-30). The literal is correct on the day it is written and wrong at the next milestone, which is exactly the drift the comment exists to prevent.
+
+**After every version bump, re-check the pom and revert `nvx.rumi.bindings.version` back to `${nvx.rumi.version}`.** Only `nvx.rumi.version` should change. The same trap exists in `nvx-rumi-management`, which carries the identical derivation.
+
 Distribution output lands in `nvx-rumi-perf-dist/target/`.
 
 ## Running Benchmarks

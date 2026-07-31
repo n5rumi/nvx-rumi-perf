@@ -154,6 +154,26 @@ Several components support "detached" operation — persistence writes, send ope
 
 The benchmark message isn't a simple `{id, timestamp, payload}`. It's a `Car` with nested `Engine`, `FuelFigure[]`, `PerformanceFigure[]`, and `Acceleration[]` entities. This complexity is deliberate — real-world messages are complex, and encoding performance varies dramatically with message structure. A benchmark with a trivially simple message would be misleading.
 
+### 9. The Tool That Helpfully Undoes Your Design
+
+Perf releases in lockstep with Rumi Base: when the platform cut milestone 4.0.637 on 2026-07-30, Perf released 4.0.637 too, its build counter deliberately set to match. The bindings BOM follows the same rule, and the parent pom encodes that rule in the only way that cannot rot:
+
+```xml
+<nvx.rumi.bindings.version>${nvx.rumi.version}</nvx.rumi.bindings.version>
+```
+
+One property, derived from the other. There is no way for the two to drift, because there is only one number. The comment above it in the pom says exactly that.
+
+Then someone runs `mvn versions:update-properties` to do the milestone bump, and the tool does its job perfectly: it looks up the newest released version of every tracked property and writes it in. Including the derived one. The `${nvx.rumi.version}` reference becomes a hardcoded `4.0.637`.
+
+Here is what makes this a genuinely nasty class of bug: **the diff is correct.** On the day of the bump, `4.0.637` is precisely the right value. Every build passes. Every test passes. A reviewer skimming the changelist sees a version bump that says 4.0.637 in two places and nods. The damage is entirely in the future — at the *next* milestone, `nvx.rumi.version` moves forward and the bindings version silently stays behind, which is the exact drift the derivation existed to make impossible. The safety net was quietly cut, and nothing will tell you until the two versions disagree in a way that breaks a build or, worse, doesn't.
+
+Two lessons worth carrying:
+
+**Automated refactors don't read your comments.** `versions:update-properties` has no concept of "this property is intentionally derived." It sees a property whose value resolves to a version and updates it. Any tool that rewrites source mechanically will happily flatten an abstraction you built on purpose. The fix is procedural, not clever: after every version bump in this repo, open the pom and confirm `nvx.rumi.bindings.version` still reads `${nvx.rumi.version}`. Only `nvx.rumi.version` should ever change in that block. The same derivation, and therefore the same trap, lives in `nvx-rumi-management`.
+
+**"Invisible now, broken later" deserves its own review category.** Most bug hunting is tuned to find things that are wrong today — failing tests, red builds, bad output. A regression that is *correct today* slips through all of it. When you review a mechanical version bump, don't just check the new numbers. Check whether anything that used to be a reference is now a literal.
+
 ---
 
 ## How Good Engineers Think About Benchmarking
