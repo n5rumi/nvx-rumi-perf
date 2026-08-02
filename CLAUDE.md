@@ -62,7 +62,13 @@ java -cp "..." com.neeve.perf.time.Benchmark
 # Link ping-pong (server + client)
 java -cp "..." com.neeve.perf.link.BlockingPingPongReceiver -d tcp://0.0.0.0:12000
 java -cp "..." com.neeve.perf.link.BlockingPingPongSender -d tcp://host:12000 -m 256 -c 300000
+
+# Messaging (SMA) pub/sub — provider chosen by the -d descriptor scheme (receiver first)
+java -cp "libs/*" com.neeve.perf.sma.Receiver -u receiver -d "mqtt://host:1883" -q BestEffort -k test/topic -c 1000000 -r 100000
+java -cp "libs/*" com.neeve.perf.sma.Sender   -u sender   -d "mqtt://host:1883" -q BestEffort -k test/topic -c 1000000 -r 100000
 ```
+
+The messaging benchmark is provider-agnostic: the bus binding is selected by the `-d` descriptor scheme at runtime, and all bundled bindings (solace/jms/kafka/**mqtt**) are on the distribution classpath. **MQTT requires `-q BestEffort`** — the MQTT binding supports best-effort only and rejects the `-q Guaranteed` default. (Sender/Receiver clocks are separate JVMs, so cross-host latency numbers require time-synced hosts; a same-box run validates delivery, not latency.)
 
 The AEP benchmark is configured via environment variables in `nvx-rumi-perf-aep/conf/config.xml` using the pattern `${VAR_NAME::default}` (e.g., `DRIVER_TEST_COUNT`, `DRIVER_TEST_RATE`, `PERSISTENCE_ENABLED`).
 
