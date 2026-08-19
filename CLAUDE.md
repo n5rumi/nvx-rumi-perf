@@ -120,6 +120,23 @@ Benchmarks calculate `nanoTime()` overhead (100M iterations) and subtract it fro
 
 ## Important Caveats
 
+- **⚠️ The SMA harness shares queue names with the X perf harness.** Both `com.neeve.perf.sma.Sender`
+  / `Receiver` derive their queue as `X-SMA-<bus>-<user>`, and the bus is `nvx-perf-messaging` in
+  both trees. Run them against the same broker with the same `-u` and the Rumi receiver binds the
+  X queue, consumes X-format messages as `UNHANDLED_MESSAGE`, and **never reaches its `-c` count** —
+  it just runs forever. Give each harness its own `-u` (e.g. `-u rumiperf`).
+- **⚠️ `closeNative` is unimplemented** (RUMI-404). `StatsLatencyWriter.close()` calls a native that
+  the library does not export, so the *sender* fails at the end of a run with
+  `UnsatisfiedLinkError: ...closeNative(JIZ)V`, and `destroyNative` on the next line never runs.
+  It does not affect the receiver, so close-cycle testing is unaffected — but a sender that "fails"
+  at the end may be this, not your change.
+- **`-f` is bound twice** in `Common.java` — both `channelFilter` and `dontWriteLatenciesToFile`
+  claim the short form. Use the long forms.
+- **CCSMP vs JCSMP** is selected by the binding property `usejni` in the descriptor (default
+  `false` = JCSMP). The descriptor takes `&` straight after the port, with no `?`:
+  `solace://host:55555&usejni=true`. Confirm the provider actually loaded with
+  `-Dnv.native.debug=true`; a missing native library means a silent fall back to JCSMP.
+
 - **No unit tests**: This is a benchmark suite, not a test suite. "Tests" are the benchmarks themselves, outputting performance metrics rather than pass/fail assertions.
 - **Java 8 only**: The Maven compiler plugin targets source/target 1.8.
 - **Platform-sensitive**: Real performance numbers require Linux with CPU affinity (`UtlThread.setCPUAffinityMask()`), native libraries (`nvx-rumi-native` classifier), and proper JVM tuning. macOS/Windows builds are for development only.
