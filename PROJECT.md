@@ -84,6 +84,8 @@ The benchmark has two modes:
 - **Event Sourcing (ES):** Every event is logged. On crash recovery, you replay the log to rebuild state. Faster for write-heavy workloads.
 - **State Replication (SR):** The full application state (a `Repository` object) is replicated to backup nodes. Different consistency guarantees.
 
+Both processors also carry a handful of switches that exist for chasing a specific engine bug rather than for publishing numbers. TALON-154 is a commit race: in a latency-tuned engine, commit leg 2 runs on the store thread, so a single commit ends up executed by two threads. `-L` (`--disableLeg2InStoreThread`) moves leg 2 back onto the engine thread so you can run the same workload with and without the race, and `-R` (`--capturePerTransactionStats`) turns on per-transaction stats so you can see what each commit actually did. `-R` switches the logging on as well, by design — stats you capture and never emit tell you nothing — and `-N` (`--noPerTransactionStatsLogging`) is the escape hatch for the one case where you want the capture cost in the run but not the log. A harness that can be aimed at a suspected bug is worth considerably more than one that can only produce a headline number.
+
 ### Code Generation: The Models Module
 
 Rumi uses XML schemas to define message formats, then generates Java classes at build time. The `nvx-rumi-perf-models` module defines a `Car` message — a deliberately complex nested structure with engines, fuel figures, performance data, and acceleration curves. This isn't a toy message; it's designed to stress-test serialization with realistic data structures.
@@ -173,6 +175,20 @@ Two lessons worth carrying:
 **Automated refactors don't read your comments.** `versions:update-properties` has no concept of "this property is intentionally derived." It sees a property whose value resolves to a version and updates it. Any tool that rewrites source mechanically will happily flatten an abstraction you built on purpose. The fix is procedural, not clever: after every version bump in this repo, open the pom and confirm `nvx.rumi.bindings.version` still reads `${nvx.rumi.version}`. Only `nvx.rumi.version` should ever change in that block. The same derivation, and therefore the same trap, lives in `nvx-rumi-management`.
 
 **"Invisible now, broken later" deserves its own review category.** Most bug hunting is tuned to find things that are wrong today — failing tests, red builds, bad output. A regression that is *correct today* slips through all of it. When you review a mechanical version bump, don't just check the new numbers. Check whether anything that used to be a reference is now a literal.
+
+### 10. The Flag That Isn't There
+
+Adding the TALON-154 switches turned up something older and quieter. `ESProcessor` and `SRProcessor` already register several short options *twice*: `A`, `Q`, `S` and `t` are each claimed by two different flags, and in this tree `u` is too. The parser does not complain, the build does not complain, and the usage text cheerfully lists both. One registration wins, the other becomes a flag that exists in the source, appears in the help, and does absolutely nothing when you type it.
+
+That is the benchmarking equivalent of a dead wire behind the dashboard. You pass `-t` expecting one behaviour, silently get the other, and then spend an afternoon constructing an elaborate explanation for a latency number that has a perfectly boring cause. The existing collisions were left alone on purpose — renaming a flag that lives in other people's run scripts is its own kind of breakage — but they are a standing trap for the next person adding an option.
+
+The habit that costs ten seconds and prevents the afternoon:
+
+```bash
+grep -oE "add[A-Za-z]+Option\('([A-Za-z])'" ESProcessor.java | sort | uniq -d
+```
+
+The general lesson: **any namespace that silently accepts duplicates needs a check that lives outside the compiler.** Java would have stopped you declaring the same variable twice. It has no opinion whatsoever about you declaring the same command-line letter twice, because to the compiler those are just two method calls with a char argument. Wherever the language stops caring, you need a grep, a linter, or a test.
 
 ---
 

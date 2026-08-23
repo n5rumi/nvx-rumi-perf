@@ -72,6 +72,25 @@ The messaging benchmark is provider-agnostic: the bus binding is selected by the
 
 The AEP benchmark is configured via environment variables in `nvx-rumi-perf-aep/conf/config.xml` using the pattern `${VAR_NAME::default}` (e.g., `DRIVER_TEST_COUNT`, `DRIVER_TEST_RATE`, `PERSISTENCE_ENABLED`).
 
+### AEP commit-path investigation flags
+
+`ESProcessor` and `SRProcessor` both accept three options added for reproducing and measuring the
+TALON-154 AEP commit race, in which a latency-tuned engine runs commit leg 2 on the store thread and
+a single commit is therefore executed by two threads:
+
+| Flag | Long form | Effect |
+|---|---|---|
+| `-R` | `--capturePerTransactionStats` | enable per-transaction stats capture |
+| `-N` | `--noPerTransactionStatsLogging` | capture without logging the stats |
+| `-L` | `--disableLeg2InStoreThread` | run commit leg 2 on the engine thread instead of the store thread |
+
+Each sets a `ConfigProperties` key that `conf/config.xml` substitutes
+(`CAPTURE_PER_TRANSACTION_STATS`, `PER_TRANSACTION_STATS_LOGGING_POLICY`, `LEG2_IN_STORE_THREAD`),
+so the same switches can be driven from the environment instead. **Logging follows the capture flag
+by default** — `-R` on its own sets the logging policy to `UseDedicated`, because capturing stats
+and never emitting them leaves nothing to inspect. `-N` exists to override that: capture still runs,
+the log does not.
+
 ## Architecture
 
 ### Module Dependency Flow
@@ -132,6 +151,14 @@ Benchmarks calculate `nanoTime()` overhead (100M iterations) and subtract it fro
   at the end may be this, not your change.
 - **`-f` is bound twice** in `Common.java` — both `channelFilter` and `dontWriteLatenciesToFile`
   claim the short form. Use the long forms.
+- **⚠️ Duplicate short options are already present in the AEP processors.** `ESProcessor` and
+  `SRProcessor` each register `A`, `Q`, `S` and `t` twice, plus `u` in this tree. The duplicates
+  predate the TALON-154 flags and were left untouched. Nothing warns you: whichever registration
+  loses is simply unreachable from the command line. Before adding a flag, confirm the letter is
+  free:
+  ```bash
+  grep -oE "add[A-Za-z]+Option\('([A-Za-z])'" ESProcessor.java | sort | uniq -d
+  ```
 - **CCSMP vs JCSMP** is selected by the binding property `usejni` in the descriptor (default
   `false` = JCSMP). The descriptor takes `&` straight after the port, with no `?`:
   `solace://host:55555&usejni=true`. Confirm the provider actually loaded with
