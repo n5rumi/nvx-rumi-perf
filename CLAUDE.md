@@ -72,6 +72,14 @@ The messaging benchmark is provider-agnostic: the bus binding is selected by the
 
 The AEP benchmark is configured via environment variables in `nvx-rumi-perf-aep/conf/config.xml` using the pattern `${VAR_NAME::default}` (e.g., `DRIVER_TEST_COUNT`, `DRIVER_TEST_RATE`, `PERSISTENCE_ENABLED`).
 
+### Running the AEP suite as an A/B regression test
+
+`nvx-rumi-perf-aep/results/tests.txt` is the full suite. `nvx-rumi-perf-aep/results/suite/` runs any
+subset of it on two builds across the perf lab (perf9 single-box, perf7+perf8 clustered) and
+compares them: `ResultsTemplate` (workbook + cell map), `make-plan.py`, `orchestrate.sh` (on perf1),
+`run-one.sh` (on the lab boxes), `compare.py`. Steps, layout and traps are in its `README.md`.
+⚠️ Never change anything on the perf boxes without Girish's OK.
+
 ### AEP commit-path investigation flags
 
 `ESProcessor` and `SRProcessor` both accept three options added for reproducing and measuring the
